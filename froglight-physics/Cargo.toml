@@ -21,7 +21,7 @@ workspace = true
 froglight-block = { workspace = true }
 froglight-common = { features = ["glam", "parking_lot"], workspace = true }
 froglight-entity = { workspace = true }
-froglight-math = { features = ["glam"], workspace = true }
+froglight-math = { workspace = true }
 froglight-world = { features = ["froglight-biome", "froglight-block"], workspace = true }
 
 # Optional dependencies

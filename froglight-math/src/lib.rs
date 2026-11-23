@@ -1,29 +1,19 @@
 #![doc = include_str!("../README.md")]
 #![allow(unused_features, reason = "`core_float_math` used if `no_std`")]
-#![cfg_attr(feature = "nightly", feature(core_float_math))]
-#![cfg_attr(feature = "nightly", feature(portable_simd))]
+#![expect(clippy::disallowed_types, reason = "Does not depend on `froglight-common`")]
+#![cfg_attr(feature = "nightly", feature(core_float_math, portable_simd))]
 #![no_std]
 
-#[cfg(feature = "alloc")]
-extern crate alloc;
 #[cfg(feature = "std")]
 extern crate std;
 
 pub mod functions;
-
-#[cfg(any(
-    all(feature = "libm", feature = "once_cell", feature = "critical-section"),
-    feature = "std",
-))]
 pub mod table;
+
+mod types;
 
 pub mod prelude {
     //! Re-exports of common types, traits, and macros.
 
-    pub use crate::functions::*;
-    #[cfg(any(
-        all(feature = "libm", feature = "once_cell", feature = "critical-section"),
-        feature = "std",
-    ))]
-    pub use crate::table::{cos, sin, sin_cos};
+    pub use crate::{functions::*, table::*};
 }

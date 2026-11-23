@@ -81,14 +81,14 @@ macro_rules! bench {
 
 bench! {
     encode = false:
-    froglight_mutf8 => MString::from_utf8,
+    @dispatch froglight_mutf8 => MString::from_utf8_simd,
     cesu8 => cesu8::to_java_cesu8,
     simd_cesu8 => simd_cesu8::mutf8::encode
 }
 
 bench! {
     encode_ascii = true:
-    froglight_mutf8 => MString::from_utf8,
+    @dispatch froglight_mutf8 => MString::from_utf8_simd,
     cesu8 => cesu8::to_java_cesu8,
     simd_cesu8 => simd_cesu8::mutf8::encode
 }

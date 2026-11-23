@@ -103,8 +103,20 @@ impl MStr {
     /// # Errors
     ///
     /// Returns an error if the bytes are not valid MUTF-8.
+    #[inline]
     pub fn from_mutf8(bytes: &[u8]) -> Result<&Self, ()> {
-        simdutf8::basic::from_utf8(bytes).map_or_else(|_| Err(()), Self::from_utf8)
+        dispatch!(Level::new(), simd => Self::from_mutf8_simd(simd, bytes))
+    }
+
+    /// Creates a new [`MStr`] from a byte slice.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the bytes are not valid MUTF-8.
+    #[doc(hidden)]
+    pub fn from_mutf8_simd<S: Simd>(simd: S, bytes: &[u8]) -> Result<&Self, ()> {
+        simdutf8::basic::from_utf8(bytes)
+            .map_or(Err(()), |str| Self::from_utf8_simd::<S>(simd, str))
     }
 
     /// Creates a [`str`] from a MUTF-8 string slice.

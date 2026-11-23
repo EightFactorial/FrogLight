@@ -79,8 +79,27 @@ impl MString {
     /// # Errors
     ///
     /// TODO
+    #[inline]
     pub fn from_mutf8(vec: Vec<u8>) -> Result<Self, ()> {
-        match MStr::from_mutf8(&vec) {
+        dispatch!(Level::new(), simd => Self::from_mutf8_simd(simd, vec))
+    }
+
+    /// Converts a vector of bytes to a [`MString`].
+    ///
+    /// This method will take care to not copy the vector, for efficiency's
+    /// sake.
+    ///
+    /// If you need a [`&MStr`](MStr) instead of a [`MString`], consider
+    /// [`MStr::from_mutf8`].
+    ///
+    /// The inverse of this method is [`MString::into_bytes`].
+    ///
+    /// # Errors
+    ///
+    /// TODO
+    #[doc(hidden)]
+    pub fn from_mutf8_simd<S: Simd>(simd: S, vec: Vec<u8>) -> Result<Self, ()> {
+        match MStr::from_mutf8_simd::<S>(simd, &vec) {
             Ok(..) => Ok(Self(vec)),
             Err(err) => Err(err),
         }

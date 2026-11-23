@@ -1,12 +1,8 @@
 //! Precomputed sine and cosine tables.
-#![allow(clippy::cast_precision_loss, reason = "Desired behavior")]
-#![allow(clippy::cast_possible_truncation, reason = "Desired behavior")]
-#![allow(clippy::cast_sign_loss, reason = "Desired behavior")]
-#![allow(clippy::disallowed_methods, reason = "Precomputed tables")]
 
-use core::f64::consts::PI;
+use core::{f64::consts::PI, mem::MaybeUninit};
 
-use froglight_common::types::LazyLock;
+use crate::types::LazyLock;
 
 cfg_select! {
     all(feature = "nightly", feature = "std") => {
@@ -16,62 +12,70 @@ cfg_select! {
         ///
         /// Uses SIMD intrinsics for better performance (generates roughly 64x
         /// faster).
+        #[allow(clippy::large_unopt_stack_frames, reason = "Ignored")]
+        #[expect(clippy::cast_precision_loss, reason = "Desired behavior")]
+        #[expect(clippy::cast_possible_truncation, reason = "Desired behavior")]
         static SIN: LazyLock<[f32; 65536]> = LazyLock::new(|| {
-            const BATCH: usize = 8;
-
             use core::simd::Simd;
             use std::simd::StdFloat;
 
-            // Normally we'd use `core::array::from_fn`,
-            // but it seems to be causing a stack overflow in some cases.
-            let mut array = [0.0f64; 65536];
-            array.iter_mut().enumerate().for_each(|(i, f)| {
-                *f = (i as f64 * 2.0 * PI) / 65536.0;
-            });
+            const BATCH: usize = 8;
+
+            let mut array = [MaybeUninit::<f32>::uninit(); 65536];
 
             let (chunks, remainder) = array.as_chunks_mut::<BATCH>();
             assert!(remainder.is_empty(), "Array length must be a multiple of BATCH!");
-            for chunk in chunks {
-                *chunk = Simd::<f64, BATCH>::from_array(*chunk).sin().to_array();
+
+            for (index, chunk) in chunks.iter_mut().enumerate() {
+                // i..i+BATCH
+                let mut simd = Simd::from_array(core::array::from_fn(|i| (i + (index * 8)) as f64));
+                // (i*2π)/65536
+                simd = (simd * Simd::splat(2.0) * Simd::splat(PI)) / Simd::splat(65536.0);
+                // sin(i) as f32
+                *chunk = simd.sin().to_array().map(|v| MaybeUninit::new(v as f32));
             }
 
-            // Normally we'd use `array.map` and to convert to `f32`s directly,
-            // but it seems to be causing a stack overflow in some cases.
-            let mut output = [0.0f32; 65536];
-            array.iter().zip(output.iter_mut()).for_each(|(i, o)| {
-                *o = *i as f32;
-            });
-
-            output
+            // SAFETY: All elements were initialized.
+            unsafe { core::mem::transmute::<_, [f32; 65536]>(array) }
         });
     }
     _ => {
         /// A precomputed sine table for angles in the range `[0, 2π)`.
         ///
         /// Used by the [`sin`], [`cos`], and [`sin_cos`] functions.
+        #[allow(clippy::large_unopt_stack_frames, reason = "Ignored")]
+        #[expect(clippy::cast_precision_loss, reason = "Desired behavior")]
+        #[expect(clippy::cast_possible_truncation, reason = "Desired behavior")]
         static SIN: LazyLock<[f32; 65536]> = LazyLock::new(|| {
-            // Normally we'd use `core::array::from_fn`,
-            // but it seems to be causing a stack overflow in some cases.
-            let mut array = [0.0f64; 65536];
-            array.iter_mut().enumerate().for_each(|(i, f)| {
-                #[cfg(feature = "std")]
-                {
-                    *f = f64::sin((i as f64 * 2.0 * PI) / 65536.0);
-                }
-                #[cfg(all(not(feature = "std"), feature = "libm"))]
-                {
-                    *f = froglight_common::crates::libm::sin((i as f64 * 2.0 * PI) / 65536.0);
-                }
-            });
+            const BATCH: usize = 8;
 
-            // Normally we'd use `array.map` and to convert to `f32`s directly,
-            // but it seems to be causing a stack overflow in some cases.
-            let mut output = [0.0f32; 65536];
-            array.iter().zip(output.iter_mut()).for_each(|(i, o)| {
-                *o = *i as f32;
-            });
+            let mut array = [MaybeUninit::<f32>::uninit(); 65536];
 
-            output
+            let (chunks, remainder) = array.as_chunks_mut::<BATCH>();
+            assert!(remainder.is_empty(), "Array length must be a multiple of BATCH!");
+
+            for (index, chunk) in chunks.iter_mut().enumerate() {
+                // i..i+BATCH
+                let mut simd = core::array::from_fn(|i| (i + (index * 8)) as f64);
+                // (i*2π)/65536
+                simd = simd.map(|i| (i * 2.0 * PI) / 65536.0);
+                // sin(i) as f32
+                *chunk = simd.map(|v| {
+                    MaybeUninit::new({
+                        #[cfg(feature = "std")]
+                        {
+                            f64::sin(v) as f32
+                        }
+                        #[cfg(all(not(feature = "std"), feature = "libm"))]
+                        {
+                            libm::sin(v) as f32
+                        }
+                    })
+                });
+            }
+
+            // SAFETY: All elements were initialized.
+            unsafe { core::mem::transmute::<_, [f32; 65536]>(array) }
         });
     }
 }
@@ -84,6 +88,8 @@ const MASK: usize = 0xFFFF;
 
 /// Calculate the sine of an angle using the `SIN` table.
 #[must_use]
+#[expect(clippy::cast_sign_loss, reason = "Desired behavior")]
+#[expect(clippy::cast_possible_truncation, reason = "Desired behavior")]
 pub fn sin(rad: f64) -> f32 {
     let x = rad * SCALE;
     let index = (x as u32 as usize) & MASK;
@@ -93,6 +99,8 @@ pub fn sin(rad: f64) -> f32 {
 
 /// Calculate the cosine of an angle using the `SIN` table.
 #[must_use]
+#[expect(clippy::cast_sign_loss, reason = "Desired behavior")]
+#[expect(clippy::cast_possible_truncation, reason = "Desired behavior")]
 pub fn cos(rad: f64) -> f32 {
     let x = (rad * SCALE) + WRAP;
     let index = (x as u32 as usize) & MASK;
@@ -102,6 +110,8 @@ pub fn cos(rad: f64) -> f32 {
 
 /// Calculate the sine and cosine of an angle using the `SIN` table.
 #[must_use]
+#[expect(clippy::cast_sign_loss, reason = "Desired behavior")]
+#[expect(clippy::cast_possible_truncation, reason = "Desired behavior")]
 pub fn sin_cos(rad: f64) -> (f32, f32) {
     let x = rad * SCALE;
     let x_index = (x as u32 as usize) & MASK;
@@ -125,7 +135,7 @@ mod tests {
         use core::f64::consts::{FRAC_PI_2, FRAC_PI_4, FRAC_PI_8};
 
         fn assert(input: f64, expected: f32) {
-            let sin = super::sin(input);
+            let sin = crate::prelude::sin(input);
             let diff = (sin - expected).abs();
             assert!(diff < EPSILON, "{sin} != {expected} (input: {input}, diff: {diff})");
         }
