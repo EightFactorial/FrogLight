@@ -1,55 +1,44 @@
 //! Precomputed atan tables.
+//!
+//! TODO: Are these really 257 elements?
 
 use core::f64::consts::PI;
 
-use glam::DVec2;
+use super::LazyLock;
 
-use crate::types::LazyLock;
-
-/// A precomputed atan table for angles in the range `[0, 2π)`.
+/// A precomputed asin table for angles in the range `[0, 2π)`.
 ///
-/// Used by the [`atan2`] and [`atan2_vec2`] functions.
+/// Used by the [`atan2`] function.
 #[allow(clippy::large_unopt_stack_frames, reason = "Ignored")]
 #[expect(clippy::cast_precision_loss, reason = "Desired behavior")]
-static ATAN: LazyLock<[f64; 257]> = LazyLock::new(|| {
+static ASIN: LazyLock<[f64; 257]> = LazyLock::new(|| {
     core::array::from_fn(|i| {
         let v = i as f64 / 256.0;
 
-        #[cfg(feature = "std")]
-        {
-            f64::atan(v)
-        }
-        #[cfg(all(not(feature = "std"), feature = "libm"))]
-        {
-            libm::atan(v)
+        cfg_select! {
+            feature = "std" => f64::asin(v),
+            feature = "libm" => ::libm::asin(v),
+            _ => compile_error!("Either the `std` or `libm` feature must be enabled!"),
         }
     })
 });
 
-/// A precomputed cosine table for the values in the [`ATAN`] table.
+/// A precomputed cosine table for the values in the [`ASIN`] table.
 ///
-/// Used by the [`atan2`] and [`atan2_vec2`] functions.
-static ATAN_COS: LazyLock<[f64; 257]> = LazyLock::new(|| {
+/// Used by the [`atan2`] function.
+static ASIN_COS: LazyLock<[f64; 257]> = LazyLock::new(|| {
     core::array::from_fn(|i| {
-        let v = ATAN[i];
+        let v = ASIN[i];
 
-        #[cfg(feature = "std")]
-        {
-            f64::cos(v)
-        }
-        #[cfg(all(not(feature = "std"), feature = "libm"))]
-        {
-            libm::cos(v)
+        cfg_select! {
+            feature = "std" => f64::cos(v),
+            feature = "libm" => ::libm::cos(v),
+            _ => compile_error!("Either the `std` or `libm` feature must be enabled!"),
         }
     })
 });
 
 // -------------------------------------------------------------------------------------------------
-
-/// Calculate the `atan2` of the vector using the `ATAN` table.
-#[inline]
-#[must_use]
-pub fn atan2_vec2(vec: DVec2) -> f64 { atan2(vec.x, vec.y) }
 
 /// Calculate the `atan2` of the vector using the `ATAN` table.
 #[must_use]
@@ -86,8 +75,8 @@ pub fn atan2(mut x: f64, mut y: f64) -> f64 {
     let yp = FRAC_BIAS + y;
     let index = (yp.to_bits() as i32) as usize;
 
-    let phi = ATAN[index];
-    let c_phi = ATAN_COS[index];
+    let phi = ASIN[index];
+    let c_phi = ASIN_COS[index];
     let s_phi = yp - FRAC_BIAS;
 
     let sd = y * c_phi - x * s_phi;
