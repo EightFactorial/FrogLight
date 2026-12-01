@@ -3,8 +3,7 @@
 use core::any::TypeId;
 
 use froglight_block::{
-    attribute::BlockAttribute,
-    block::{BlockMetadata, BlockType},
+    block::{BlockAttribute, BlockMetadata, BlockType},
     prelude::*,
     state::{GlobalStateId, RelativeStateId},
     storage::BlockStorage,

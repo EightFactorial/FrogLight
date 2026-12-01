@@ -5,18 +5,20 @@ use core::{any::TypeId, cmp::Ordering, fmt, hash};
 use froglight_common::prelude::*;
 use froglight_registry_template::implement_wrapper;
 
-mod component;
-pub use component::{
-    attribute::BlockAttributes,
-    behavior::BlockBehavior,
-    shape::{BlockAabb, BlockShape},
-};
+pub(crate) mod attribute;
+pub use attribute::{BlockAttribute, BlockAttributes};
 
-mod metadata;
+pub(crate) mod behavior;
+pub use behavior::BlockBehavior;
+
+pub(crate) mod metadata;
 pub use metadata::BlockMetadata;
 
+pub(crate) mod shape;
+pub use shape::{BlockAabb, BlockShape};
+
 use crate::{
-    attribute::{BlockAttribute, BlockAttributeBundle},
+    block::attribute::BlockAttributeBundle,
     state::{GlobalStateId, RelativeStateId},
     storage::BlockStorage,
     version::BlockVersion,
@@ -34,8 +36,8 @@ impl Block {
     #[must_use]
     #[expect(clippy::missing_panics_doc, reason = "This should never panic")]
     pub fn new<B: BlockType<V>, V: BlockVersion>(attributes: B::Attributes) -> Block {
-        let state = attributes.to_set_index().try_into().ok().map(RelativeStateId::new);
-        state.and_then(Self::try_new_from::<B, V>).expect("Invalid Attribute RelativeStateId!")
+        let state = RelativeStateId::new(attributes.to_set_index());
+        Self::try_new_from::<B, V>(state).expect("Invalid Attribute RelativeStateId!")
     }
 
     /// Create a new [`Block`] with the default state.

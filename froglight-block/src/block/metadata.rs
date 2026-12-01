@@ -3,8 +3,7 @@ use core::{any::TypeId, fmt};
 use froglight_common::prelude::*;
 
 use crate::{
-    attribute::{BlockAttribute, BlockAttributeBundle},
-    block::{BlockAttributes, BlockBehavior},
+    block::{BlockAttribute, BlockAttributes, BlockBehavior, attribute::BlockAttributeBundle},
     prelude::{BlockType, BlockVersion},
     state::{GlobalStateId, RelativeStateId},
 };
@@ -47,7 +46,7 @@ impl BlockMetadata {
         default_state: RelativeStateId,
     ) -> Self {
         assert!(
-            default_state.into_inner() < B::Attributes::TOTAL,
+            default_state.into_inner() < B::Attributes::TOTAL.get(),
             "Default StateId is out of range!"
         );
 
@@ -100,14 +99,16 @@ impl BlockMetadata {
     ///
     /// This value is *not* zero-indexed.
     /// Blocks with no attributes have a state count of `1`.
+    ///
+    /// Treat it the same as the length of a slice.
     #[inline]
     #[must_use]
-    pub const fn state_count(&self) -> u16 { self.attributes.states.get() }
+    pub const fn state_count(&self) -> u16 { self.attributes.states() }
 
     /// Get the value of an attribute for a given state.
     #[must_use]
     pub fn get_attribute<A: BlockAttribute>(&self, state: RelativeStateId) -> Option<A> {
-        self.attributes.list.iter().find_map(|(name, ty)| {
+        self.attributes.attribute_list().iter().find_map(|(name, ty)| {
             if *ty == TypeId::of::<A>() {
                 self.get_attribute_str(state, name).and_then(A::from_name)
             } else {
@@ -120,7 +121,7 @@ impl BlockMetadata {
     #[inline]
     #[must_use]
     pub fn get_attribute_str(&self, state: RelativeStateId, name: &str) -> Option<&'static str> {
-        (self.attributes.get_attr_fn)(usize::from(state.into_inner()), name)
+        self.attributes.get_attribute(state, name)
     }
 
     /// Get the value of all block attributes for a given state.
@@ -128,7 +129,7 @@ impl BlockMetadata {
         &self,
         state: RelativeStateId,
     ) -> impl Iterator<Item = (&'static str, &'static str)> {
-        self.attributes.list.iter().filter_map(move |(name, _)| {
+        self.attributes.attribute_list().iter().filter_map(move |(name, _)| {
             self.get_attribute_str(state, name).map(|value| (*name, value))
         })
     }
@@ -142,7 +143,7 @@ impl BlockMetadata {
         state: RelativeStateId,
         attribute: A,
     ) -> Option<(RelativeStateId, A)> {
-        self.attributes.list.iter().find_map(|(name, ty)| {
+        self.attributes.attribute_list().iter().find_map(|(name, ty)| {
             if *ty == TypeId::of::<A>() {
                 let value = attribute.to_name();
                 self.set_attribute_str(state, name, value).and_then(|(new_state, old_value)| {
@@ -158,21 +159,15 @@ impl BlockMetadata {
     ///
     /// Returns the new [`RelativeStateId`] and the old value if successful.
     #[must_use]
-    #[expect(
-        clippy::missing_panics_doc,
-        reason = "This should never panic unless something is catastrophically wrong"
-    )]
     pub fn set_attribute_str(
         &self,
         state: RelativeStateId,
         name: &str,
         value: &str,
     ) -> Option<(RelativeStateId, &'static str)> {
-        let (state, value) =
-            (self.attributes.set_attr_fn)(usize::from(state.into_inner()), name, value)?;
-        let state = u16::try_from(state).expect("Invalid StateId, overflowed!");
+        let (state, value) = self.attributes.set_attribute(state, name, value)?;
 
-        if state < self.state_count() { Some((RelativeStateId::new(state), value)) } else { None }
+        if state.into_inner() < self.state_count() { Some((state, value)) } else { None }
     }
 
     /// Returns `true` if this block is of type `B`.

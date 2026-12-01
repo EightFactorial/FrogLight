@@ -14,7 +14,7 @@ macro_rules! generate {
                     $val,
                 )*
             }
-            impl $crate::attribute::BlockAttribute for $ident {
+            impl $crate::block::BlockAttribute for $ident {
                 const STATES: &'static [(&'static str, Self)] = &[$(($str, Self::$val)),*];
             }
         )*

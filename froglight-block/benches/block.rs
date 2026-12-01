@@ -22,7 +22,7 @@ fn bench_block(c: &mut Criterion) {
         let mut iter = input.iter().cycle();
         b.iter(|| {
             let next = unsafe { iter.next().unwrap_unchecked() };
-            let _block = black_box(storage.get_block_by_state(*next));
+            black_box(storage.get_block_by_state(*next))
         });
     });
 
@@ -30,7 +30,7 @@ fn bench_block(c: &mut Criterion) {
         let mut iter = input.iter().cycle();
         b.iter(|| {
             let next = unsafe { iter.next().unwrap_unchecked() };
-            let _block = black_box(storage.get_block_by_identifier(next));
+            black_box(storage.get_block_by_identifier(next))
         });
     });
 
@@ -38,7 +38,7 @@ fn bench_block(c: &mut Criterion) {
         let mut iter = input.iter().cycle();
         b.iter(|| {
             let next = unsafe { iter.next().unwrap_unchecked() };
-            let _global = black_box(next.global_id());
+            black_box(next.global_id())
         });
     });
 
@@ -46,7 +46,7 @@ fn bench_block(c: &mut Criterion) {
         let mut iter = input.iter().cycle();
         b.iter(|| {
             let next = unsafe { iter.next().unwrap_unchecked() };
-            let _ident = black_box(next.identifier());
+            black_box(next.identifier())
         });
     });
 }
