@@ -188,11 +188,8 @@ fn dirt() {
     let mut attr_iter = dirt.get_attributes();
     assert_eq!(attr_iter.next(), None);
 
-    #[cfg(feature = "std")]
-    {
-        let global = TestVersion::blocks();
-        assert_eq!(global.get_block_by_state(GlobalStateId::new(2)), Some(dirt));
-    }
+    let global = TestVersion::blocks();
+    assert_eq!(global.get_block_by_state(GlobalStateId::new(2)), Some(dirt));
 
     assert!(Block::try_new_from::<Dirt, TestVersion>(RelativeStateId::new(0)).is_some());
     assert!(Block::try_new_from::<Dirt, TestVersion>(RelativeStateId::new(1)).is_none());
@@ -247,12 +244,9 @@ fn grass() {
     assert_eq!(attr_iter.next(), Some(("snowy", "true")));
     assert_eq!(attr_iter.next(), None);
 
-    #[cfg(feature = "std")]
-    {
-        let global = TestVersion::blocks();
-        assert_eq!(global.get_block_by_state(GlobalStateId::new(4)), Some(grassy));
-        assert_eq!(global.get_block_by_state(GlobalStateId::new(3)), Some(snowy));
-    }
+    let global = TestVersion::blocks();
+    assert_eq!(global.get_block_by_state(GlobalStateId::new(4)), Some(grassy));
+    assert_eq!(global.get_block_by_state(GlobalStateId::new(3)), Some(snowy));
 
     assert!(Block::try_new_from::<Grass, TestVersion>(RelativeStateId::new(0)).is_some());
     assert!(Block::try_new_from::<Grass, TestVersion>(RelativeStateId::new(1)).is_some());

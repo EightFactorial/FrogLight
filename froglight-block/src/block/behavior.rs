@@ -1,5 +1,3 @@
-#![expect(clippy::too_many_arguments, reason = "Only when manually constructing a BlockBehavior")]
-
 use crate::{
     block::{BlockShape, BlockType},
     state::RelativeStateId,
@@ -25,48 +23,15 @@ impl BlockBehavior {
     /// Create a new [`BlockBehavior`] for the given [`BlockType`].
     #[must_use]
     pub const fn new<B: BlockType<V>, V: BlockVersion>() -> Self {
-        // SAFETY: The functions come from the `BlockType` trait.
-        unsafe {
-            Self::new_manual(
-                B::is_air,
-                B::is_solid,
-                B::is_liquid,
-                B::has_collision,
-                B::is_transparent,
-                B::has_occlusion,
-                B::light_emission,
-                B::shape_of,
-            )
-        }
-    }
-
-    /// Create a new [`BlockBehavior`] from manually provided functions.
-    ///
-    /// # Safety
-    ///
-    /// The caller must ensure that the provided functions are valid for the
-    /// block type they are intended for.
-    #[inline]
-    #[must_use]
-    pub const unsafe fn new_manual(
-        is_air: StateFn<bool>,
-        is_solid: StateFn<bool>,
-        is_liquid: StateFn<bool>,
-        has_collision: StateFn<bool>,
-        is_transparent: StateFn<bool>,
-        has_occlusion: StateFn<bool>,
-        light_emission: StateFn<u8>,
-        shape_of: StateFn<&'static BlockShape<'static>>,
-    ) -> Self {
         Self {
-            is_air,
-            is_solid,
-            is_liquid,
-            has_collision,
-            is_transparent,
-            has_occlusion,
-            light_emission,
-            shape_of,
+            is_air: B::is_air,
+            is_solid: B::is_solid,
+            is_liquid: B::is_liquid,
+            has_collision: B::has_collision,
+            is_transparent: B::is_transparent,
+            has_occlusion: B::has_occlusion,
+            light_emission: B::light_emission,
+            shape_of: B::shape_of,
         }
     }
 

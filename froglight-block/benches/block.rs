@@ -66,8 +66,8 @@ fn generate() -> Vec<GlobalStateId> {
     for index in 0..GENERATE_SIZE {
         let random = rand.random::<u32>();
 
-        // Guarantee at least 1/10 are valid.
-        if index.is_multiple_of(10) {
+        // Guarantee at least 8/10 are valid.
+        if index % 10 < 8 {
             input.push(GlobalStateId::new(random % max_valid));
         } else {
             input.push(GlobalStateId::new(random));

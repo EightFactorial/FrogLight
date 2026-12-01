@@ -140,27 +140,34 @@ pub trait BlockAttribute: Copy + Eq + Sized + 'static {
 
 // -------------------------------------------------------------------------------------------------
 
-/// A bundle of block attributes.
-pub trait BlockAttributeBundle: Sized + 'static {
-    /// The number of attributes in this set.
-    const SIZE: NonZeroU16;
-    /// The total number of possible states.
-    const TOTAL: NonZeroU16;
+pub(crate) use sealed::BlockAttributeBundle;
 
-    /// Get the index of this attribute set.
-    fn to_set_index(&self) -> u16;
-    /// Get the attribute set from its index.
-    fn from_set_index(index: u16) -> Option<Self>;
+pub(crate) mod sealed {
+    #[allow(clippy::wildcard_imports, reason = "Reimports")]
+    use super::*;
 
-    /// Get the value of a specific attribute.
-    fn get_attr<A: BlockAttribute>(&self) -> Option<A>;
-    /// Set the value of a specific attribute.
-    fn set_attr<A: BlockAttribute>(&mut self, attr: A) -> Option<A>;
+    /// A bundle of block attributes.
+    pub trait BlockAttributeBundle: Sized + 'static {
+        /// The number of attributes in this set.
+        const SIZE: NonZeroU16;
+        /// The total number of possible states.
+        const TOTAL: NonZeroU16;
 
-    /// Get the name of an attribute by its index in the set.
-    fn get_attr_str(&self, index: u16) -> Option<&'static str>;
-    /// Set the value of an attribute by its index in the set.
-    fn set_attr_str(&mut self, index: u16, value: &str) -> Option<&'static str>;
+        /// Get the index of this attribute set.
+        fn to_set_index(&self) -> u16;
+        /// Get the attribute set from its index.
+        fn from_set_index(index: u16) -> Option<Self>;
+
+        /// Get the value of a specific attribute.
+        fn get_attr<A: BlockAttribute>(&self) -> Option<A>;
+        /// Set the value of a specific attribute.
+        fn set_attr<A: BlockAttribute>(&mut self, attr: A) -> Option<A>;
+
+        /// Get the name of an attribute by its index in the set.
+        fn get_attr_str(&self, index: u16) -> Option<&'static str>;
+        /// Set the value of an attribute by its index in the set.
+        fn set_attr_str(&mut self, index: u16, value: &str) -> Option<&'static str>;
+    }
 }
 
 impl BlockAttributeBundle for () {
