@@ -29,14 +29,13 @@ impl BlockType<TestVersion> for Air {
     type Attributes = ();
 
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[];
+    const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(0);
     const METADATA: &'static BlockMetadata = {
-        static STATIC: BlockMetadata = unsafe {
-            BlockMetadata::new::<Air, TestVersion>(
-                Ident::new_static("test:air"),
-                GlobalStateId::new(0),
-                RelativeStateId::new(0),
-            )
-        };
+        static STATIC: BlockMetadata = BlockMetadata::new::<Air, TestVersion>(
+            Ident::new_static("test:air"),
+            GlobalBlockId::new(0),
+            GlobalStateId::new(0),
+        );
         &STATIC
     };
 
@@ -54,14 +53,13 @@ impl BlockType<TestVersion> for Stone {
     type Attributes = ();
 
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[];
+    const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(0);
     const METADATA: &'static BlockMetadata = {
-        static STATIC: BlockMetadata = unsafe {
-            BlockMetadata::new::<Stone, TestVersion>(
-                Ident::new_static("test:stone"),
-                GlobalStateId::new(1),
-                RelativeStateId::new(0),
-            )
-        };
+        static STATIC: BlockMetadata = BlockMetadata::new::<Stone, TestVersion>(
+            Ident::new_static("test:stone"),
+            GlobalBlockId::new(1),
+            GlobalStateId::new(0),
+        );
         &STATIC
     };
 }
@@ -73,14 +71,13 @@ impl BlockType<TestVersion> for Dirt {
     type Attributes = ();
 
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[];
+    const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(0);
     const METADATA: &'static BlockMetadata = {
-        static STATIC: BlockMetadata = unsafe {
-            BlockMetadata::new::<Dirt, TestVersion>(
-                Ident::new_static("test:stone"),
-                GlobalStateId::new(2),
-                RelativeStateId::new(0),
-            )
-        };
+        static STATIC: BlockMetadata = BlockMetadata::new::<Dirt, TestVersion>(
+            Ident::new_static("test:stone"),
+            GlobalBlockId::new(2),
+            GlobalStateId::new(2),
+        );
         &STATIC
     };
 }
@@ -94,14 +91,13 @@ impl BlockType<TestVersion> for Grass {
     type Attributes = Snowy;
 
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[("snowy", TypeId::of::<Snowy>())];
+    const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(1);
     const METADATA: &'static BlockMetadata = {
-        static STATIC: BlockMetadata = unsafe {
-            BlockMetadata::new::<Grass, TestVersion>(
-                Ident::new_static("test:grass"),
-                GlobalStateId::new(3),
-                RelativeStateId::new(1),
-            )
-        };
+        static STATIC: BlockMetadata = BlockMetadata::new::<Grass, TestVersion>(
+            Ident::new_static("test:grass"),
+            GlobalBlockId::new(3),
+            GlobalStateId::new(3),
+        );
         &STATIC
     };
 }
@@ -142,11 +138,8 @@ fn air() {
     let mut attr_iter = air.get_attributes();
     assert_eq!(attr_iter.next(), None);
 
-    #[cfg(feature = "std")]
-    {
-        let global = TestVersion::blocks();
-        assert_eq!(global.get_block_by_state(GlobalStateId::new(0)), Some(air));
-    }
+    let global = TestVersion::blocks();
+    assert_eq!(global.get_block_by_state(GlobalStateId::new(0)), Some(air));
 
     assert!(Block::try_new_from::<Air, TestVersion>(RelativeStateId::new(0)).is_some());
     assert!(Block::try_new_from::<Air, TestVersion>(RelativeStateId::new(1)).is_none());
@@ -165,11 +158,8 @@ fn stone() {
     let mut attr_iter = stone.get_attributes();
     assert_eq!(attr_iter.next(), None);
 
-    #[cfg(feature = "std")]
-    {
-        let global = TestVersion::blocks();
-        assert_eq!(global.get_block_by_state(GlobalStateId::new(1)), Some(stone));
-    }
+    let global = TestVersion::blocks();
+    assert_eq!(global.get_block_by_state(GlobalStateId::new(1)), Some(stone));
 
     assert!(Block::try_new_from::<Stone, TestVersion>(RelativeStateId::new(0)).is_some());
     assert!(Block::try_new_from::<Stone, TestVersion>(RelativeStateId::new(1)).is_none());

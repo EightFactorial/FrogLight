@@ -374,14 +374,13 @@ impl BlockType<TestVersion> for Air {
     type Attributes = ();
 
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[];
+    const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(0);
     const METADATA: &'static BlockMetadata = {
-        static STATIC: BlockMetadata = unsafe {
-            BlockMetadata::new::<Air, TestVersion>(
-                Ident::new_static("test:air"),
-                GlobalStateId::new(0),
-                RelativeStateId::new(0),
-            )
-        };
+        static STATIC: BlockMetadata = BlockMetadata::new::<Air, TestVersion>(
+            Ident::new_static("test:air"),
+            GlobalBlockId::new(0),
+            GlobalStateId::new(0),
+        );
         &STATIC
     };
 
@@ -401,16 +400,13 @@ impl BlockType<TestVersion> for Stone {
     type Attributes = ();
 
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[];
+    const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(0);
     const METADATA: &'static BlockMetadata = {
-        static STATIC: BlockMetadata = unsafe {
-            use froglight_common::prelude::Ident;
-
-            BlockMetadata::new::<Stone, TestVersion>(
-                Ident::new_static("test:stone"),
-                GlobalStateId::new(1),
-                RelativeStateId::new(0),
-            )
-        };
+        static STATIC: BlockMetadata = BlockMetadata::new::<Stone, TestVersion>(
+            Ident::new_static("test:stone"),
+            GlobalBlockId::new(1),
+            GlobalStateId::new(1),
+        );
         &STATIC
     };
 }

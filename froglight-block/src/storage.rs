@@ -49,7 +49,7 @@ impl BlockStorage {
 
     #[cfg(debug_assertions)]
     fn assert_block<V: BlockVersion>(index: usize, meta: &BlockMetadata) {
-        let min = meta.global_id_base().into_usize();
+        let min = meta.state_base().into_usize();
         let max = min + usize::from(meta.state_count());
 
         debug_assert!(
@@ -87,18 +87,19 @@ impl BlockStorage {
     ///
     /// This is typically used by the world.
     #[must_use]
-    pub fn get_block_by_state(&self, id: GlobalStateId) -> Option<Block> {
-        let metadata = self.metadata.get(id.into_usize())?;
-        let state = id.into_inner().saturating_sub(metadata.global_id_base().into_inner());
-        let state = u16::try_from(state).ok()?;
-
-        if state < metadata.state_count() {
-            // SAFETY: We just checked if the state is valid for this metadata.
-            Some(unsafe { Block::new_unchecked(RelativeStateId::new(state), metadata) })
-        } else {
-            core::hint::cold_path();
-            None
+    pub const fn get_block_by_state(&self, id: GlobalStateId) -> Option<Block> {
+        let index = id.into_usize();
+        if index >= self.metadata.len() {
+            return None;
         }
+
+        let metadata = self.metadata[index];
+        let state = id.into_inner().saturating_sub(metadata.state_base().into_inner());
+        #[expect(clippy::cast_possible_truncation, reason = "There can't be that many states")]
+        let state = state as u16;
+
+        // SAFETY: We just checked if the state is valid for this metadata.
+        Some(unsafe { Block::new_unchecked(RelativeStateId::new(state), metadata) })
     }
 
     /// Get the default [`Block`] for a given [`Identifier`].

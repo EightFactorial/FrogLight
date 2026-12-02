@@ -1,4 +1,5 @@
 //! TODO
+#![allow(clippy::struct_field_names, reason = "Ignored")]
 
 use core::{any::TypeId, cmp::Ordering, fmt, hash};
 
@@ -24,7 +25,9 @@ use crate::{
 /// A block in the world.
 #[derive(Clone, Copy)]
 pub struct Block {
+    block_id: GlobalBlockId,
     state: RelativeStateId,
+    state_base: GlobalStateId,
     metadata: &'static BlockMetadata,
 }
 
@@ -54,7 +57,7 @@ impl Block {
     ) -> Option<Block> {
         let metadata = B::METADATA;
         if state.into_inner() < metadata.state_count() {
-            Some(Self { state, metadata })
+            Some(unsafe { Self::new_unchecked(state, metadata) })
         } else {
             None
         }
@@ -65,13 +68,14 @@ impl Block {
     ///
     /// # Safety
     ///
-    /// The caller must ensure that the given `state` is valid for the metadata.
+    /// The caller must ensure that the provided data is a valid block and
+    /// state.
     #[must_use]
     pub const unsafe fn new_unchecked(
         state: RelativeStateId,
         metadata: &'static BlockMetadata,
     ) -> Self {
-        Self { state, metadata }
+        Self { state, metadata, block_id: metadata.block_id(), state_base: metadata.state_base() }
     }
 
     /// Get the string identifier of this block.
@@ -97,7 +101,7 @@ impl Block {
     ///
     /// This is only useful for comparing blocks of the same version.
     #[must_use]
-    pub const fn block_id(&self) -> GlobalBlockId { self.metadata.block_id }
+    pub const fn block_id(&self) -> GlobalBlockId { self.block_id }
 
     /// Get the [`GlobalStateId`] of this block.
     ///
@@ -106,7 +110,7 @@ impl Block {
     /// This is only useful for comparing blocks of the same version.
     #[must_use]
     pub const fn global_id(&self) -> GlobalStateId {
-        let base = self.metadata.global_id_base().into_inner();
+        let base = self.state_base.into_inner();
         let state = self.state.into_inner() as u32;
         GlobalStateId::new(base + state)
     }
@@ -258,8 +262,8 @@ implement_wrapper! {
 impl Eq for Block {}
 impl PartialEq for Block {
     fn eq(&self, other: &Self) -> bool {
-        self.state == other.state
-            && self.block_ty() == other.block_ty()
+        self.block_id == other.block_id
+            && self.state == other.state
             && self.version_ty() == other.version_ty()
     }
 }
@@ -276,6 +280,7 @@ impl PartialOrd for Block {
 
 impl hash::Hash for Block {
     fn hash<H: hash::Hasher>(&self, state: &mut H) {
+        self.block_id.hash(state);
         self.state.hash(state);
         self.block_ty().hash(state);
         self.version_ty().hash(state);
@@ -411,15 +416,6 @@ impl BlockMetadata {
     #[must_use]
     pub const fn behavior(&self) -> &BlockBehavior { &self.behavior }
 
-    /// Get the base [`GlobalStateId`] of this block.
-    ///
-    /// ## Note
-    ///
-    /// This is not equivalent to the block's default state!
-    #[inline]
-    #[must_use]
-    pub const fn global_id_base(&self) -> GlobalStateId { self.global_base }
-
     /// Get the [`GlobalBlockId`] of this block.
     ///
     /// # Note
@@ -438,8 +434,21 @@ impl BlockMetadata {
     }
 
     /// Get the default [`RelativeStateId`] for this block.
+    ///
+    /// # Note
+    ///
+    /// This is only useful for comparing states of the same block!
     #[must_use]
     pub const fn state_default(&self) -> RelativeStateId { self.default_state }
+
+    /// Get the base [`GlobalStateId`] of this block.
+    ///
+    /// # Note
+    ///
+    /// This is not equivalent to the block's default state!
+    #[inline]
+    #[must_use]
+    pub const fn state_base(&self) -> GlobalStateId { self.global_base }
 
     /// Get the number of [`RelativeStateId`]s for this block.
     ///
