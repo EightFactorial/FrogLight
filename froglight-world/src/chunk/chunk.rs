@@ -335,7 +335,7 @@ impl Chunk {
             if let Some((_, cached)) = cache.iter().find(|(cached, _)| id == *cached) {
                 *cached
             } else if let Some(block) = self_a.get_block_by_state(GlobalStateId::new(id))
-                && let Some(blocks) = block.using_version::<V>()
+                && let Some(blocks) = block.try_upgrade::<V>()
             {
                 cache.push((id, blocks.global_id().into_inner()));
                 blocks.global_id().into_inner()
@@ -457,7 +457,7 @@ impl Chunk {
             let compare_ab = |self_a: u32, other_b: u32| -> bool {
                 other_blocks
                     .get_block_by_state(GlobalStateId::new(other_b))
-                    .and_then(|b| b.using_version_storage(self_blocks))
+                    .and_then(|b| b.try_upgrade_using(self_blocks))
                     .is_some_and(|other_b| other_b.global_id() == self_a)
             };
 

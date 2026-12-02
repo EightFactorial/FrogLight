@@ -26,13 +26,14 @@ use crate::{
 #[derive(Clone, Copy)]
 pub struct Block {
     block_id: GlobalBlockId,
-    state: RelativeStateId,
+    state_id: RelativeStateId,
     state_base: GlobalStateId,
     metadata: &'static BlockMetadata,
 }
 
 impl Block {
     /// Create a new [`Block`] from the given attributes.
+    #[inline]
     #[must_use]
     #[expect(clippy::missing_panics_doc, reason = "This should never panic")]
     pub fn new<B: BlockType<V>, V: BlockVersion>(attributes: B::Attributes) -> Block {
@@ -41,9 +42,10 @@ impl Block {
     }
 
     /// Create a new [`Block`] with the default state.
+    #[inline]
     #[must_use]
     #[expect(clippy::missing_panics_doc, reason = "This should never panic")]
-    pub fn new_default<B: BlockType<V>, V: BlockVersion>() -> Block {
+    pub const fn new_default<B: BlockType<V>, V: BlockVersion>() -> Block {
         Self::try_new_from::<B, V>(B::METADATA.state_default())
             .expect("Invalid Default RelativeStateId!")
     }
@@ -51,13 +53,25 @@ impl Block {
     /// Try to create a new [`Block`] from the given [`RelativeStateId`].
     ///
     /// Returns `None` if the [`RelativeStateId`] is invalid for the block type.
+    #[inline]
     #[must_use]
     pub const fn try_new_from<B: BlockType<V>, V: BlockVersion>(
-        state: RelativeStateId,
+        state_id: RelativeStateId,
     ) -> Option<Block> {
-        let metadata = B::METADATA;
-        if state.into_inner() < metadata.state_count() {
-            Some(unsafe { Self::new_unchecked(state, metadata) })
+        Self::try_new_from_metadata(state_id, B::METADATA)
+    }
+
+    /// Try to create a new [`Block`] from the given [`RelativeStateId`] and
+    /// [`BlockMetadata`].
+    ///
+    /// Returns `None` if the [`RelativeStateId`] is invalid for the block type.
+    #[must_use]
+    pub const fn try_new_from_metadata(
+        state_id: RelativeStateId,
+        metadata: &'static BlockMetadata,
+    ) -> Option<Block> {
+        if state_id.into_inner() < metadata.state_count() {
+            Some(unsafe { Self::new_unchecked(state_id, metadata) })
         } else {
             None
         }
@@ -70,15 +84,22 @@ impl Block {
     ///
     /// The caller must ensure that the provided data is a valid block and
     /// state.
+    #[inline]
     #[must_use]
     pub const unsafe fn new_unchecked(
-        state: RelativeStateId,
+        state_id: RelativeStateId,
         metadata: &'static BlockMetadata,
     ) -> Self {
-        Self { state, metadata, block_id: metadata.block_id(), state_base: metadata.state_base() }
+        Self {
+            state_id,
+            metadata,
+            block_id: metadata.block_id(),
+            state_base: metadata.state_base(),
+        }
     }
 
     /// Get the string identifier of this block.
+    #[inline]
     #[must_use]
     pub const fn identifier(&self) -> &'static Ident { self.metadata.identifier() }
 
@@ -92,14 +113,16 @@ impl Block {
     /// ## Note
     ///
     /// This is only useful for comparing states of the same block.
+    #[inline]
     #[must_use]
-    pub const fn state_id(&self) -> RelativeStateId { self.state }
+    pub const fn state_id(&self) -> RelativeStateId { self.state_id }
 
     /// Get the [`GlobalBlockId`] of this block.
     ///
     /// ## Note
     ///
     /// This is only useful for comparing blocks of the same version.
+    #[inline]
     #[must_use]
     pub const fn block_id(&self) -> GlobalBlockId { self.block_id }
 
@@ -111,7 +134,7 @@ impl Block {
     #[must_use]
     pub const fn global_id(&self) -> GlobalStateId {
         let base = self.state_base.into_inner();
-        let state = self.state.into_inner() as u32;
+        let state = self.state_id.into_inner() as u32;
         GlobalStateId::new(base + state)
     }
 
@@ -120,18 +143,17 @@ impl Block {
     /// Returns `None` if there is no matching [`BlockType`].
     #[inline]
     #[must_use]
-    pub fn using_version<V: BlockVersion>(self) -> Option<Block> {
-        self.using_version_storage(V::blocks())
+    pub fn try_upgrade<V: BlockVersion>(self) -> Option<Block> {
+        self.try_upgrade_using(V::blocks())
     }
 
     /// Attempt to migrate the block to another [`Version`]'s [`BlockStorage`].
     ///
-    /// Equivalent to [`Block::using_version`] but without the generic
-    /// parameter.
+    /// Equivalent to [`Block::try_upgrade`] but without the generic parameter.
     ///
     /// Returns `None` if there is no matching [`BlockType`].
     #[must_use]
-    pub fn using_version_storage(self, blocks: &BlockStorage) -> Option<Block> {
+    pub fn try_upgrade_using(self, blocks: &BlockStorage) -> Option<Block> {
         // If the `Version` is the same, do nothing.
         if self.version_ty() == blocks.version_ty() {
             return Some(self);
@@ -141,7 +163,7 @@ impl Block {
         if let Some(mut block) = blocks.get_block_by_identifier(self.identifier())
             && self.block_ty() == block.block_ty()
         {
-            self.apply_attributes(&mut block);
+            self.apply_attributes_to(&mut block);
             return Some(block);
         }
 
@@ -155,13 +177,14 @@ impl Block {
         })
     }
 
-    /// Apply the attributes of the current [`Block`] to another.
+    /// Apply the attributes of the current [`Block`] to another,
+    /// regardless of block type or version.
     ///
     /// If an attribute does not exist, or the value is not valid for the block,
     /// it will not be applied.
-    pub fn apply_attributes(&self, block: &mut Block) {
+    pub fn apply_attributes_to(&self, block: &mut Block) {
         for (name, value) in self.get_attributes() {
-            block.set_attribute_str(name, value);
+            let _ = block.set_attribute_str(name, value);
         }
     }
 
@@ -169,8 +192,8 @@ impl Block {
     ///
     /// Returns the old value of the attribute if it was set successfully.
     pub fn set_attribute<A: BlockAttribute>(&mut self, value: A) -> Option<A> {
-        let (new_state, old_value) = self.metadata.set_attribute::<A>(self.state, value)?;
-        self.state = new_state;
+        let (new_state, old_value) = self.metadata.set_attribute::<A>(self.state_id, value)?;
+        self.state_id = new_state;
         Some(old_value)
     }
 
@@ -178,8 +201,8 @@ impl Block {
     ///
     /// Returns the old value of the attribute if it was set successfully.
     pub fn set_attribute_str(&mut self, name: &str, value: &str) -> Option<&'static str> {
-        let (new_state, old_value) = self.metadata.set_attribute_str(self.state, name, value)?;
-        self.state = new_state;
+        let (new_state, old_value) = self.metadata.set_attribute_str(self.state_id, name, value)?;
+        self.state_id = new_state;
         Some(old_value)
     }
 }
@@ -208,7 +231,7 @@ implement_wrapper! {
             pub fn version_ty(&self) -> TypeId;
         }
 
-        [ state => metadata ]: {
+        [ state_id => metadata ]: {
             /// Get the value of an attribute for this block.
             ///
             /// Returns `None` if no attribute of type `A` exists.
@@ -225,7 +248,7 @@ implement_wrapper! {
             pub fn get_attributes(&self) -> impl Iterator<Item = (&'static str, &'static str)>;
         }
 
-        [ state => metadata.behavior() ]: {
+        [ state_id => metadata.behavior() ]: {
             /// Returns `true` if this block is air.
             #[must_use]
             pub fn is_air(&self) -> bool;
@@ -257,13 +280,11 @@ implement_wrapper! {
     }
 }
 
-// -------------------------------------------------------------------------------------------------
-
 impl Eq for Block {}
 impl PartialEq for Block {
     fn eq(&self, other: &Self) -> bool {
         self.block_id == other.block_id
-            && self.state == other.state
+            && self.state_id == other.state_id
             && self.version_ty() == other.version_ty()
     }
 }
@@ -271,7 +292,7 @@ impl PartialEq for Block {
 impl PartialOrd for Block {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         if self.version_ty() == other.version_ty() {
-            self.global_id().partial_cmp(&other.global_id())
+            Some(self.block_id.cmp(&other.block_id).then(self.state_id.cmp(&other.state_id)))
         } else {
             None
         }
@@ -281,7 +302,7 @@ impl PartialOrd for Block {
 impl hash::Hash for Block {
     fn hash<H: hash::Hasher>(&self, state: &mut H) {
         self.block_id.hash(state);
-        self.state.hash(state);
+        self.state_id.hash(state);
         self.block_ty().hash(state);
         self.version_ty().hash(state);
     }
@@ -545,6 +566,32 @@ impl BlockMetadata {
     #[inline]
     #[must_use]
     pub fn version_ty(&self) -> TypeId { (self.parent)().version_ty() }
+}
+
+impl Eq for BlockMetadata {}
+impl PartialEq for BlockMetadata {
+    fn eq(&self, other: &Self) -> bool {
+        self.block_ty == other.block_ty && self.version_ty() == other.version_ty()
+    }
+}
+
+impl PartialOrd for BlockMetadata {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        if self.version_ty() == other.version_ty() {
+            Some(self.block_id().cmp(&other.block_id()))
+        } else {
+            None
+        }
+    }
+}
+
+impl hash::Hash for BlockMetadata {
+    fn hash<H: hash::Hasher>(&self, state: &mut H) {
+        self.identifier().hash(state);
+        self.block_id().hash(state);
+        self.block_ty().hash(state);
+        self.version_ty().hash(state);
+    }
 }
 
 impl fmt::Display for BlockMetadata {

@@ -96,10 +96,9 @@ impl BlockStorage {
         let metadata = self.metadata[index];
         let state = id.into_inner().saturating_sub(metadata.state_base().into_inner());
         #[expect(clippy::cast_possible_truncation, reason = "There can't be that many states")]
-        let state = state as u16;
+        let state = RelativeStateId::new(state as u16);
 
-        // SAFETY: We just checked if the state is valid for this metadata.
-        Some(unsafe { Block::new_unchecked(RelativeStateId::new(state), metadata) })
+        Block::try_new_from_metadata(state, metadata)
     }
 
     /// Get the default [`Block`] for a given [`Identifier`].

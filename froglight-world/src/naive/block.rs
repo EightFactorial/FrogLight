@@ -72,7 +72,7 @@ impl NaiveChunk {
                 .is_some_and(|block| block.is_liquid())
         };
 
-        let block_id = block.using_version_storage(storage)?.global_id().into_inner();
+        let block_id = block.try_upgrade_using(storage)?.global_id().into_inner();
         self.set_raw_block_pos::<P>(position, block_id, is_air, is_fluid)
             .and_then(|id| storage.get_block_by_state(GlobalStateId::new(id)))
     }
