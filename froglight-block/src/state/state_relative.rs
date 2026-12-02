@@ -39,7 +39,7 @@ impl RelativeStateId {
     /// See [`Block::try_new_from`] for more information.
     #[inline]
     #[must_use]
-    pub fn try_as_block<B: BlockType<V>, V: BlockVersion>(self) -> Option<Block> {
+    pub const fn try_as_block<B: BlockType<V>, V: BlockVersion>(self) -> Option<Block> {
         Block::try_new_from::<B, V>(self)
     }
 

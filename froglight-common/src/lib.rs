@@ -2,6 +2,7 @@
 #![allow(clippy::disallowed_types, reason = "This crate selects and re-exports common types")]
 #![cfg_attr(feature = "nightly", allow(unused_features, reason = "Used if `no_std`"))]
 #![cfg_attr(feature = "nightly", feature(core_float_math))]
+#![cfg_attr(feature = "nightly", feature(nonpoison_mutex, nonpoison_rwlock, sync_nonpoison))]
 #![no_std]
 
 #[cfg(feature = "alloc")]

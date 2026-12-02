@@ -27,8 +27,8 @@ impl GlobalBlockId {
     /// See [`BlockStorage::get_block_by_id`](crate::storage::BlockStorage::get_block_by_id).
     #[inline]
     #[must_use]
-    pub fn try_into_block<V: BlockVersion>(self) -> Option<Block> {
-        V::blocks().get_block_by_id(self)
+    pub const fn try_into_block<V: BlockVersion>(self) -> Option<Block> {
+        V::BLOCKS.get_block_by_id(self)
     }
 
     /// Get the inner [`u16`] value.

@@ -183,7 +183,7 @@ impl Block {
     /// If an attribute does not exist, or the value is not valid for the block,
     /// it will not be applied.
     pub fn apply_attributes_to(&self, block: &mut Block) {
-        for (name, value) in self.get_attributes() {
+        for (name, value) in self.get_attribute_iter() {
             let _ = block.set_attribute_str(name, value);
         }
     }
@@ -245,7 +245,7 @@ implement_wrapper! {
             pub fn get_attribute_str(&self, name: &str) -> Option<&'static str>;
 
             /// Get an iterator over all block attributes and their values.
-            pub fn get_attributes(&self) -> impl Iterator<Item = (&'static str, &'static str)>;
+            pub fn get_attribute_iter(&self) -> impl Iterator<Item = (&'static str, &'static str)>;
         }
 
         [ state_id => metadata.behavior() ]: {
@@ -504,7 +504,7 @@ impl BlockMetadata {
     }
 
     /// Get the value of all block attributes for a given state.
-    pub fn get_attributes(
+    pub fn get_attribute_iter(
         &self,
         state: RelativeStateId,
     ) -> impl Iterator<Item = (&'static str, &'static str)> {

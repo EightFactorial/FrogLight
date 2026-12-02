@@ -8,7 +8,7 @@ use froglight_block::{
     state::{GlobalStateId, RelativeStateId},
     storage::BlockStorage,
 };
-use froglight_common::{prelude::*, types::OnceLock};
+use froglight_common::prelude::*;
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
 struct TestVersion;
@@ -98,12 +98,7 @@ impl BlockAttribute for Snowy {
 }
 
 impl BlockVersion for TestVersion {
-    const BLOCKS: &'static OnceLock<BlockStorage> = {
-        static STATIC: OnceLock<BlockStorage> = OnceLock::new();
-        &STATIC
-    };
-
-    fn new_blocks() -> BlockStorage {
+    const BLOCKS: &'static BlockStorage = {
         static INDEX_SLICE: &[GlobalStateId] = &[
             Air::METADATA.global_id_default(),
             Stone::METADATA.global_id_default(),
@@ -115,8 +110,10 @@ impl BlockVersion for TestVersion {
         static META_SLICE: &[&BlockMetadata] =
             &[Air::METADATA, Stone::METADATA, Dirt::METADATA, Grass::METADATA, Grass::METADATA];
 
-        unsafe { BlockStorage::build::<TestVersion>(INDEX_SLICE, META_SLICE) }
-    }
+        static STATIC: BlockStorage = BlockStorage::build::<TestVersion>(INDEX_SLICE, META_SLICE);
+
+        &STATIC
+    };
 
     fn resolve_block_identifier(ident: &Ident) -> Option<&'static BlockMetadata> {
         match ident.as_str() {
@@ -141,7 +138,7 @@ fn air() {
     assert!(!air.is_solid());
     assert!(air.is_transparent());
 
-    let mut attr_iter = air.get_attributes();
+    let mut attr_iter = air.get_attribute_iter();
     assert_eq!(attr_iter.next(), None);
 
     let global = TestVersion::blocks();
@@ -161,7 +158,7 @@ fn stone() {
     assert!(stone.is_solid());
     assert!(!stone.is_transparent());
 
-    let mut attr_iter = stone.get_attributes();
+    let mut attr_iter = stone.get_attribute_iter();
     assert_eq!(attr_iter.next(), None);
 
     let global = TestVersion::blocks();
@@ -181,7 +178,7 @@ fn dirt() {
     assert!(dirt.is_solid());
     assert!(!dirt.is_transparent());
 
-    let mut attr_iter = dirt.get_attributes();
+    let mut attr_iter = dirt.get_attribute_iter();
     assert_eq!(attr_iter.next(), None);
 
     let global = TestVersion::blocks();
@@ -213,7 +210,7 @@ fn grass() {
     assert_eq!(grassy.get_attribute_str("snowy"), Some("true"));
     assert_eq!(grassy.set_attribute_str("snowy", "false"), Some("true"));
 
-    let mut attr_iter = grassy.get_attributes();
+    let mut attr_iter = grassy.get_attribute_iter();
     assert_eq!(attr_iter.next(), Some(("snowy", "false")));
     assert_eq!(attr_iter.next(), None);
 
@@ -236,7 +233,7 @@ fn grass() {
     assert_eq!(snowy.get_attribute_str("snowy"), Some("false"));
     assert_eq!(snowy.set_attribute_str("snowy", "true"), Some("false"));
 
-    let mut attr_iter = snowy.get_attributes();
+    let mut attr_iter = snowy.get_attribute_iter();
     assert_eq!(attr_iter.next(), Some(("snowy", "true")));
     assert_eq!(attr_iter.next(), None);
 

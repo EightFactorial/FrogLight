@@ -27,8 +27,8 @@ impl GlobalStateId {
     /// See [`BlockStorage::get_block_by_state`](crate::storage::BlockStorage::get_block_by_state).
     #[inline]
     #[must_use]
-    pub fn try_into_block<V: BlockVersion>(self) -> Option<Block> {
-        V::blocks().get_block_by_state(self)
+    pub const fn try_into_block<V: BlockVersion>(self) -> Option<Block> {
+        V::BLOCKS.get_block_by_state(self)
     }
 
     /// Get the inner [`u32`] value.

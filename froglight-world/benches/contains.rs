@@ -408,16 +408,23 @@ impl BlockType<TestVersion> for Stone {
 }
 
 #[cfg(feature = "froglight-block")]
-froglight_block::version::version_implement! {
-    impl BlockVersion => TestVersion {
-        const BLOCKS: BlockStorage;
-        fn new_blocks() => {
-            unsafe {
-                BlockStorage::build::<Self>(&[
-                    Air::METADATA,
-                    Stone::METADATA,
-                ])
-            }
+impl BlockVersion for TestVersion {
+    const BLOCKS: &'static BlockStorage = {
+        static INDEX_SLICE: &[GlobalStateId] =
+            &[Air::METADATA.global_id_default(), Stone::METADATA.global_id_default()];
+
+        static META_SLICE: &[&BlockMetadata] = &[Air::METADATA, Stone::METADATA];
+
+        static STATIC: BlockStorage = BlockStorage::build::<TestVersion>(INDEX_SLICE, META_SLICE);
+
+        &STATIC
+    };
+
+    fn resolve_block_identifier(ident: &Ident) -> Option<&'static BlockMetadata> {
+        match ident.as_str() {
+            "test:air" => Some(Air::METADATA),
+            "test:stone" => Some(Stone::METADATA),
+            _ => None,
         }
     }
 }

@@ -22,19 +22,16 @@ pub struct BlockStorage {
 impl BlockStorage {
     /// Build a new [`BlockStorage`] for the given [`BlockVersion`].
     ///
-    /// # Safety
-    ///
-    /// The caller must ensure that all provided [`BlockMetadata`] is valid for
-    /// this [`Version`], and has a matching entry per-[`GlobalStateId`].
-    ///
     /// # Panics
     ///
-    /// Panics in `debug` builds if the provided [`BlockMetadata`] is invalid.
+    /// Panics in if the slices are different lengths.
     #[must_use]
-    pub const unsafe fn build<V: BlockVersion>(
+    pub const fn build<V: BlockVersion>(
         indexes: &'static [GlobalStateId],
         metadata: &'static [&'static BlockMetadata],
     ) -> Self {
+        assert!(indexes.len() == metadata.len(), "The input slices must be the same length!");
+
         Self {
             indexes,
             metadata,

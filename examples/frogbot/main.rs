@@ -294,7 +294,7 @@ impl BotPlugin {
 
                 debug!(
                     "Received BlockUpdate \"{block}\" at {blockpos}: {:?}",
-                    block.get_attributes().collect::<Vec<_>>()
+                    block.get_attribute_iter().collect::<Vec<_>>()
                 );
 
                 let Some(mut queue) = entity.get_mut::<BlockEditQueue>() else {

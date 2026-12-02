@@ -159,12 +159,7 @@ macro_rules! generate {
     };
     (@version @storage $version:ident, $($ident:ident),*) => {
         impl $crate::version::BlockVersion for $version {
-            const BLOCKS: &'static $crate::version::OnceLock<$crate::storage::BlockStorage> = {
-                static STATIC: $crate::version::OnceLock<$crate::storage::BlockStorage> = $crate::version::OnceLock::new();
-                &STATIC
-            };
-
-            fn new_blocks() -> $crate::storage::BlockStorage {
+            const BLOCKS: &'static $crate::storage::BlockStorage = {
                 static INDEX_SLICE: &'static [$crate::state::GlobalStateId] = &[
                     $(<$ident as $crate::block::BlockType<$version>>::METADATA.global_id_default()),*
                 ];
@@ -173,8 +168,11 @@ macro_rules! generate {
                     $(<$ident as $crate::block::BlockType<$version>>::METADATA),*
                 ];
 
-                unsafe { $crate::storage::BlockStorage::build::<Self>(INDEX_SLICE, META_SLICE) }
-            }
+                static STATIC: $crate::storage::BlockStorage = $crate::storage::BlockStorage::build::<$version>(INDEX_SLICE, META_SLICE);
+
+                &STATIC
+            };
+
 
             #[inline]
             fn resolve_block_identifier(ident: &froglight_common::prelude::Ident) -> Option<&'static $crate::block::BlockMetadata> {

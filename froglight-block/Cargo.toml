@@ -57,8 +57,6 @@ critical-section = [
 ]
 # Enable `libm` for `no_std` support.
 libm = ["froglight-common/libm"]
-# Enable `once_cell` for `no_std` support.
-once_cell = ["froglight-common/once_cell", "froglight-facet?/once_cell"]
 
 # Enable support for the standard library
 std = ["froglight-common/std", "froglight-facet?/std"]
