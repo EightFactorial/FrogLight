@@ -120,13 +120,15 @@ macro_rules! generate {
                 )*];
 
                 const METADATA: &'static $crate::block::BlockMetadata = {
-                    static STATIC: $crate::block::BlockMetadata = unsafe { $crate::block::BlockMetadata::new::<$ident, $version>(
+                    static STATIC: $crate::block::BlockMetadata = $crate::block::BlockMetadata::new::<$ident, $version>(
                         froglight_common::identifier::Ident::new_static($string),
+                        $crate::state::GlobalBlockId::new(u16::MAX),
                         $crate::state::GlobalStateId::new($global),
-                        $crate::state::RelativeStateId::new($default)
-                    ) };
+                    );
                     &STATIC
                 };
+
+                const DEFAULT_STATE: $crate::state::RelativeStateId = $crate::state::RelativeStateId::new($default);
 
                 fn is_air(_: $crate::state::RelativeStateId) -> bool { $air }
 

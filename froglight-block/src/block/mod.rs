@@ -11,15 +11,12 @@ pub use attribute::{BlockAttribute, BlockAttributes};
 pub(crate) mod behavior;
 pub use behavior::BlockBehavior;
 
-pub(crate) mod metadata;
-pub use metadata::BlockMetadata;
-
 pub(crate) mod shape;
 pub use shape::{BlockAabb, BlockShape};
 
 use crate::{
     block::attribute::BlockAttributeBundle,
-    state::{GlobalStateId, RelativeStateId},
+    state::{GlobalBlockId, GlobalStateId, RelativeStateId},
     storage::BlockStorage,
     version::BlockVersion,
 };
@@ -93,6 +90,14 @@ impl Block {
     /// This is only useful for comparing states of the same block.
     #[must_use]
     pub const fn state_id(&self) -> RelativeStateId { self.state }
+
+    /// Get the [`GlobalBlockId`] of this block.
+    ///
+    /// ## Note
+    ///
+    /// This is only useful for comparing blocks of the same version.
+    #[must_use]
+    pub const fn block_id(&self) -> GlobalBlockId { self.metadata.block_id }
 
     /// Get the [`GlobalStateId`] of this block.
     ///
@@ -305,6 +310,9 @@ pub trait BlockType<V: BlockVersion>: 'static {
     /// The [`BlockMetadata`] for this block type.
     const METADATA: &'static BlockMetadata;
 
+    /// The default [`RelativeStateId`] for this block type.
+    const DEFAULT_STATE: RelativeStateId;
+
     /// Returns `true` if the given block is air.
     #[must_use]
     fn is_air(_: RelativeStateId) -> bool { false }
@@ -336,4 +344,213 @@ pub trait BlockType<V: BlockVersion>: 'static {
     /// Returns the shape of the given block state.
     #[must_use]
     fn shape_of(_: RelativeStateId) -> &'static BlockShape<'static> { &BlockShape::FULL }
+}
+
+// -------------------------------------------------------------------------------------------------
+
+/// Metadata about a block type.
+pub struct BlockMetadata {
+    /// The string identifier of the block.
+    identifier: &'static Ident,
+    /// The  [`GlobalBlockId`] of this block.
+    block_id: GlobalBlockId,
+    /// The lowest [`GlobalStateId`] assigned to this block.
+    global_base: GlobalStateId,
+    /// The default [`RelativeStateId`] for this block.
+    default_state: RelativeStateId,
+
+    /// The behavior of this block.
+    behavior: BlockBehavior,
+    /// The attributes of this block.
+    attributes: BlockAttributes,
+
+    /// The [`TypeId`] of the block type.
+    block_ty: TypeId,
+    /// The [`BlockStorage`] containing this block.
+    parent: fn() -> &'static BlockStorage,
+}
+
+impl BlockMetadata {
+    /// Create a new [`BlockMetadata`].
+    ///
+    /// # Panics
+    ///
+    /// Panics if the `default_state` is out of range for the block type.
+    #[must_use]
+    pub const fn new<B: BlockType<V>, V: BlockVersion>(
+        identifier: &'static Ident,
+        block_id: GlobalBlockId,
+        global_base: GlobalStateId,
+    ) -> Self {
+        assert!(
+            B::DEFAULT_STATE.into_inner() < B::Attributes::TOTAL.get(),
+            "Default RelativeStateId is out of range!"
+        );
+
+        BlockMetadata {
+            identifier,
+            block_id,
+            global_base,
+            default_state: B::DEFAULT_STATE,
+
+            behavior: BlockBehavior::new::<B, V>(),
+            attributes: BlockAttributes::new::<B, V>(),
+
+            block_ty: TypeId::of::<B>(),
+            parent: V::blocks,
+        }
+    }
+
+    /// Get the string identifier of this block.
+    #[inline]
+    #[must_use]
+    pub const fn identifier(&self) -> &'static Ident { self.identifier }
+
+    /// Get the behavior of this block.
+    #[inline]
+    #[must_use]
+    pub const fn behavior(&self) -> &BlockBehavior { &self.behavior }
+
+    /// Get the base [`GlobalStateId`] of this block.
+    ///
+    /// ## Note
+    ///
+    /// This is not equivalent to the block's default state!
+    #[inline]
+    #[must_use]
+    pub const fn global_id_base(&self) -> GlobalStateId { self.global_base }
+
+    /// Get the [`GlobalBlockId`] of this block.
+    ///
+    /// # Note
+    ///
+    /// This has no relation to the block's state!
+    #[inline]
+    #[must_use]
+    pub const fn block_id(&self) -> GlobalBlockId { self.block_id }
+
+    /// Get the default [`GlobalStateId`] of this block.
+    #[must_use]
+    pub const fn global_id_default(&self) -> GlobalStateId {
+        let base_global = self.global_base.into_inner();
+        let default_state = self.default_state.into_inner() as u32;
+        GlobalStateId::new(base_global + default_state)
+    }
+
+    /// Get the default [`RelativeStateId`] for this block.
+    #[must_use]
+    pub const fn state_default(&self) -> RelativeStateId { self.default_state }
+
+    /// Get the number of [`RelativeStateId`]s for this block.
+    ///
+    /// # Note
+    ///
+    /// This value is *not* zero-indexed.
+    /// Blocks with no attributes have a state count of `1`.
+    ///
+    /// Treat it the same as the length of a slice.
+    #[inline]
+    #[must_use]
+    pub const fn state_count(&self) -> u16 { self.attributes.states() }
+
+    /// Get the value of an attribute for a given state.
+    #[must_use]
+    pub fn get_attribute<A: BlockAttribute>(&self, state: RelativeStateId) -> Option<A> {
+        self.attributes.attribute_list().iter().find_map(|(name, ty)| {
+            if *ty == TypeId::of::<A>() {
+                self.get_attribute_str(state, name).and_then(A::from_name)
+            } else {
+                None
+            }
+        })
+    }
+
+    /// Get the value of an attribute as a string for a given state.
+    #[inline]
+    #[must_use]
+    pub fn get_attribute_str(&self, state: RelativeStateId, name: &str) -> Option<&'static str> {
+        self.attributes.get_attribute(state, name)
+    }
+
+    /// Get the value of all block attributes for a given state.
+    pub fn get_attributes(
+        &self,
+        state: RelativeStateId,
+    ) -> impl Iterator<Item = (&'static str, &'static str)> {
+        self.attributes.attribute_list().iter().filter_map(move |(name, _)| {
+            self.get_attribute_str(state, name).map(|value| (*name, value))
+        })
+    }
+
+    /// Set the value of an attribute for a given state.
+    ///
+    /// Returns the new [`RelativeStateId`] and the old value if successful.
+    #[must_use]
+    pub fn set_attribute<A: BlockAttribute>(
+        &self,
+        state: RelativeStateId,
+        attribute: A,
+    ) -> Option<(RelativeStateId, A)> {
+        self.attributes.attribute_list().iter().find_map(|(name, ty)| {
+            if *ty == TypeId::of::<A>() {
+                let value = attribute.to_name();
+                let (new_state, old_value) = self.set_attribute_str(state, name, value)?;
+                A::from_name(old_value).map(|old_attr| (new_state, old_attr))
+            } else {
+                None
+            }
+        })
+    }
+
+    /// Set the value of an attribute as a string for a given state.
+    ///
+    /// Returns the new [`RelativeStateId`] and the previous value as a string
+    /// if successful.
+    #[inline]
+    #[must_use]
+    pub fn set_attribute_str(
+        &self,
+        state: RelativeStateId,
+        attribute_name: &str,
+        attribute_value: &str,
+    ) -> Option<(RelativeStateId, &'static str)> {
+        self.attributes.set_attribute(state, attribute_name, attribute_value)
+    }
+
+    /// Returns `true` if this block is of type `B`.
+    #[inline]
+    #[must_use]
+    pub fn is_block<B: 'static>(&self) -> bool { self.block_ty() == TypeId::of::<B>() }
+
+    /// Returns `true` if this block is of version `V`.
+    #[inline]
+    #[must_use]
+    pub fn is_version<V: 'static>(&self) -> bool { self.version_ty() == TypeId::of::<V>() }
+
+    /// Get the [`TypeId`] of the block type.
+    #[inline]
+    #[must_use]
+    pub const fn block_ty(&self) -> TypeId { self.block_ty }
+
+    /// Get the [`TypeId`] of the version type.
+    #[inline]
+    #[must_use]
+    pub fn version_ty(&self) -> TypeId { (self.parent)().version_ty() }
+}
+
+impl fmt::Display for BlockMetadata {
+    #[inline]
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(self.identifier(), f)
+    }
+}
+
+impl fmt::Debug for BlockMetadata {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("BlockMetadata")
+            .field("identifier", &self.identifier)
+            .field("block_id", &self.block_id.into_inner())
+            .field("default_state", &self.state_default().into_inner())
+            .finish_non_exhaustive()
+    }
 }
