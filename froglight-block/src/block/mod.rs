@@ -336,6 +336,8 @@ pub trait BlockType<V: BlockVersion>: 'static {
     /// The [`BlockMetadata`] for this block type.
     const METADATA: &'static BlockMetadata;
 
+    /// The identifier of this block type.
+    const IDENTIFIER: &'static Ident;
     /// The default [`RelativeStateId`] for this block type.
     const DEFAULT_STATE: RelativeStateId;
 
@@ -404,7 +406,6 @@ impl BlockMetadata {
     /// Panics if the `default_state` is out of range for the block type.
     #[must_use]
     pub const fn new<B: BlockType<V>, V: BlockVersion>(
-        identifier: &'static Ident,
         block_id: GlobalBlockId,
         global_base: GlobalStateId,
     ) -> Self {
@@ -414,9 +415,9 @@ impl BlockMetadata {
         );
 
         BlockMetadata {
-            identifier,
             block_id,
             global_base,
+            identifier: B::IDENTIFIER,
             default_state: B::DEFAULT_STATE,
 
             behavior: BlockBehavior::new::<B, V>(),

@@ -24,6 +24,7 @@ rand = { features = ["default"], workspace = true }
 [dependencies]
 froglight-common = { features = ["glam", "indexmap"], workspace = true }
 froglight-registry-template = { workspace = true }
+# hashify = { workspace = true }
 variadics_please = { workspace = true }
 
 # Optional dependencies
@@ -50,7 +51,10 @@ default = ["std"]
 facet = ["dep:facet", "dep:froglight-facet", "froglight-common/facet"]
 
 # Enable `critical-section` for `no_std` support.
-critical-section = ["froglight-common/critical-section", "froglight-facet?/critical-section"]
+critical-section = [
+  "froglight-common/critical-section",
+  "froglight-facet?/critical-section",
+]
 # Enable `libm` for `no_std` support.
 libm = ["froglight-common/libm"]
 # Enable `once_cell` for `no_std` support.

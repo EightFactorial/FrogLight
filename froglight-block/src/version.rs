@@ -1,15 +1,33 @@
 //! TODO
 
+use froglight_common::prelude::*;
 pub use froglight_common::types::*;
-use froglight_common::version::Version;
 pub use froglight_registry_template::version_implement;
 
 use crate::storage::BlockStorage;
 
-froglight_registry_template::version_subtrait! {
-    pub trait BlockVersion {
-        const BLOCKS: BlockStorage;
-        fn blocks();
-        fn new_blocks();
-    }
+/// A [`BlockStorage`] for a [`Version`].
+pub trait BlockVersion: Version {
+    /// The [`BlockStorage`] for this [`Version`].
+    const BLOCKS: &'static OnceLock<BlockStorage>;
+
+    /// Get the [`BlockStorage`] for this [`Version`].
+    #[inline]
+    #[must_use]
+    fn blocks() -> &'static BlockStorage { Self::BLOCKS.get_or_init(Self::new_blocks) }
+
+    /// Create a new [`BlockStorage`] for this [`Version`].
+    ///
+    /// # Warning
+    /// This will create a new [`BlockStorage`] each time it is called!
+    ///
+    /// Unless you are modifying the global, you should probably be using
+    /// [`BlockVersion::blocks`]!
+    #[must_use]
+    fn new_blocks() -> BlockStorage;
+
+    // /// Resolve a [`BlockMetadata`] it's [`Ident`].
+    // #[must_use]
+    // fn resolve_block_identifier(ident: &Ident) -> Option<&'static
+    // BlockMetadata>;
 }

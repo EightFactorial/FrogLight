@@ -375,12 +375,10 @@ impl BlockType<TestVersion> for Air {
 
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[];
     const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(0);
+    const IDENTIFIER: &'static Ident = Ident::new_static("test:air");
     const METADATA: &'static BlockMetadata = {
-        static STATIC: BlockMetadata = BlockMetadata::new::<Air, TestVersion>(
-            Ident::new_static("test:air"),
-            GlobalBlockId::new(0),
-            GlobalStateId::new(0),
-        );
+        static STATIC: BlockMetadata =
+            BlockMetadata::new::<Air, TestVersion>(GlobalBlockId::new(0), GlobalStateId::new(0));
         &STATIC
     };
 
@@ -401,12 +399,10 @@ impl BlockType<TestVersion> for Stone {
 
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[];
     const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(0);
+    const IDENTIFIER: &'static Ident = Ident::new_static("test:stone");
     const METADATA: &'static BlockMetadata = {
-        static STATIC: BlockMetadata = BlockMetadata::new::<Stone, TestVersion>(
-            Ident::new_static("test:stone"),
-            GlobalBlockId::new(1),
-            GlobalStateId::new(1),
-        );
+        static STATIC: BlockMetadata =
+            BlockMetadata::new::<Stone, TestVersion>(GlobalBlockId::new(1), GlobalStateId::new(1));
         &STATIC
     };
 }

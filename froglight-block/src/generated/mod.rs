@@ -121,13 +121,13 @@ macro_rules! generate {
 
                 const METADATA: &'static $crate::block::BlockMetadata = {
                     static STATIC: $crate::block::BlockMetadata = $crate::block::BlockMetadata::new::<$ident, $version>(
-                        froglight_common::identifier::Ident::new_static($string),
                         $crate::state::GlobalBlockId::new(u16::MAX),
                         $crate::state::GlobalStateId::new($global),
                     );
                     &STATIC
                 };
 
+                const IDENTIFIER: &'static froglight_common::identifier::Ident = froglight_common::identifier::Ident::new_static($string);
                 const DEFAULT_STATE: $crate::state::RelativeStateId = $crate::state::RelativeStateId::new($default);
 
                 fn is_air(_: $crate::state::RelativeStateId) -> bool { $air }
@@ -148,17 +148,29 @@ macro_rules! generate {
         )*
     };
     (@version @storage $version:ident, $($ident:ident),*) => {
-        $crate::version::version_implement! {
-            impl $crate::version::BlockVersion => $version {
-                const BLOCKS: $crate::storage::BlockStorage;
-                fn new_blocks() => {
-                    static SLICE: &'static [&'static $crate::block::BlockMetadata] = &[
-                        $(<$ident as $crate::block::BlockType<$version>>::METADATA),*
-                    ];
+        impl $crate::version::BlockVersion for $version {
+            const BLOCKS: &'static $crate::version::OnceLock<$crate::storage::BlockStorage> = {
+                static STATIC: $crate::version::OnceLock<$crate::storage::BlockStorage> = $crate::version::OnceLock::new();
+                &STATIC
+            };
 
-                    unsafe { $crate::storage::BlockStorage::build::<Self>(SLICE) }
-                }
+            fn new_blocks() -> $crate::storage::BlockStorage {
+                static SLICE: &'static [&'static $crate::block::BlockMetadata] = &[
+                    $(<$ident as $crate::block::BlockType<$version>>::METADATA),*
+                ];
+
+                unsafe { $crate::storage::BlockStorage::build::<Self>(SLICE) }
             }
+
+            // fn resolve_block_identifier(ident: &froglight_common::prelude::Ident) -> Option<&'static $crate::block::BlockMetadata> {
+            //     hashify::map! {
+            //         ident.as_bytes(),
+            //         &'static $crate::block::BlockMetadata,
+            //         $(
+            //             <$ident as BlockType<$version>>::IDENTIFIER => <$ident as $crate::block::BlockType<$version>>::METADATA,
+            //         )*
+            //     }
+            // }
         }
     };
 
