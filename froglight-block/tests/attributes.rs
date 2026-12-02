@@ -7,9 +7,8 @@ use froglight_block::{
     prelude::*,
     state::{GlobalStateId, RelativeStateId},
     storage::BlockStorage,
-    version::version_implement,
 };
-use froglight_common::prelude::*;
+use froglight_common::{prelude::*, types::OnceLock};
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
 struct TestVersion;
@@ -55,7 +54,7 @@ impl BlockType<TestVersion> for Stone {
     const IDENTIFIER: &'static Ident = Ident::new_static("test:stone");
     const METADATA: &'static BlockMetadata = {
         static STATIC: BlockMetadata =
-            BlockMetadata::new::<Stone, TestVersion>(GlobalBlockId::new(1), GlobalStateId::new(0));
+            BlockMetadata::new::<Stone, TestVersion>(GlobalBlockId::new(1), GlobalStateId::new(1));
         &STATIC
     };
 }
@@ -98,19 +97,34 @@ impl BlockAttribute for Snowy {
     const STATES: &'static [(&'static str, Self)] = &[("true", Self(true)), ("false", Self(false))];
 }
 
-version_implement! {
-    impl BlockVersion => TestVersion {
-        const BLOCKS: BlockStorage;
-        fn new_blocks() => {
-            unsafe {
-                BlockStorage::build::<TestVersion>(&[
-                    Air::METADATA,
-                    Stone::METADATA,
-                    Dirt::METADATA,
-                    Grass::METADATA,
-                    Grass::METADATA,
-                ])
-            }
+impl BlockVersion for TestVersion {
+    const BLOCKS: &'static OnceLock<BlockStorage> = {
+        static STATIC: OnceLock<BlockStorage> = OnceLock::new();
+        &STATIC
+    };
+
+    fn new_blocks() -> BlockStorage {
+        static INDEX_SLICE: &[GlobalStateId] = &[
+            Air::METADATA.global_id_default(),
+            Stone::METADATA.global_id_default(),
+            Dirt::METADATA.global_id_default(),
+            Grass::METADATA.global_id_default(),
+            Grass::METADATA.global_id_default(),
+        ];
+
+        static META_SLICE: &[&BlockMetadata] =
+            &[Air::METADATA, Stone::METADATA, Dirt::METADATA, Grass::METADATA, Grass::METADATA];
+
+        unsafe { BlockStorage::build::<TestVersion>(INDEX_SLICE, META_SLICE) }
+    }
+
+    fn resolve_block_identifier(ident: &Ident) -> Option<&'static BlockMetadata> {
+        match ident.as_str() {
+            "test:air" => Some(Air::METADATA),
+            "test:stone" => Some(Stone::METADATA),
+            "test:dirt" => Some(Dirt::METADATA),
+            "test:grass" => Some(Grass::METADATA),
+            _ => None,
         }
     }
 }

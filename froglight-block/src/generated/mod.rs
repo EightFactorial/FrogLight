@@ -146,6 +146,16 @@ macro_rules! generate {
                 }
             }
         )*
+
+        fn resolve_identifier(ident: &str) -> Option<&'static $crate::block::BlockMetadata> {
+            hashify::map! {
+                ident.as_bytes(),
+                &'static $crate::block::BlockMetadata,
+                $(
+                    $string => <$ident as $crate::block::BlockType<$version>>::METADATA,
+                )*
+            }.map(|meta| &**meta)
+        }
     };
     (@version @storage $version:ident, $($ident:ident),*) => {
         impl $crate::version::BlockVersion for $version {
@@ -155,22 +165,21 @@ macro_rules! generate {
             };
 
             fn new_blocks() -> $crate::storage::BlockStorage {
-                static SLICE: &'static [&'static $crate::block::BlockMetadata] = &[
+                static INDEX_SLICE: &'static [$crate::state::GlobalStateId] = &[
+                    $(<$ident as $crate::block::BlockType<$version>>::METADATA.global_id_default()),*
+                ];
+
+                static META_SLICE: &'static [&'static $crate::block::BlockMetadata] = &[
                     $(<$ident as $crate::block::BlockType<$version>>::METADATA),*
                 ];
 
-                unsafe { $crate::storage::BlockStorage::build::<Self>(SLICE) }
+                unsafe { $crate::storage::BlockStorage::build::<Self>(INDEX_SLICE, META_SLICE) }
             }
 
-            // fn resolve_block_identifier(ident: &froglight_common::prelude::Ident) -> Option<&'static $crate::block::BlockMetadata> {
-            //     hashify::map! {
-            //         ident.as_bytes(),
-            //         &'static $crate::block::BlockMetadata,
-            //         $(
-            //             <$ident as BlockType<$version>>::IDENTIFIER => <$ident as $crate::block::BlockType<$version>>::METADATA,
-            //         )*
-            //     }
-            // }
+            #[inline]
+            fn resolve_block_identifier(ident: &froglight_common::prelude::Ident) -> Option<&'static $crate::block::BlockMetadata> {
+                resolve_identifier(ident.as_str())
+            }
         }
     };
 

@@ -22,9 +22,9 @@ criterion = { features = ["default", "html_reports"], workspace = true }
 rand = { features = ["default"], workspace = true }
 
 [dependencies]
-froglight-common = { features = ["glam", "indexmap"], workspace = true }
+froglight-common = { features = ["glam"], workspace = true }
 froglight-registry-template = { workspace = true }
-# hashify = { workspace = true }
+hashify = { workspace = true }
 variadics_please = { workspace = true }
 
 # Optional dependencies
