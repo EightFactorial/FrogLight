@@ -20,7 +20,7 @@ workspace = true
 [dev-dependencies]
 criterion = { features = ["default", "html_reports"], workspace = true }
 rand = { workspace = true }
-simdnbt = "0.10.0"
+simdnbt = "0.11.0"
 
 [dependencies]
 froglight-mutf8 = { features = ["alloc"], workspace = true }
