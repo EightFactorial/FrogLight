@@ -1,7 +1,7 @@
 use bevy_ecs::{component::Component, entity::Entity};
 use bevy_reflect::TypePath;
-use froglight_common::{crates::hashbrown::hash_map::Iter, types::HashMap};
 use froglight_entity::prelude::{EntityId, EntityUuid};
+use froglight_platform::{crates::hashbrown::hash_map::Iter, types::HashMap};
 use froglight_world::prelude::ChunkPos;
 
 use crate::prelude::SessionInstance;

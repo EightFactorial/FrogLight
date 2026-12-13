@@ -2,7 +2,8 @@
 
 use core::any::TypeId;
 
-use froglight_common::{crates::indexmap::map::Entry, prelude::*, types::IndexMap};
+use froglight_common::prelude::Ident;
+use froglight_platform::{crates::indexmap::map::Entry, types::IndexMap};
 
 use crate::{
     item::{Item, ItemMetadata},

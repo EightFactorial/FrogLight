@@ -2,7 +2,7 @@
 #![allow(missing_docs, reason = "TODO")]
 #![allow(clippy::struct_excessive_bools, reason = "Incorrect")]
 
-use alloc::vec::Vec;
+use alloc::{string::String, vec::Vec};
 
 #[cfg(feature = "bevy")]
 use bevy_reflect::Reflect;
@@ -12,7 +12,7 @@ use froglight_common::prelude::Identifier;
 use froglight_entity::prelude::EntityId;
 #[cfg(feature = "facet")]
 use froglight_facet as mc;
-use froglight_player::prelude::{PlayerProfile, Username};
+use froglight_player::prelude::PlayerProfile;
 use uuid::Uuid;
 
 use crate::common::spawn_info::PlayerSpawnInfo;
@@ -26,7 +26,7 @@ use crate::common::spawn_info::PlayerSpawnInfo;
 #[cfg_attr(feature = "facet", derive(Facet))]
 pub struct LoginHelloContent {
     /// The player's username.
-    pub username: Username,
+    pub username: String, // TODO: froglight_player::prelude::Username
     /// The player's UUID.
     pub uuid: Uuid,
 }
@@ -35,13 +35,13 @@ impl LoginHelloContent {
     /// Create a new [`LoginHelloContent`].
     #[inline]
     #[must_use]
-    pub const fn new(username: Username, uuid: Uuid) -> Self { Self { username, uuid } }
+    pub const fn new(username: String, uuid: Uuid) -> Self { Self { username, uuid } }
 
     /// Create a new [`LoginHelloContent`] from a [`PlayerProfile`].
     #[inline]
     #[must_use]
     pub fn from_profile(profile: &PlayerProfile) -> Self {
-        Self::new(profile.username().clone(), *profile.uuid())
+        Self::new(profile.username().clone().into_inner(), *profile.uuid())
     }
 
     /// Get the player's username.

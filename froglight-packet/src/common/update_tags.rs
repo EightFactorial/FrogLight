@@ -3,16 +3,17 @@
 use alloc::vec::Vec;
 use core::ops::{Deref, DerefMut};
 
-use froglight_common::{prelude::Identifier, types::IndexMap};
+use froglight_common::prelude::Identifier;
 #[cfg(feature = "facet")]
 use froglight_facet as mc;
+use froglight_platform::types::IndexMap;
 
 /// A map of registry identifiers to their tags and values.
 #[repr(transparent)]
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
+#[cfg_attr(feature = "facet", derive(facet::Facet), facet(opaque))]
 pub struct TagMap(pub IndexMap<Identifier<'static>, Vec<TagValue>>);
 
 /// A registry tag and it's values.

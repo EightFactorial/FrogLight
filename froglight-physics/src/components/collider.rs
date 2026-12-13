@@ -6,10 +6,10 @@ use bevy_ecs::{component::Component, reflect::ReflectComponent};
 use bevy_reflect::{Reflect, std_traits::ReflectDefault};
 #[cfg(all(feature = "bevy", feature = "serde"))]
 use bevy_reflect::{ReflectDeserialize, ReflectSerialize};
-use froglight_common::crates::glam::Vec3A;
-#[cfg(feature = "serde")]
-use froglight_common::crates::serde::{Deserialize, Serialize};
 use froglight_entity::prelude::EntityAabb;
+use froglight_platform::crates::glam::Vec3A;
+#[cfg(feature = "serde")]
+use froglight_platform::crates::serde::{Deserialize, Serialize};
 
 #[cfg(feature = "bevy")]
 use crate::prelude::*;
@@ -20,7 +20,7 @@ use crate::prelude::*;
 #[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq, Component))]
 #[cfg_attr(feature = "bevy", require(Position, Rotation, OnGround, CollidingWith, PrevCollider))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "serde", serde(crate = "froglight_common::crates::serde"))]
+#[cfg_attr(feature = "serde", serde(crate = "froglight_platform::crates::serde"))]
 #[cfg_attr(all(feature = "bevy", feature = "serde"), reflect(Serialize, Deserialize))]
 pub struct Collider {
     /// The minimum corner of this [`Collider`].
@@ -151,7 +151,7 @@ impl Collider {
 #[cfg_attr(feature = "bevy", derive(Component, Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq, Component))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "serde", serde(crate = "froglight_common::crates::serde"))]
+#[cfg_attr(feature = "serde", serde(crate = "froglight_platform::crates::serde"))]
 #[cfg_attr(all(feature = "bevy", feature = "serde"), reflect(Serialize, Deserialize))]
 pub struct PrevCollider(Collider);
 

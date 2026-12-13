@@ -17,11 +17,14 @@ use bevy_reflect::Reflect;
 mod ureq;
 #[cfg(feature = "ureq")]
 pub use ::ureq::Agent as UreqAgent;
+use froglight_platform::crates::serde::Deserialize;
 
 #[cfg(feature = "reqwest")]
 mod reqwest;
 #[cfg(feature = "reqwest")]
 pub use ::reqwest::Client as ReqwestAgent;
+
+use crate::api::ApiError;
 
 /// A client which can perform network operations.
 ///
@@ -132,6 +135,19 @@ pub struct GetResponse {
     pub data: Vec<u8>,
     /// The response headers.
     pub headers: Vec<(String, Vec<u8>)>,
+}
+
+impl GetResponse {
+    /// Treats the response data as JSON and attempts to deserialize it into the
+    /// specified type.
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`ApiError::Serde`] if the response data cannot be
+    /// deserialized into the specified type.
+    pub fn as_json<'a, T: Deserialize<'a>>(&'a self) -> Result<T, ApiError> {
+        serde_json::from_slice::<T>(&self.data).map_err(ApiError::Serde)
+    }
 }
 
 /// Options for a `PUT` request.

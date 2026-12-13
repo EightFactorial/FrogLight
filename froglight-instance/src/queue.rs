@@ -8,7 +8,7 @@ use bevy_ecs::{
 };
 use bevy_reflect::{Reflect, std_traits::ReflectDefault};
 use froglight_block::prelude::*;
-use froglight_common::types::HashMap;
+use froglight_platform::types::HashMap;
 use froglight_world::prelude::*;
 
 use crate::prelude::*;

@@ -12,11 +12,11 @@ use core::{
 use bevy_reflect::Reflect;
 #[cfg(all(feature = "bevy", feature = "serde"))]
 use bevy_reflect::{ReflectDeserialize, ReflectSerialize};
-use froglight_common::crates::glam::IVec3;
 #[cfg(feature = "facet")]
 use froglight_facet::facet::{WithFnAttr, prelude::*};
+use froglight_platform::crates::glam::IVec3;
 #[cfg(feature = "serde")]
-use serde::{Deserialize, Serialize};
+use froglight_platform::crates::serde::{Deserialize, Serialize};
 
 use crate::{CHUNK_LENGTH, CHUNK_WIDTH, component::ChunkBlockPos, prelude::ChunkPos};
 
@@ -27,7 +27,7 @@ use crate::{CHUNK_LENGTH, CHUNK_WIDTH, component::ChunkBlockPos, prelude::ChunkP
 #[cfg_attr(feature = "facet", derive(facet::Facet), facet(opaque))]
 #[cfg_attr(feature = "facet", facet(mc::with = BlockPos::WITH))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "serde", serde(transparent))]
+#[cfg_attr(feature = "serde", serde(transparent, crate = "froglight_platform::crates::serde"))]
 #[cfg_attr(all(feature = "bevy", feature = "serde"), reflect(Serialize, Deserialize))]
 pub struct BlockPos(IVec3);
 

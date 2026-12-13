@@ -136,8 +136,8 @@ macro_rules! generate {
                 fn has_occlusion(_: $crate::state::RelativeStateId) -> bool { $occlusion }
 
                 #[allow(unused, reason = "Automatically generated")]
-                fn shape_of(state: $crate::state::RelativeStateId) -> &'static $crate::block::BlockShape<'static> {
-                    $shape
+                fn shape_of(state: $crate::state::RelativeStateId) -> $crate::block::BlockShape<'static> {
+                    $shape.reborrow()
                 }
             }
         )*
@@ -184,7 +184,7 @@ macro_rules! generate {
     (@shape $( $ident:ident => $tt:tt )*) => {
         $(
             #[allow(missing_docs, unused, reason = "Automatically generated")]
-            pub const $ident: &'static $crate::block::BlockShape<'static> = &$tt;
+            pub static $ident: &'static crate::block::BlockShape<'static> = &$tt;
         )*
     };
 }

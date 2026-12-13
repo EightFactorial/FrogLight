@@ -18,7 +18,8 @@ workspace = true
 # --- Dependencies ---
 
 [dependencies]
-froglight-common = { features = ["indexmap"], workspace = true }
+froglight-common = { features = ["alloc"], workspace = true }
+froglight-platform = { features = ["indexmap"], workspace = true }
 froglight-nbt = { workspace = true }
 froglight-registry-template = { workspace = true }
 
@@ -28,12 +29,16 @@ froglight-registry-template = { workspace = true }
 default = ["std"]
 
 # Enable `once_cell` for `no_std` support.
-once_cell = ["froglight-common/once_cell"]
+once_cell = ["froglight-platform/once_cell"]
 
 # Enable support for the standard library
-std = ["froglight-common/std", "froglight-nbt/std"]
+std = ["froglight-common/std", "froglight-nbt/std", "froglight-platform/std"]
 # Enable optimizations using the nightly toolchain
-nightly = ["froglight-common/nightly", "froglight-nbt/nightly"]
+nightly = [
+  "froglight-common/nightly",
+  "froglight-nbt/nightly",
+  "froglight-platform/nightly",
+]
 
 # -------------------------------------------------------------------------------------------------
 # Note: The following features are automatically @generated.

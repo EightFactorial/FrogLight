@@ -9,9 +9,9 @@ use bevy_reflect::{
 };
 #[cfg(all(feature = "bevy", feature = "serde"))]
 use bevy_reflect::{ReflectDeserialize, ReflectSerialize};
-use froglight_common::crates::glam::{Vec3, Vec3A};
+use froglight_platform::crates::glam::{Vec3, Vec3A};
 #[cfg(feature = "serde")]
-use froglight_common::crates::serde::{Deserialize, Serialize};
+use froglight_platform::crates::serde::{Deserialize, Serialize};
 
 #[cfg(feature = "bevy")]
 use crate::components::Acceleration;
@@ -24,7 +24,7 @@ use crate::components::Acceleration;
 #[cfg_attr(feature = "bevy", reflect(Add, AddAssign, Sub, SubAssign))]
 #[cfg_attr(feature = "bevy", require(Acceleration, PrevVelocity))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "serde", serde(crate = "froglight_common::crates::serde"))]
+#[cfg_attr(feature = "serde", serde(crate = "froglight_platform::crates::serde"))]
 #[cfg_attr(all(feature = "bevy", feature = "serde"), reflect(Serialize, Deserialize))]
 pub struct Velocity(Vec3A);
 
@@ -161,7 +161,7 @@ where
 #[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq, Component))]
 #[cfg_attr(feature = "bevy", reflect(Add, AddAssign, Sub, SubAssign))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "serde", serde(crate = "froglight_common::crates::serde"))]
+#[cfg_attr(feature = "serde", serde(crate = "froglight_platform::crates::serde"))]
 #[cfg_attr(all(feature = "bevy", feature = "serde"), reflect(Serialize, Deserialize))]
 pub struct PrevVelocity(Velocity);
 

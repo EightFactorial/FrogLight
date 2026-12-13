@@ -7,7 +7,7 @@ use bevy_reflect::{Reflect, std_traits::ReflectDefault};
 #[cfg(all(feature = "bevy", feature = "serde"))]
 use bevy_reflect::{ReflectDeserialize, ReflectSerialize};
 #[cfg(feature = "serde")]
-use froglight_common::crates::serde::{Deserialize, Serialize};
+use froglight_platform::crates::serde::{Deserialize, Serialize};
 
 /// A OnGround vector.
 #[repr(transparent)]
@@ -16,7 +16,7 @@ use froglight_common::crates::serde::{Deserialize, Serialize};
 #[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq, Component))]
 #[cfg_attr(feature = "bevy", require(PrevOnGround))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "serde", serde(crate = "froglight_common::crates::serde"))]
+#[cfg_attr(feature = "serde", serde(crate = "froglight_platform::crates::serde"))]
 #[cfg_attr(all(feature = "bevy", feature = "serde"), reflect(Serialize, Deserialize))]
 pub struct OnGround(pub bool);
 
@@ -65,7 +65,7 @@ impl DerefMut for OnGround {
 #[cfg_attr(feature = "bevy", derive(Component, Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq, Component))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "serde", serde(crate = "froglight_common::crates::serde"))]
+#[cfg_attr(feature = "serde", serde(crate = "froglight_platform::crates::serde"))]
 #[cfg_attr(all(feature = "bevy", feature = "serde"), reflect(Serialize, Deserialize))]
 pub struct PrevOnGround(OnGround);
 

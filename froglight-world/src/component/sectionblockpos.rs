@@ -3,7 +3,7 @@ use bevy_reflect::Reflect;
 #[cfg(all(feature = "bevy", feature = "serde"))]
 use bevy_reflect::{ReflectDeserialize, ReflectSerialize};
 #[cfg(feature = "serde")]
-use serde::{Deserialize, Serialize};
+use froglight_platform::crates::serde::{Deserialize, Serialize};
 
 use crate::{
     SECTION_HEIGHT, SECTION_LENGTH, SECTION_VOLUME, SECTION_WIDTH, component::ChunkBlockPos,
@@ -15,7 +15,7 @@ use crate::{
 #[cfg_attr(feature = "bevy", derive(Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq, Hash))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "serde", serde(transparent))]
+#[cfg_attr(feature = "serde", serde(transparent, crate = "froglight_platform::crates::serde"))]
 #[cfg_attr(all(feature = "bevy", feature = "serde"), reflect(Serialize, Deserialize))]
 pub struct SectionBlockPos(u16);
 

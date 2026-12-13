@@ -15,7 +15,7 @@ use bevy_reflect::Reflect;
 #[cfg(all(feature = "bevy", feature = "serde"))]
 use bevy_reflect::{ReflectDeserialize, ReflectSerialize};
 #[cfg(feature = "serde")]
-use froglight_common::crates::serde::{Deserialize, Serialize};
+use froglight_platform::crates::serde::{Deserialize, Serialize};
 use md5::{Digest, Md5, digest::Update};
 use uuid::{Builder, Uuid};
 
@@ -30,8 +30,7 @@ use uuid::{Builder, Uuid};
 #[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq, Hash, Component))]
 #[cfg_attr(all(feature = "bevy", feature = "serde"), reflect(Deserialize, Serialize))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "serde", serde(crate = "froglight_common::crates::serde", transparent))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
+#[cfg_attr(feature = "serde", serde(crate = "froglight_platform::crates::serde", transparent))]
 pub struct Username(String);
 
 impl Display for Username {

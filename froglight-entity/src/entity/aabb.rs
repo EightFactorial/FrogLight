@@ -1,6 +1,6 @@
 #[cfg(feature = "bevy")]
 use bevy_reflect::Reflect;
-use froglight_common::crates::glam::Vec3;
+use froglight_platform::crates::glam::Vec3;
 
 /// An axis-aligned bounding box (AABB) for an entity.
 ///

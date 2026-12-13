@@ -1,4 +1,5 @@
 #![doc = include_str!("../README.md")]
+#![allow(clippy::disallowed_types, reason = "Does not depend on `froglight_platform` crate")]
 #![allow(clippy::std_instead_of_alloc, clippy::std_instead_of_core, reason = "Requires `std`")]
 #![allow(semicolon_in_expressions_from_macros, reason = "Dependency")]
 #![allow(dead_code, unreachable_pub, reason = "Binary")]

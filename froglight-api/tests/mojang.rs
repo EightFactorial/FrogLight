@@ -6,7 +6,7 @@ use froglight_api::{
     player::PlayerTextureProperty,
     prelude::*,
 };
-use froglight_common::crates::uuid::Uuid;
+use froglight_platform::crates::uuid::Uuid;
 use froglight_player::prelude::Username;
 use ureq::{Agent, config::Config, unversioned::transport::DefaultConnector};
 

@@ -5,7 +5,7 @@ use core::{any::TypeId, error::Error, fmt};
 
 use bevy_ecs::{prelude::*, system::SystemId};
 use bevy_reflect::{prelude::*, std_traits::ReflectDefault};
-use froglight_common::types::IndexMap;
+use froglight_platform::types::IndexMap;
 
 use crate::{
     argument::ArgumentParseError,

@@ -18,7 +18,8 @@ workspace = true
 # --- Dependencies ---
 
 [dependencies]
-froglight-common = { features = ["indexmap", "uuid"], workspace = true }
+froglight-common = { features = ["alloc"], workspace = true }
+froglight-platform = { features = ["indexmap", "uuid"], workspace = true }
 froglight-inventory = { workspace = true }
 froglight-player = { workspace = true }
 froglight-registry-template = { workspace = true }
@@ -38,25 +39,51 @@ tracing = { workspace = true, optional = true }
 default = ["std"]
 
 # Enable `bevy` support.
-bevy = ["dep:bevy_app", "dep:bevy_ecs", "dep:bevy_reflect", "froglight-common/bevy", "froglight-inventory/bevy", "froglight-player/bevy", "serde"]
+bevy = [
+  "dep:bevy_app",
+  "dep:bevy_ecs",
+  "dep:bevy_reflect",
+  "froglight-common/bevy",
+  "froglight-inventory/bevy",
+  "froglight-platform/bevy",
+  "froglight-player/bevy",
+]
 # Enable `facet` support.
-facet = ["dep:facet", "froglight-common/facet", "dep:froglight-facet", "froglight-player/facet"]
+facet = ["dep:facet", "froglight-common/facet", "dep:froglight-facet"]
 # Enable `serde` support.
-serde = ["dep:serde", "froglight-common/serde"]
+serde = [
+  "dep:serde",
+  "froglight-common/serde",
+  "froglight-platform/serde",
+  "froglight-player/serde",
+]
 # Enable `tracing` support.
 tracing = ["dep:tracing"]
 # Enable extended `tracing` support.
 tracing_ext = ["tracing"]
 
 # Enable `libm` for `no_std` support.
-libm = ["froglight-common/libm"]
+libm = ["froglight-platform/libm"]
 # Enable `once_cell` for `no_std` support.
-once_cell = ["froglight-common/once_cell", "froglight-inventory/once_cell"]
+once_cell = ["froglight-inventory/once_cell", "froglight-platform/once_cell"]
 
 # Enable support for the standard library
-std = ["facet?/std", "froglight-common/std", "froglight-facet?/std", "froglight-inventory/std", "froglight-player/std"]
+std = [
+  "facet?/std",
+  "froglight-common/std",
+  "froglight-facet?/std",
+  "froglight-inventory/std",
+  "froglight-player/std",
+  "froglight-platform/std",
+]
 # Enable optimizations using the nightly toolchain
-nightly = ["froglight-common/nightly", "froglight-facet?/nightly", "froglight-inventory/nightly", "froglight-player/nightly"]
+nightly = [
+  "froglight-common/nightly",
+  "froglight-facet?/nightly",
+  "froglight-inventory/nightly",
+  "froglight-player/nightly",
+  "froglight-platform/nightly",
+]
 
 # -------------------------------------------------------------------------------------------------
 # Note: The following features are automatically @generated.

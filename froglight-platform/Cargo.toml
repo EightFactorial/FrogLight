@@ -1,0 +1,82 @@
+[package]
+edition = { workspace = true }
+include = { workspace = true }
+license = { workspace = true }
+name = "froglight-platform"
+readme = { workspace = true }
+repository = { workspace = true }
+rust-version = { workspace = true }
+version = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[lints]
+workspace = true
+
+# --- Dependencies ---
+
+[dependencies]
+bevy_reflect = { workspace = true, optional = true }
+critical-section = { workspace = true, optional = true }
+foldhash = { workspace = true, optional = true }
+glam = { features = ["float-types"], workspace = true, optional = true }
+hashbrown = { workspace = true, optional = true }
+indexmap = { workspace = true, optional = true }
+libm = { workspace = true, optional = true }
+once_cell = { workspace = true, optional = true }
+parking_lot = { workspace = true, optional = true }
+serde = { features = ["derive"], workspace = true, optional = true }
+uuid = { workspace = true, optional = true }
+
+# --- Features ---
+
+[features]
+default = ["std"]
+
+# Enable `bevy` support.
+bevy = ["alloc", "dep:bevy_reflect"]
+# Enable `serde` support.
+serde = [
+  "dep:serde",
+  "glam?/serde",
+  "hashbrown?/serde",
+  "indexmap?/serde",
+  "parking_lot?/serde",
+  "uuid?/serde",
+]
+
+# Enable `hashbrown`.
+hashbrown = ["alloc", "dep:foldhash", "dep:hashbrown"]
+# Enable `indexmap`.
+indexmap = ["alloc", "dep:indexmap", "hashbrown"]
+# Enable `glam`.
+glam = ["dep:glam"]
+# Enable `parking_lot`.
+parking_lot = ["dep:parking_lot", "once_cell?/parking_lot"]
+# Enable `uuid`.
+uuid = ["bevy_reflect?/uuid", "dep:uuid"]
+
+# Enable `critical-section` for `no_std` support.
+critical-section = ["dep:critical-section", "once_cell?/critical-section"]
+# Enable `libm` for `no_std` support.
+libm = ["dep:libm", "glam?/nostd-libm"]
+# Enable `once_cell` for `no_std` support.
+once_cell = ["dep:once_cell"]
+
+# Enable support for a global allocator
+alloc = ["once_cell?/alloc", "serde?/alloc"]
+# Enable support for the standard library
+std = [
+  "alloc",
+  "bevy_reflect?/std",
+  "critical-section?/std",
+  "foldhash?/std",
+  "glam?/std",
+  "indexmap?/std",
+  "once_cell?/std",
+  "uuid?/std",
+]
+# Enable optimizations using the nightly toolchain
+nightly = ["foldhash?/nightly", "hashbrown?/nightly", "parking_lot?/nightly"]

@@ -1,79 +1,25 @@
-use alloc::{borrow::Cow, vec};
+use alloc::{borrow::Cow, vec::Vec};
 use core::ops::Add;
 
-use froglight_common::crates::glam::DVec3;
+use froglight_platform::crates::glam::DVec3;
 
 /// Using larger epsilon to match original behavior.
 const EPSILON: f64 = 1e-7;
 
 /// The shape of a block, defined as zero or more [`BlockAabb`]s.
 #[derive(Debug, Clone, PartialEq)]
-pub enum BlockShape<'a> {
-    /// An empty block shape with no AABBs.
-    None,
-    /// A block shape with a single AABB.
-    Single(BlockAabb),
-    /// A block shape with multiple AABBs.
-    Collection(Cow<'a, [BlockAabb]>),
-}
+pub struct BlockShape<'a>(Cow<'a, [BlockAabb]>);
 
-/// A block's axis-aligned bounding box (AABB).
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct BlockAabb {
-    /// The minimum corner of the AABB.
-    pub min: DVec3,
-    /// The maximum corner of the AABB.
-    pub max: DVec3,
-}
-
-impl BlockShape<'_> {
+impl<'a> BlockShape<'a> {
     /// An empty block.
-    pub const EMPTY: Self = BlockShape::None;
+    pub const EMPTY: Self = BlockShape(Cow::Borrowed(&[]));
     /// A full block.
-    pub const FULL: Self = BlockShape::Single(BlockAabb { min: DVec3::ZERO, max: DVec3::ONE });
+    pub const FULL: Self = BlockShape(Cow::Borrowed(&[BlockAabb::FULL]));
 
-    /// Creates a new [`BlockShape`] from the given minimum and maximum
-    /// coordinates.
-    #[must_use]
-    pub const fn new(min: DVec3, max: DVec3) -> Self {
-        if (max.x - min.x).abs() > EPSILON
-            && (max.y - min.y).abs() > EPSILON
-            && (max.z - min.z).abs() > EPSILON
-        {
-            BlockShape::None
-        } else {
-            BlockShape::Single(BlockAabb { min, max })
-        }
-    }
-
-    /// Creates a new [`BlockShape`] from the given minimum and maximum
-    /// coordinates.
+    /// Creates a new [`BlockShape`] from the given set of [`BlockAabb`]s.
     #[inline]
     #[must_use]
-    pub const fn new_xyz(
-        min_x: f64,
-        min_y: f64,
-        min_z: f64,
-        max_x: f64,
-        max_y: f64,
-        max_z: f64,
-    ) -> Self {
-        Self::new(DVec3::new(min_x, min_y, min_z), DVec3::new(max_x, max_y, max_z))
-    }
-
-    /// Creates a new [`BlockShape`] from the given two corner points.
-    #[must_use]
-    pub const fn new_from_corners(a: DVec3, b: DVec3) -> Self {
-        if (a.x - b.x).abs() > EPSILON && (a.y - b.y).abs() > EPSILON && (a.z - b.z).abs() > EPSILON
-        {
-            BlockShape::None
-        } else {
-            BlockShape::Single(BlockAabb {
-                min: DVec3::new(a.x.min(b.x), a.y.min(b.y), a.z.min(b.z)),
-                max: DVec3::new(a.x.max(b.x), a.y.max(b.y), a.z.max(b.z)),
-            })
-        }
-    }
+    pub const fn new(aabbs: &'a [BlockAabb]) -> Self { BlockShape(Cow::Borrowed(aabbs)) }
 
     /// Returns `true` if the given point is contained within the
     /// [`BlockShape`].
@@ -101,50 +47,66 @@ impl BlockShape<'_> {
     /// Returns `true` if the block shape is empty (i.e., has no AABBs).
     #[must_use]
     pub const fn is_empty(&self) -> bool {
-        match self {
-            BlockShape::None => true,
-            BlockShape::Single(shape) => {
-                shape.min.x.abs() < EPSILON
-                    && shape.min.y.abs() < EPSILON
-                    && shape.min.z.abs() < EPSILON
-                    && shape.max.x.abs() < EPSILON
-                    && shape.max.y.abs() < EPSILON
-                    && shape.max.z.abs() < EPSILON
+        let mut index = 0;
+        while index < self.as_slice().len() {
+            let aabb = &self.as_slice()[index];
+            if !aabb.is_empty() {
+                return false;
             }
-            BlockShape::Collection(Cow::Borrowed(slice)) => slice.is_empty(),
-            BlockShape::Collection(Cow::Owned(vec)) => vec.is_empty(),
+            index += 1;
+        }
+        true
+    }
+
+    /// Returns a new [`BlockShape`] that borrows the contents of this
+    /// [`BlockShape`].
+    #[inline]
+    #[must_use]
+    pub const fn reborrow(&self) -> BlockShape<'_> { BlockShape(Cow::Borrowed(self.as_slice())) }
+
+    /// Returns the block's [`BlockAabb`]s as a slice.
+    #[inline]
+    #[must_use]
+    pub const fn as_slice(&self) -> &[BlockAabb] {
+        match self.0 {
+            Cow::Borrowed(slice) => slice,
+            Cow::Owned(ref vec) => vec.as_slice(),
         }
     }
 
-    /// Returns the block's [`BlockAabb`]s as a slice.
-    #[must_use]
-    pub const fn as_slice(&self) -> &[BlockAabb] {
-        match self {
-            BlockShape::None => &[],
-            BlockShape::Single(aabb) => core::slice::from_ref(aabb),
-            BlockShape::Collection(Cow::Borrowed(slice)) => slice,
-            BlockShape::Collection(Cow::Owned(vec)) => vec.as_slice(),
+    /// Adds a [`BlockAabb`] to the [`BlockShape`].
+    pub fn push(&mut self, aabb: BlockAabb) {
+        match self.0 {
+            Cow::Borrowed(slice) => {
+                let mut vec = slice.to_vec();
+                vec.push(aabb);
+                self.0 = Cow::Owned(vec);
+            }
+            Cow::Owned(ref mut vec) => {
+                vec.push(aabb);
+            }
         }
     }
 
     /// Combine this [`BlockShape`] with another.
     #[must_use]
     pub fn with_shape(self, shape: BlockShape<'_>) -> BlockShape<'static> {
-        match (self, shape) {
-            (aabb, BlockShape::None) | (BlockShape::None, aabb) => aabb.into_owned(),
-            (BlockShape::Single(aabb_a), BlockShape::Single(aabb_b)) => {
-                BlockShape::Collection(Cow::Owned(vec![aabb_a, aabb_b]))
+        use Cow::{Borrowed, Owned};
+
+        match (self.0, shape.0) {
+            (Borrowed(a), Borrowed(b)) => {
+                let mut vec = Vec::with_capacity(a.len() + b.len());
+                vec.copy_from_slice(a);
+                vec.copy_from_slice(b);
+                BlockShape(Owned(vec))
             }
-            (BlockShape::Single(aabb), BlockShape::Collection(cow))
-            | (BlockShape::Collection(cow), BlockShape::Single(aabb)) => {
-                let mut cow = cow.into_owned();
-                cow.push(aabb);
-                BlockShape::Collection(Cow::Owned(cow))
+            (Owned(mut a), Borrowed(b)) | (Borrowed(b), Owned(mut a)) => {
+                a.copy_from_slice(b);
+                BlockShape(Owned(a))
             }
-            (BlockShape::Collection(cow_a), BlockShape::Collection(cow_b)) => {
-                let mut cow_a = cow_a.into_owned();
-                cow_a.extend(cow_b.into_owned());
-                BlockShape::Collection(Cow::Owned(cow_a))
+            (Owned(mut a), Owned(b)) => {
+                a.extend(b);
+                BlockShape(Owned(a))
             }
         }
     }
@@ -152,13 +114,11 @@ impl BlockShape<'_> {
     /// Creates an owned [`BlockShape`], cloning data if necessary.
     #[must_use]
     pub fn into_owned(self) -> BlockShape<'static> {
-        match self {
-            BlockShape::None => BlockShape::None,
-            BlockShape::Single(aabb) => BlockShape::Single(aabb),
-            BlockShape::Collection(Cow::Owned(vec)) => BlockShape::Collection(Cow::Owned(vec)),
-            BlockShape::Collection(Cow::Borrowed(slice)) => {
-                BlockShape::Collection(Cow::Owned(slice.to_vec()))
-            }
+        use Cow::{Borrowed, Owned};
+
+        match self.0 {
+            Borrowed(slice) => BlockShape(Owned(slice.to_vec())),
+            Owned(vec) => BlockShape(Owned(vec)),
         }
     }
 }
@@ -171,4 +131,71 @@ impl Add<BlockShape<'_>> for BlockShape<'_> {
     type Output = BlockShape<'static>;
 
     fn add(self, rhs: BlockShape<'_>) -> Self::Output { self.with_shape(rhs) }
+}
+
+// -------------------------------------------------------------------------------------------------
+
+/// A block's axis-aligned bounding box (AABB).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BlockAabb {
+    /// The minimum corner of the AABB.
+    min: DVec3,
+    /// The maximum corner of the AABB.
+    max: DVec3,
+}
+
+impl BlockAabb {
+    /// An empty block.
+    pub const EMPTY: Self =
+        BlockAabb { min: DVec3::new(0.0, 0.0, 0.0), max: DVec3::new(0.0, 0.0, 0.0) };
+    /// A full block.
+    pub const FULL: Self =
+        BlockAabb { min: DVec3::new(0.0, 0.0, 0.0), max: DVec3::new(1.0, 1.0, 1.0) };
+
+    /// Creates a new [`BlockShape`] from the given min and max coordinates.
+    #[must_use]
+    pub const fn new(min: DVec3, max: DVec3) -> Self {
+        if (max.x - min.x) > EPSILON && (max.y - min.y) > EPSILON && (max.z - min.z) > EPSILON {
+            BlockAabb { min, max }
+        } else {
+            BlockAabb::EMPTY
+        }
+    }
+
+    /// Creates a new [`BlockShape`] from the given set of [`BlockAabb`]s.
+    #[inline]
+    #[must_use]
+    pub const fn new_xyz(
+        min_x: f64,
+        min_y: f64,
+        min_z: f64,
+        max_x: f64,
+        max_y: f64,
+        max_z: f64,
+    ) -> Self {
+        Self::new(DVec3::new(min_x, min_y, min_z), DVec3::new(max_x, max_y, max_z))
+    }
+
+    /// Creates a new [`BlockShape`] from any two corner points.
+    #[must_use]
+    pub const fn new_from_corners(a: DVec3, b: DVec3) -> Self {
+        if (a.x - b.x).abs() > EPSILON && (a.y - b.y).abs() > EPSILON && (a.z - b.z).abs() > EPSILON
+        {
+            BlockAabb {
+                min: DVec3::new(a.x.min(b.x), a.y.min(b.y), a.z.min(b.z)),
+                max: DVec3::new(a.x.max(b.x), a.y.max(b.y), a.z.max(b.z)),
+            }
+        } else {
+            BlockAabb::EMPTY
+        }
+    }
+
+    /// Returns `true` if the AABB is empty (i.e., has zero or less volume).
+    #[inline]
+    #[must_use]
+    pub const fn is_empty(&self) -> bool {
+        (self.max.x - self.min.x) < EPSILON
+            || (self.max.y - self.min.y) < EPSILON
+            || (self.max.z - self.min.z) < EPSILON
+    }
 }

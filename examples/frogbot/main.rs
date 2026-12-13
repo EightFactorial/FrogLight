@@ -986,32 +986,35 @@ impl BotPlugin {
                 error!("Did you attempt to login to an online-mode server?");
                 entity.into_world_mut().write_message(AppExit::error());
             }
-            ClientboundLoginEvent::LoginFinished(profile) => {
-                info!(
-                    "Logged in as \"{}\" ({})!",
-                    profile.username(),
-                    profile.uuid().as_hyphenated()
-                );
+            // ClientboundLoginEvent::LoginFinished(profile) => {
+            ClientboundLoginEvent::LoginFinished() => {
+                todo!();
 
-                if let Some(existing) = entity.get::<PlayerProfile>()
-                    && ((existing.username() != profile.username())
-                        || (existing.uuid() != profile.uuid()))
-                {
-                    warn!(
-                        "Bot using \"{}\" ({}) was changed to \"{}\" ({})!",
-                        existing.username(),
-                        existing.uuid().as_hyphenated(),
-                        profile.username(),
-                        profile.uuid().as_hyphenated()
-                    );
-                }
-
-                entity.insert((profile.username().clone(), profile));
-
-                let entity_id = entity.id();
-                entity.resource_mut::<Messages<ServerboundMessage>>().write(
-                    ServerboundMessage::new(entity_id, ServerboundLoginEvent::AcknowledgeLogin),
-                );
+//                 info!(
+//                     "Logged in as \"{}\" ({})!",
+//                     profile.username(),
+//                     profile.uuid().as_hyphenated()
+//                 );
+//
+//                 if let Some(existing) = entity.get::<PlayerProfile>()
+//                     && ((existing.username() != profile.username())
+//                         || (existing.uuid() != profile.uuid()))
+//                 {
+//                     warn!(
+//                         "Bot using \"{}\" ({}) was changed to \"{}\" ({})!",
+//                         existing.username(),
+//                         existing.uuid().as_hyphenated(),
+//                         profile.username(),
+//                         profile.uuid().as_hyphenated()
+//                     );
+//                 }
+//
+//                 entity.insert((profile.username().clone(), profile));
+//
+//                 let entity_id = entity.id();
+//                 entity.resource_mut::<Messages<ServerboundMessage>>().write(
+//                     ServerboundMessage::new(entity_id, ServerboundLoginEvent::AcknowledgeLogin),
+//                 );
             }
             other => warn!("Unhandled Event: {other:?}"),
         }

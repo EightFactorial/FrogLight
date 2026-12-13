@@ -1,10 +1,11 @@
 use core::ops::Deref;
 
-use froglight_common::{prelude::*, types::IndexMap};
+use froglight_common::prelude::Identifier;
 use froglight_nbt::types::indexed::{
     compound::IndexedCompound,
     core::{CowCore, IndexedNbtCow, Ref},
 };
+use froglight_platform::types::IndexMap;
 
 /// A map of [`Identifier`]s to [`NbtInnerMap`]s.
 pub type NbtMap = IndexMap<Identifier<'static>, NbtInnerMap>;

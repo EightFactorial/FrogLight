@@ -34,7 +34,7 @@ froglight-inventory = { features = ["std"], workspace = true }
 froglight-item = { features = ["froglight-block", "std"], workspace = true }
 froglight-nbt = { features = ["froglight-facet", "std"], workspace = true }
 froglight-packet = { features = ["facet", "std"], workspace = true }
-froglight-player = { features = ["facet", "std"], workspace = true }
+froglight-player = { features = ["std"], workspace = true }
 froglight-registry = { features = ["std"], workspace = true }
 froglight-world = { features = ["froglight-biome", "froglight-block", "std"], workspace = true }
 

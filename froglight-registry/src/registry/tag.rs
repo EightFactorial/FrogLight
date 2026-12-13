@@ -1,6 +1,7 @@
 use alloc::vec::Vec;
 
-use froglight_common::{prelude::*, types::IndexMap};
+use froglight_common::prelude::Identifier;
+use froglight_platform::types::IndexMap;
 
 /// A map of [`Identifier`]s to [`TagInnerMap`]s.
 pub type TagMap = IndexMap<Identifier<'static>, TagInnerMap>;

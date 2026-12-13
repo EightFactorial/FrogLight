@@ -1,7 +1,6 @@
 //! TODO
 
 use froglight_common::prelude::*;
-pub use froglight_common::types::*;
 pub use froglight_registry_template::version_implement;
 
 use crate::{block::BlockMetadata, storage::BlockStorage};

@@ -124,12 +124,12 @@ impl std::fmt::Display for BlockShape {
 
         match self {
             Self::Single(shape) => {
-                write!(f, "BlockShape::new_xyz(")?;
+                write!(f, "BlockShape::new(&[BlockAabb::new_xyz(")?;
                 write_arr(f, shape)?;
-                write!(f, ")")
+                write!(f, ")])")
             }
             Self::Variable(shapes) => {
-                write!(f, "BlockShape::Collection(&[")?;
+                write!(f, "BlockShape::new(&[")?;
                 for (i, shape) in shapes.iter().enumerate() {
                     if i > 0 {
                         write!(f, ", ")?;
@@ -1320,7 +1320,7 @@ pub async fn generate_global(config: &ConfigBundle) -> Result<()> {
                 }
 
                 // Generate the content
-                let mut content = String::from("\nuse crate::block::BlockShape;\n");
+                let mut content = String::from("\nuse crate::block::{BlockAabb, BlockShape};\n");
 
                 content.push_str("\ngenerate! {\n    @shape\n");
                 for (index, shape) in shapes.into_iter().enumerate() {

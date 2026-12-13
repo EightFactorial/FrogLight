@@ -3,8 +3,9 @@
 use alloc::vec::Vec;
 use core::any::TypeId;
 
-use froglight_common::{prelude::*, types::IndexMap};
+use froglight_common::prelude::Identifier;
 use froglight_nbt::prelude::IndexedNbtCow;
+use froglight_platform::types::IndexMap;
 
 use crate::{
     registry::{NbtMap, NbtRef, TagMap, TagRef},

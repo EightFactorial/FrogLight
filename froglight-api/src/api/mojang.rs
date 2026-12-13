@@ -1,6 +1,5 @@
 use async_trait::async_trait;
-use facet::Facet;
-use froglight_common::crates::uuid::Uuid;
+use froglight_platform::crates::{serde::Deserialize, uuid::Uuid};
 use froglight_player::{
     prelude::{PlayerProfile, Username},
     profile::ProfileProperty,
@@ -42,8 +41,7 @@ impl NetworkApi for Mojang {
             Err(HttpError::Http(404)) => Ok(None),
 
             Ok(response) => {
-                let NameAndUuid { uuid, .. } =
-                    facet_json::from_slice::<NameAndUuid>(&response.data)?;
+                let NameAndUuid { uuid, .. } = response.as_json()?;
 
                 Ok(Some(uuid))
             }
@@ -63,8 +61,7 @@ impl NetworkApi for Mojang {
             Err(HttpError::Http(404)) => Ok(None),
 
             Ok(response) => {
-                let NameAndUuid { name, .. } =
-                    facet_json::from_slice::<NameAndUuid>(&response.data)?;
+                let NameAndUuid { name, .. } = response.as_json()?;
 
                 Ok(Some(name))
             }
@@ -84,7 +81,7 @@ impl NetworkApi for Mojang {
             Err(HttpError::Http(204)) => Ok(None),
 
             Ok(response) => {
-                let api_profile = facet_json::from_slice::<ApiProfile>(&response.data)?;
+                let api_profile = response.as_json::<ApiProfile>()?;
 
                 let mut profile = PlayerProfile::new(api_profile.uuid, api_profile.name);
                 for property in api_profile.properties {
@@ -103,21 +100,24 @@ impl NetworkApi for Mojang {
 
 // -------------------------------------------------------------------------------------------------
 
-#[derive(Facet)]
+#[derive(Deserialize)]
+#[serde(crate = "froglight_platform::crates::serde")]
 struct NameAndUuid {
-    #[facet(rename = "id")]
+    #[serde(rename = "id")]
     uuid: Uuid,
     name: Username,
 }
 
-#[derive(Facet)]
+#[derive(Deserialize)]
+#[serde(crate = "froglight_platform::crates::serde")]
 struct ApiProfile {
-    #[facet(rename = "id")]
+    #[serde(rename = "id")]
     uuid: Uuid,
     name: Username,
     properties: Vec<ApiProfileProperty>,
 }
-#[derive(Facet)]
+#[derive(Deserialize)]
+#[serde(crate = "froglight_platform::crates::serde")]
 struct ApiProfileProperty {
     name: String,
     value: String,

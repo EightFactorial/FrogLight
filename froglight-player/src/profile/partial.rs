@@ -2,11 +2,9 @@
 use bevy_reflect::{Reflect, std_traits::ReflectDefault};
 #[cfg(all(feature = "bevy", feature = "serde"))]
 use bevy_reflect::{ReflectDeserialize, ReflectSerialize};
-#[cfg(feature = "serde")]
-use froglight_common::crates::serde::{Deserialize, Serialize};
 use froglight_common::prelude::Identifier;
-#[cfg(feature = "facet")]
-use froglight_facet as mc;
+#[cfg(feature = "serde")]
+use froglight_platform::crates::serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::{
@@ -22,15 +20,12 @@ use crate::{
 #[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq))]
 #[cfg_attr(all(feature = "bevy", feature = "serde"), reflect(Deserialize, Serialize))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "serde", serde(crate = "froglight_common::crates::serde"))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
+#[cfg_attr(feature = "serde", serde(crate = "froglight_platform::crates::serde"))]
 pub struct MaybePartialProfile {
     /// The player's profile data.
-    #[cfg_attr(feature = "facet", facet(flatten))]
     #[cfg_attr(feature = "serde", serde(flatten))]
     pub profile: ProfileType,
     /// The player's skin data.
-    #[cfg_attr(feature = "facet", facet(flatten))]
     #[cfg_attr(feature = "serde", serde(flatten))]
     pub skin: PartialPlayerSkin<'static>,
 }
@@ -42,8 +37,7 @@ pub struct MaybePartialProfile {
 #[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq))]
 #[cfg_attr(all(feature = "bevy", feature = "serde"), reflect(Deserialize, Serialize))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "serde", serde(crate = "froglight_common::crates::serde", untagged))]
-#[cfg_attr(feature = "facet", derive(facet::Facet), facet(untagged))]
+#[cfg_attr(feature = "serde", serde(crate = "froglight_platform::crates::serde", untagged))]
 pub enum ProfileType {
     /// A [`PartialPlayerProfile`].
     Partial(PartialPlayerProfile),
@@ -63,8 +57,7 @@ impl Default for ProfileType {
 #[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq))]
 #[cfg_attr(all(feature = "bevy", feature = "serde"), reflect(Deserialize, Serialize))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "serde", serde(crate = "froglight_common::crates::serde"))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
+#[cfg_attr(feature = "serde", serde(crate = "froglight_platform::crates::serde"))]
 pub struct PartialPlayerProfile {
     /// The player's username.
     #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
@@ -83,8 +76,7 @@ pub struct PartialPlayerProfile {
 #[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq))]
 #[cfg_attr(all(feature = "bevy", feature = "serde"), reflect(Deserialize, Serialize))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "serde", serde(crate = "froglight_common::crates::serde"))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
+#[cfg_attr(feature = "serde", serde(crate = "froglight_platform::crates::serde"))]
 pub struct PartialPlayerSkin<'a> {
     /// The player's skin texture.
     #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
@@ -96,7 +88,6 @@ pub struct PartialPlayerSkin<'a> {
     #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
     pub elytra: Option<Identifier<'a>>,
     /// The player's model type.
-    #[cfg_attr(feature = "facet", facet(mc::variable))]
     #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
     pub model: Option<u32>,
 }

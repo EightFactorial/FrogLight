@@ -12,13 +12,14 @@ use bevy_ecs::{
 use bevy_reflect::Reflect;
 use froglight_biome::{storage::BiomeStorage, version::BiomeVersion};
 use froglight_block::{storage::BlockStorage, version::BlockVersion};
-use froglight_common::{prelude::Identifier, types::HashMap};
+use froglight_common::prelude::Identifier;
 use froglight_entity::{
     prelude::{EntityId, EntityUuid},
     storage::EntityStorage,
     version::EntityVersion,
 };
 use froglight_item::{storage::ItemStorage, version::ItemVersion};
+use froglight_platform::types::HashMap;
 use froglight_world::{
     component::{BlockPos, ChunkBlockPos},
     prelude::ChunkPos,

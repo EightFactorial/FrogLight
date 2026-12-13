@@ -3,8 +3,9 @@ use core::fmt;
 
 #[cfg(feature = "bevy")]
 use bevy_reflect::{Reflect, std_traits::ReflectDefault};
-use froglight_common::{prelude::*, types::OnceLock};
+use froglight_common::prelude::Ident;
 use froglight_item::item::Item;
+use froglight_platform::types::OnceLock;
 
 #[cfg(feature = "bevy")]
 use crate::bevy::ReflectMenuGroup;

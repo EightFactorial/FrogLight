@@ -49,6 +49,7 @@ use froglight_packet::{
     prelude::packet::v26_2::play::LightUpdateS2CPacket,
     version::{Clientbound, Serverbound, VersionPacket},
 };
+use froglight_player::{profile::PlayerProfile, username::Username};
 use froglight_world::prelude::ChunkPos;
 
 use crate::{
@@ -89,7 +90,8 @@ impl EventVersion for V26_2 {
                     let packet = todo!();
                     Ok(Some(VersionPacket::Login(LoginClientboundPackets::Hello(packet))))
                 }
-                ClientboundLoginEvent::LoginFinished(event) => {
+                ClientboundLoginEvent::LoginFinished() => {
+                    let event = PlayerProfile::new_offline(Username::new_from("Steve")); // TODO: Delete
                     let packet = LoginFinishedS2CPacket::new(event);
                     Ok(Some(VersionPacket::Login(LoginClientboundPackets::LoginFinished(packet))))
                 }
@@ -854,7 +856,7 @@ impl EventVersion for V26_2 {
                 ))),
                 LoginClientboundPackets::LoginFinished(packet) => {
                     Ok(Some(ClientboundEventEnum::Login(ClientboundLoginEvent::LoginFinished(
-                        packet.profile,
+                        // packet.profile,
                     ))))
                 }
                 LoginClientboundPackets::LoginCompression(_) => Ok(None),

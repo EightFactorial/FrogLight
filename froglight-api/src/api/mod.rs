@@ -13,11 +13,9 @@ use async_trait::async_trait;
 use bevy_ecs::{component::Component, reflect::ReflectComponent};
 #[cfg(feature = "bevy")]
 use bevy_reflect::{Reflect, std_traits::ReflectDefault};
-use facet::Span;
-use facet_format::{DeserializeErrorKind, ParseError};
-use facet_json::{DeserializeError, JsonError};
-use froglight_common::crates::uuid::Uuid;
+use froglight_platform::crates::uuid::Uuid;
 use froglight_player::prelude::{PlayerProfile, Username};
+use serde_json::error::Error as JsonError;
 
 use crate::client::{HttpClient, HttpError};
 
@@ -187,7 +185,7 @@ pub enum ApiError {
     /// A UTF-8 error occurred.
     Utf8(Utf8Error),
     /// A deserialiser error occurred.
-    Serde(DeserializeError),
+    Serde(JsonError),
 
     /// An unspecified error occurred.
     Other(Box<dyn Error + Send + Sync>),
@@ -230,14 +228,6 @@ impl From<FromUtf8Error> for ApiError {
     fn from(value: FromUtf8Error) -> Self { ApiError::Utf8(value.utf8_error()) }
 }
 
-impl From<DeserializeError> for ApiError {
-    fn from(value: DeserializeError) -> Self { ApiError::Serde(value) }
-}
 impl From<JsonError> for ApiError {
-    fn from(value: JsonError) -> Self {
-        ApiError::Serde(DeserializeError::from(ParseError::new(
-            value.span.unwrap_or_else(|| Span::new(0, 0)),
-            DeserializeErrorKind::Unsupported { message: value.to_string().into() },
-        )))
-    }
+    fn from(value: JsonError) -> Self { ApiError::Serde(value) }
 }

@@ -45,7 +45,7 @@ generate! {
     as_pig_variant => PigVariant(EntityVarInt),
     as_pose => Pose(EntityVarInt),
     as_quaternion => Quaternion(EntityQuaternion),
-    as_resolvable_profile => ResolvableProfile(froglight_player::profile::MaybePartialProfile),
+    as_resolvable_profile => ResolvableProfile(()), // froglight_player::profile::MaybePartialProfile
     as_rotations => Rotations(EntityRotation),
     as_sniffer_state => SnifferState(EntityVarInt),
     as_string => String(Cow<'static, str>),

@@ -126,7 +126,7 @@ generate! {
     AxolotlPlayingDead(bool) = Boolean,
     EntityPose(EntityVarInt) = Pose,
     DisplayPosRotInterpolationDurationId(EntityVarInt) = Int,
-    MannequinProfile(froglight_player::profile::MaybePartialProfile) = ResolvableProfile,
+    MannequinProfile(()) = ResolvableProfile, // froglight_player::profile::MaybePartialProfile
     SnowGolemPumpkinId(u8) = Byte,
     AreaEffectCloudRadius(f32) = Float,
     InteractionResponseId(bool) = Boolean,

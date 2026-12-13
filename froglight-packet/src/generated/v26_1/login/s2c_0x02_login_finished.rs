@@ -7,7 +7,7 @@ use froglight_player::prelude::PlayerProfile;
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
+#[cfg_attr(feature = "facet", derive(facet::Facet), facet(opaque))]
 pub struct LoginFinishedS2CPacket {
     pub profile: PlayerProfile,
 }

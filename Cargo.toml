@@ -21,6 +21,7 @@ froglight-nbt = { default-features = false, path = "froglight-nbt", version = "0
 froglight-network = { default-features = false, path = "froglight-network", version = "0.0.1" }
 froglight-packet = { default-features = false, path = "froglight-packet", version = "0.0.1" }
 froglight-physics = { default-features = false, path = "froglight-physics", version = "0.0.1" }
+froglight-platform = { default-features = false, path = "froglight-platform", version = "0.0.1" }
 froglight-player = { default-features = false, path = "froglight-player", version = "0.0.1" }
 froglight-registry = { default-features = false, path = "froglight-registry", version = "0.0.1" }
 froglight-registry-template = { default-features = false, path = "froglight-registry-template", version = "0.0.1" }
@@ -98,6 +99,7 @@ replace_with = { default-features = false, version = "0.1" }
 reqwest = { default-features = false, version = "0.13" }
 serde = { default-features = false, version = "1.0" }
 serde_core = { default-features = false, version = "1.0" }
+serde_json = { default-features = false, version = "1.0" }
 simdutf8 = { default-features = false, version = "0.1" }
 smallvec = { default-features = false, version = "1.16" }
 socket2 = { default-features = false, version = "0.6" }
@@ -160,6 +162,7 @@ members = [
   "froglight-network",
   "froglight-packet",
   "froglight-physics",
+  "froglight-platform",
   "froglight-player",
   "froglight-registry",
   "froglight-registry-template",

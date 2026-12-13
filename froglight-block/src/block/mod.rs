@@ -275,7 +275,7 @@ implement_wrapper! {
 
             /// Returns the [`BlockShape`] of this block.
             #[must_use]
-            pub fn shape_of(&self) -> &'static BlockShape<'static>;
+            pub fn shape_of(&self) -> BlockShape<'static>;
         }
     }
 }
@@ -371,7 +371,7 @@ pub trait BlockType<V: BlockVersion>: 'static {
 
     /// Returns the shape of the given block state.
     #[must_use]
-    fn shape_of(_: RelativeStateId) -> &'static BlockShape<'static> { &BlockShape::FULL }
+    fn shape_of(_: RelativeStateId) -> BlockShape<'static> { BlockShape::FULL }
 }
 
 // -------------------------------------------------------------------------------------------------

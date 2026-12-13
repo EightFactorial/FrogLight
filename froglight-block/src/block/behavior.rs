@@ -14,7 +14,7 @@ pub struct BlockBehavior {
     is_transparent: StateFn<bool>,
     has_occlusion: StateFn<bool>,
     light_emission: StateFn<u8>,
-    shape_of: StateFn<&'static BlockShape<'static>>,
+    shape_of: StateFn<BlockShape<'static>>,
 }
 
 type StateFn<T> = fn(RelativeStateId) -> T;
@@ -73,7 +73,5 @@ impl BlockBehavior {
     /// Returns the shape of the block.
     #[inline]
     #[must_use]
-    pub fn shape_of(&self, state: RelativeStateId) -> &'static BlockShape<'static> {
-        (self.shape_of)(state)
-    }
+    pub fn shape_of(&self, state: RelativeStateId) -> BlockShape<'static> { (self.shape_of)(state) }
 }

@@ -10,7 +10,7 @@ use bevy_reflect::Reflect;
 #[cfg(all(feature = "bevy", feature = "serde"))]
 use bevy_reflect::{ReflectDeserialize, ReflectSerialize};
 #[cfg(feature = "serde")]
-use froglight_common::crates::serde::{Deserialize, Serialize};
+use froglight_platform::crates::serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::username::Username;
@@ -28,13 +28,12 @@ pub use property::*;
 #[cfg_attr(feature = "bevy", component(on_add = Self::add_hook))]
 #[cfg_attr(all(feature = "bevy", feature = "serde"), reflect(Deserialize, Serialize))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "serde", serde(crate = "froglight_common::crates::serde"))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
+#[cfg_attr(feature = "serde", serde(crate = "froglight_platform::crates::serde"))]
 pub struct PlayerProfile {
     /// The player's [`Uuid`].
     ///
     /// This is not the same as the player's
-    /// [`EntityUuid`](froglight_common::entity::EntityUuid).
+    /// [`EntityUuid`](froglight_platform::entity::EntityUuid).
     uuid: Uuid,
     /// The player's username.
     ///

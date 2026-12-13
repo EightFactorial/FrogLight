@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use froglight_common::{
+use froglight_platform::{
     crates::{foldhash::fast::FixedState, uuid::Uuid},
     types::{IndexMap, RwLock},
 };
@@ -16,29 +16,19 @@ use crate::{
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Offline;
 
+/// The [`Offline`] API endpoint for querying player profiles.
+static PROFILE_ENDPOINT: RwLock<IndexMap<Uuid, PlayerProfile, FixedState>> =
+    RwLock::new(IndexMap::with_hasher(FixedState::with_seed(3)));
+
+/// The [`Offline`] API endpoint for querying usernames by UUID.
+static USERNAME_ENDPOINT: RwLock<IndexMap<Uuid, Username, FixedState>> =
+    RwLock::new(IndexMap::with_hasher(FixedState::with_seed(63)));
+
+/// The [`Offline`] API endpoint for querying UUIDs by username.
+static UUID_ENDPOINT: RwLock<IndexMap<Username, Uuid, FixedState>> =
+    RwLock::new(IndexMap::with_hasher(FixedState::with_seed(127)));
+
 impl Offline {
-    /// The [`Offline`] API endpoint for querying player profiles.
-    const PROFILE_ENDPOINT: &'static RwLock<IndexMap<Uuid, PlayerProfile, FixedState>> = {
-        static STATIC: RwLock<IndexMap<Uuid, PlayerProfile, FixedState>> =
-            RwLock::new(IndexMap::with_hasher(FixedState::with_seed(3)));
-
-        &STATIC
-    };
-    /// The [`Offline`] API endpoint for querying usernames by UUID.
-    const USERNAME_ENDPOINT: &'static RwLock<IndexMap<Uuid, Username, FixedState>> = {
-        static STATIC: RwLock<IndexMap<Uuid, Username, FixedState>> =
-            RwLock::new(IndexMap::with_hasher(FixedState::with_seed(63)));
-
-        &STATIC
-    };
-    /// The [`Offline`] API endpoint for querying UUIDs by username.
-    const UUID_ENDPOINT: &'static RwLock<IndexMap<Username, Uuid, FixedState>> = {
-        static STATIC: RwLock<IndexMap<Username, Uuid, FixedState>> =
-            RwLock::new(IndexMap::with_hasher(FixedState::with_seed(127)));
-
-        &STATIC
-    };
-
     /// Insert a [`PlayerProfile`] into the [`Offline`] API's internal storage.
     ///
     /// # Errors
@@ -49,9 +39,9 @@ impl Offline {
         let uuid = *profile.uuid();
         let username = profile.username();
 
-        let mut uuid_endpoint = Self::UUID_ENDPOINT.upgradable_read();
-        let mut username_endpoint = Self::USERNAME_ENDPOINT.upgradable_read();
-        let mut profile_endpoint = Self::PROFILE_ENDPOINT.upgradable_read();
+        let mut uuid_endpoint = UUID_ENDPOINT.upgradable_read();
+        let mut username_endpoint = USERNAME_ENDPOINT.upgradable_read();
+        let mut profile_endpoint = PROFILE_ENDPOINT.upgradable_read();
 
         if uuid_endpoint.contains_key(username)
             || username_endpoint.contains_key(&uuid)
@@ -70,23 +60,23 @@ impl Offline {
     /// Get a [`PlayerProfile`] from the [`Offline`] API's internal storage.
     #[must_use]
     pub fn get_uuid(uuid: Uuid) -> Option<PlayerProfile> {
-        Self::PROFILE_ENDPOINT.read().get(&uuid).cloned()
+        PROFILE_ENDPOINT.read().get(&uuid).cloned()
     }
 
     /// Get a [`PlayerProfile`] from the [`Offline`] API's internal storage.
     #[must_use]
     pub fn get_username(username: &str) -> Option<PlayerProfile> {
-        let uuid = *Self::UUID_ENDPOINT.read().get(username)?;
-        Self::PROFILE_ENDPOINT.read().get(&uuid).cloned()
+        let uuid = *UUID_ENDPOINT.read().get(username)?;
+        PROFILE_ENDPOINT.read().get(&uuid).cloned()
     }
 
     /// Remove a [`PlayerProfile`] from the [`Offline`] API's internal storage.
     ///
     /// Returns the removed [`PlayerProfile`] if it existed.
     pub fn remove_uuid(uuid: Uuid) -> Option<PlayerProfile> {
-        let profile = Self::PROFILE_ENDPOINT.write().shift_remove(&uuid)?;
-        Self::USERNAME_ENDPOINT.write().shift_remove(&uuid);
-        Self::UUID_ENDPOINT.write().shift_remove(profile.username());
+        let profile = PROFILE_ENDPOINT.write().shift_remove(&uuid)?;
+        USERNAME_ENDPOINT.write().shift_remove(&uuid);
+        UUID_ENDPOINT.write().shift_remove(profile.username());
         Some(profile)
     }
 
@@ -94,9 +84,9 @@ impl Offline {
     ///
     /// Returns the removed [`PlayerProfile`] if it existed.
     pub fn remove_username(username: &str) -> Option<PlayerProfile> {
-        let uuid = *Self::UUID_ENDPOINT.read().get(username)?;
-        let profile = Self::PROFILE_ENDPOINT.write().shift_remove(&uuid)?;
-        Self::USERNAME_ENDPOINT.write().shift_remove(&uuid);
+        let uuid = *UUID_ENDPOINT.read().get(username)?;
+        let profile = PROFILE_ENDPOINT.write().shift_remove(&uuid)?;
+        USERNAME_ENDPOINT.write().shift_remove(&uuid);
         Some(profile)
     }
 }

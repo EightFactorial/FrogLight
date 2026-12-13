@@ -19,7 +19,6 @@ use froglight_packet::common::{
     unsized_buffer::UnsizedBuffer,
     update_tags::TagMap,
 };
-use froglight_player::prelude::PlayerProfile;
 use froglight_world::{component::BlockPos, prelude::ChunkPos};
 
 #[repr(u8)]
@@ -363,7 +362,7 @@ pub enum ClientboundLoginEvent {
     CustomPayload(u32, Identifier<'static>, UnsizedBuffer<'static>),
     Disconnect(String),
     EncryptionRequest(),
-    LoginFinished(PlayerProfile),
+    LoginFinished(), // TODO: froglight_player::prelude::PlayerProfile
 }
 
 #[repr(u8)]

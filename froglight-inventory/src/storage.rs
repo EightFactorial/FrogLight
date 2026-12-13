@@ -4,7 +4,7 @@ use alloc::boxed::Box;
 use core::{any::TypeId, fmt, hash};
 
 use downcast_rs::Downcast;
-use froglight_common::{
+use froglight_platform::{
     crates::{
         foldhash::fast::FixedState,
         indexmap::map::{Entry, Iter, IterMut},

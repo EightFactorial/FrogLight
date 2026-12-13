@@ -18,7 +18,8 @@ workspace = true
 # --- Dependencies ---
 
 [dependencies]
-froglight-common = { features = ["indexmap"], workspace = true }
+froglight-common = { workspace = true }
+froglight-platform = { features = ["indexmap"], workspace = true }
 froglight-registry-template = { workspace = true }
 
 # Optional dependencies
@@ -38,14 +39,27 @@ biome_data = ["dep:facet-format", "dep:facet-value", "facet"]
 facet = ["dep:facet", "dep:froglight-facet", "froglight-common/facet"]
 
 # Enable `critical-section` for `no_std` support.
-critical-section = ["froglight-common/critical-section", "froglight-facet?/critical-section"]
+critical-section = [
+  "froglight-facet?/critical-section",
+  "froglight-platform/critical-section",
+]
 # Enable `once_cell` for `no_std` support.
-once_cell = ["froglight-common/once_cell", "froglight-facet?/once_cell"]
+once_cell = ["froglight-facet?/once_cell", "froglight-platform/once_cell"]
 
 # Enable support for the standard library
-std = ["facet?/std", "facet-value?/std", "froglight-common/std", "froglight-facet?/std"]
+std = [
+  "facet?/std",
+  "facet-value?/std",
+  "froglight-common/std",
+  "froglight-facet?/std",
+  "froglight-platform/std",
+]
 # Enable optimizations using the nightly toolchain
-nightly = ["froglight-common/nightly", "froglight-facet?/nightly"]
+nightly = [
+  "froglight-common/nightly",
+  "froglight-facet?/nightly",
+  "froglight-platform/nightly",
+]
 
 # -------------------------------------------------------------------------------------------------
 # Note: The following features are automatically @generated.
