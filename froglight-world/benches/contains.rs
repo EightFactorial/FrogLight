@@ -376,11 +376,8 @@ impl BlockType<TestVersion> for Air {
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[];
     const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(0);
     const IDENTIFIER: &'static Ident = Ident::new_static("test:air");
-    const METADATA: &'static BlockMetadata = {
-        static STATIC: BlockMetadata =
-            BlockMetadata::new::<Air, TestVersion>(GlobalBlockId::new(0), GlobalStateId::new(0));
-        &STATIC
-    };
+    const METADATA: &'static BlockMetadata =
+        TestVersion::BLOCKS.get_block_by_id(GlobalBlockId::new(0)).unwrap().metadata();
 
     fn is_air(_: RelativeStateId) -> bool { true }
 
@@ -400,20 +397,19 @@ impl BlockType<TestVersion> for Stone {
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[];
     const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(0);
     const IDENTIFIER: &'static Ident = Ident::new_static("test:stone");
-    const METADATA: &'static BlockMetadata = {
-        static STATIC: BlockMetadata =
-            BlockMetadata::new::<Stone, TestVersion>(GlobalBlockId::new(1), GlobalStateId::new(1));
-        &STATIC
-    };
+    const METADATA: &'static BlockMetadata =
+        TestVersion::BLOCKS.get_block_by_id(GlobalBlockId::new(1)).unwrap().metadata();
 }
 
 #[cfg(feature = "froglight-block")]
 impl BlockVersion for TestVersion {
     const BLOCKS: &'static BlockStorage = {
-        static INDEX_SLICE: &[GlobalStateId] =
-            &[Air::METADATA.global_id_default(), Stone::METADATA.global_id_default()];
+        static INDEX_SLICE: &[GlobalBlockId] = &[GlobalBlockId::new(0), GlobalBlockId::new(1)];
 
-        static META_SLICE: &[&BlockMetadata] = &[Air::METADATA, Stone::METADATA];
+        static META_SLICE: &[BlockMetadata] = &[
+            BlockMetadata::new::<Air, TestVersion>(GlobalBlockId::new(0), GlobalStateId::new(0)),
+            BlockMetadata::new::<Stone, TestVersion>(GlobalBlockId::new(1), GlobalStateId::new(1)),
+        ];
 
         static STATIC: BlockStorage = BlockStorage::build::<TestVersion>(INDEX_SLICE, META_SLICE);
 
