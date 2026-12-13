@@ -64,7 +64,8 @@ pub fn utf8_to_mutf8<S: Simd>(simd: S, str: &str) -> MString {
                 output.push(*b);
                 output.push(*c);
             }
-            // U+10000 to U+10FFFF are 4-byte UTF-8 sequences. (UTF-8 max is U+10FFFF)
+            // U+10000 to U+10FFFF are 4-byte UTF-8 sequences. (UTF-8 max is
+            // U+10FFFF)
             _ => {
                 let Some(b) = iter.next() else { debug_panic!() };
                 let Some(c) = iter.next() else { debug_panic!() };
@@ -167,7 +168,9 @@ pub fn mutf8_to_utf8<S: Simd>(simd: S, str: &MStr) -> String {
 fn encode_surrogate_pair<S: Simd>(simd: S, abcd: [u8; 4]) -> [u8; 6] {
     cfg_select! {
         // Always use fearless_simd on x86/x86_64
-        any(target_arch = "x86", target_arch = "x86_64") => fearless_encode_surrogate_pair(simd, abcd),
+        any(target_arch = "x86", target_arch = "x86_64") => {
+            fearless_encode_surrogate_pair(simd, abcd)
+        }
 
         // Otherwise, fallback to portable_simd or `fallback`
         feature = "nightly" => portable_encode_surrogate_pair(abcd),
@@ -268,7 +271,9 @@ fn fallback_encode_surrogate_pair([a, b, c, d]: [u8; 4]) -> [u8; 6] {
 fn decode_surrogate_pair<S: Simd>(simd: S, bcef: [u8; 4]) -> [u8; 4] {
     cfg_select! {
         // Always use fearless_simd on x86/x86_64
-        any(target_arch = "x86", target_arch = "x86_64") => fearless_decode_surrogate_pair(simd, bcef),
+        any(target_arch = "x86", target_arch = "x86_64") => {
+            fearless_decode_surrogate_pair(simd, bcef)
+        }
         // Always use fallback on ARM
         any(target_arch = "aarch64", target_arch = "arm") => fallback_decode_surrogate_pair(bcef),
 

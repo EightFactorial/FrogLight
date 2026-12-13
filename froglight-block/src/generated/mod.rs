@@ -100,6 +100,7 @@ macro_rules! generate {
 
     (@version $version:ident, $($ident:ident => {
         ident: $string:literal,
+        block: $block:literal,
         global: $global:literal,
         default: $default:literal,
         air: $air:literal,
@@ -119,13 +120,7 @@ macro_rules! generate {
                     ($name, core::any::TypeId::of::<$ty>()),
                 )*];
 
-                const METADATA: &'static $crate::block::BlockMetadata = {
-                    static STATIC: $crate::block::BlockMetadata = $crate::block::BlockMetadata::new::<$ident, $version>(
-                        $crate::state::GlobalBlockId::new(u16::MAX),
-                        $crate::state::GlobalStateId::new($global),
-                    );
-                    &STATIC
-                };
+                const METADATA: &'static $crate::block::BlockMetadata = &META_SLICE[$block];
 
                 const IDENTIFIER: &'static froglight_common::identifier::Ident = froglight_common::identifier::Ident::new_static($string);
                 const DEFAULT_STATE: $crate::state::RelativeStateId = $crate::state::RelativeStateId::new($default);
@@ -147,6 +142,15 @@ macro_rules! generate {
             }
         )*
 
+        static META_SLICE: &'static [$crate::block::BlockMetadata] = &[
+            $(
+                $crate::block::BlockMetadata::new::<$ident, $version>(
+                    $crate::state::GlobalBlockId::new($block),
+                    $crate::state::GlobalStateId::new($global),
+                )
+            ),*
+        ];
+
         fn resolve_identifier(ident: &str) -> Option<&'static $crate::block::BlockMetadata> {
             hashify::map! {
                 ident.as_bytes(),
@@ -160,12 +164,8 @@ macro_rules! generate {
     (@version @storage $version:ident, $($ident:ident),*) => {
         impl $crate::version::BlockVersion for $version {
             const BLOCKS: &'static $crate::storage::BlockStorage = {
-                static INDEX_SLICE: &'static [$crate::state::GlobalStateId] = &[
-                    $(<$ident as $crate::block::BlockType<$version>>::METADATA.global_id_default()),*
-                ];
-
-                static META_SLICE: &'static [&'static $crate::block::BlockMetadata] = &[
-                    $(<$ident as $crate::block::BlockType<$version>>::METADATA),*
+                static INDEX_SLICE: &'static [$crate::state::GlobalBlockId] = &[
+                    $(<$ident as $crate::block::BlockType<$version>>::METADATA.block_id()),*
                 ];
 
                 static STATIC: $crate::storage::BlockStorage = $crate::storage::BlockStorage::build::<$version>(INDEX_SLICE, META_SLICE);

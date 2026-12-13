@@ -3,7 +3,7 @@
 #[cfg(feature = "facet")]
 use froglight_facet as mc;
 
-use crate::{block::Block, prelude::BlockVersion};
+use crate::{block::Block, prelude::BlockVersion, state::RelativeStateId};
 
 /// A unique identifier for a block state, relative to all other blocks and
 /// states in the same version.
@@ -29,6 +29,21 @@ impl GlobalStateId {
     #[must_use]
     pub const fn try_into_block<V: BlockVersion>(self) -> Option<Block> {
         V::BLOCKS.get_block_by_state(self)
+    }
+
+    /// Convert this [`GlobalStateId`] into a [`RelativeStateId`].
+    ///
+    /// # Warning
+    ///
+    /// This requires `self` to be the base state of the block,
+    /// and `state` to be the global state of the block.
+    ///
+    /// This value will saturate to `0` if `state` is somehow less than `self`.
+    #[inline]
+    #[must_use]
+    #[expect(clippy::cast_possible_truncation, reason = "This should never truncate")]
+    pub const fn into_relative(self, state_id: GlobalStateId) -> RelativeStateId {
+        RelativeStateId::new(state_id.0.saturating_sub(self.0) as u16)
     }
 
     /// Get the inner [`u32`] value.

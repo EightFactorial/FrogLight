@@ -168,7 +168,8 @@ fn parse_item<'data, const NAMED: bool>(
 
         for _ in 0..length {
             match tag {
-                // Primitive types are calculated from the list's index, so skip them.
+                // Primitive types are calculated from the list's index, so skip
+                // them.
                 BYTE => _ = read_byte(cursor)?,
                 SHORT => _ = read_short(cursor)?,
                 INT => _ = read_int(cursor)?,

@@ -837,7 +837,8 @@ impl EventVersion for V26_2 {
         packet: VersionPacket<Self, Clientbound>,
     ) -> Result<Option<ClientboundEventEnum>, ConnectionError> {
         match packet {
-            // Technically unreachable as there are no clientbound handshake packets
+            // Technically unreachable as there are no clientbound handshake
+            // packets
             VersionPacket::Handshake(_) => Ok(None),
 
             VersionPacket::Status(_status) => {

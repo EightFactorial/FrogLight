@@ -7,7 +7,7 @@ use froglight_common::prelude::*;
 use crate::{
     block::{Block, BlockMetadata},
     prelude::BlockVersion,
-    state::{GlobalBlockId, GlobalStateId, RelativeStateId},
+    state::{GlobalBlockId, GlobalStateId},
 };
 
 /// A container for block data storage.
@@ -15,8 +15,8 @@ use crate::{
 pub struct BlockStorage {
     version: TypeId,
     ident_fn: fn(&Ident) -> Option<&'static BlockMetadata>,
-    indexes: &'static [GlobalStateId],
-    metadata: &'static [&'static BlockMetadata],
+    indexes: &'static [GlobalBlockId],
+    metadata: &'static [BlockMetadata],
 }
 
 impl BlockStorage {
@@ -27,10 +27,17 @@ impl BlockStorage {
     /// Panics in if the slices are different lengths.
     #[must_use]
     pub const fn build<V: BlockVersion>(
-        indexes: &'static [GlobalStateId],
-        metadata: &'static [&'static BlockMetadata],
+        indexes: &'static [GlobalBlockId],
+        metadata: &'static [BlockMetadata],
     ) -> Self {
-        assert!(indexes.len() == metadata.len(), "The input slices must be the same length!");
+        let mut index = 0;
+        while index < indexes.len() {
+            assert!(
+                indexes[index].into_usize() < metadata.len(),
+                "GlobalBlockId index out of bounds!"
+            );
+            index += 1;
+        }
 
         Self {
             indexes,
@@ -53,7 +60,8 @@ impl BlockStorage {
     #[must_use]
     pub const fn get_block_by_id(&self, id: GlobalBlockId) -> Option<Block> {
         if id.into_usize() < self.metadata.len() {
-            self.get_block_by_state(self.indexes[id.into_usize()])
+            let metadata = &self.metadata[id.into_usize()];
+            Some(unsafe { Block::new_unchecked(metadata.state_default(), metadata) })
         } else {
             None
         }
@@ -67,16 +75,14 @@ impl BlockStorage {
     #[must_use]
     pub const fn get_block_by_state(&self, id: GlobalStateId) -> Option<Block> {
         let index = id.into_usize();
-        if index >= self.metadata.len() {
-            return None;
+        if index <= self.indexes.len() {
+            let index = self.indexes[index].into_usize();
+            let metadata = &self.metadata[index];
+            let relative = metadata.state_base().into_relative(id);
+            Some(unsafe { Block::new_unchecked(relative, metadata) })
+        } else {
+            None
         }
-
-        let metadata = self.metadata[index];
-        let state = id.into_inner().saturating_sub(metadata.state_base().into_inner());
-        #[expect(clippy::cast_possible_truncation, reason = "There can't be that many states")]
-        let state = RelativeStateId::new(state as u16);
-
-        Some(unsafe { Block::new_unchecked(state, metadata) })
     }
 
     /// Get the default [`Block`] for a given [`Identifier`].
@@ -93,7 +99,7 @@ impl BlockStorage {
     /// Get the [`BlockMetadata`] of this [`BlockStorage`].
     #[inline]
     #[must_use]
-    pub const fn metadata(&self) -> &[&'static BlockMetadata] { self.metadata }
+    pub const fn metadata(&self) -> &[BlockMetadata] { self.metadata }
 
     /// Get the [`TypeId`] of the [`Version`] this storage is for.
     #[inline]

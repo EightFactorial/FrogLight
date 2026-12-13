@@ -30,11 +30,8 @@ impl BlockType<TestVersion> for Air {
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[];
     const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(0);
     const IDENTIFIER: &'static Ident = Ident::new_static("test:air");
-    const METADATA: &'static BlockMetadata = {
-        static STATIC: BlockMetadata =
-            BlockMetadata::new::<Air, TestVersion>(GlobalBlockId::new(0), GlobalStateId::new(0));
-        &STATIC
-    };
+    const METADATA: &'static BlockMetadata =
+        TestVersion::BLOCKS.get_block_by_id(GlobalBlockId::new(0)).unwrap().metadata();
 
     fn is_air(_: RelativeStateId) -> bool { true }
 
@@ -52,11 +49,8 @@ impl BlockType<TestVersion> for Stone {
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[];
     const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(0);
     const IDENTIFIER: &'static Ident = Ident::new_static("test:stone");
-    const METADATA: &'static BlockMetadata = {
-        static STATIC: BlockMetadata =
-            BlockMetadata::new::<Stone, TestVersion>(GlobalBlockId::new(1), GlobalStateId::new(1));
-        &STATIC
-    };
+    const METADATA: &'static BlockMetadata =
+        TestVersion::BLOCKS.get_block_by_id(GlobalBlockId::new(1)).unwrap().metadata();
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -68,11 +62,8 @@ impl BlockType<TestVersion> for Dirt {
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[];
     const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(0);
     const IDENTIFIER: &'static Ident = Ident::new_static("test:dirt");
-    const METADATA: &'static BlockMetadata = {
-        static STATIC: BlockMetadata =
-            BlockMetadata::new::<Dirt, TestVersion>(GlobalBlockId::new(2), GlobalStateId::new(2));
-        &STATIC
-    };
+    const METADATA: &'static BlockMetadata =
+        TestVersion::BLOCKS.get_block_by_id(GlobalBlockId::new(2)).unwrap().metadata();
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -86,11 +77,8 @@ impl BlockType<TestVersion> for Grass {
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[("snowy", TypeId::of::<Snowy>())];
     const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(1);
     const IDENTIFIER: &'static Ident = Ident::new_static("test:grass");
-    const METADATA: &'static BlockMetadata = {
-        static STATIC: BlockMetadata =
-            BlockMetadata::new::<Grass, TestVersion>(GlobalBlockId::new(3), GlobalStateId::new(3));
-        &STATIC
-    };
+    const METADATA: &'static BlockMetadata =
+        TestVersion::BLOCKS.get_block_by_id(GlobalBlockId::new(3)).unwrap().metadata();
 }
 
 impl BlockAttribute for Snowy {
@@ -99,16 +87,20 @@ impl BlockAttribute for Snowy {
 
 impl BlockVersion for TestVersion {
     const BLOCKS: &'static BlockStorage = {
-        static INDEX_SLICE: &[GlobalStateId] = &[
-            Air::METADATA.global_id_default(),
-            Stone::METADATA.global_id_default(),
-            Dirt::METADATA.global_id_default(),
-            Grass::METADATA.global_id_default(),
-            Grass::METADATA.global_id_default(),
+        static INDEX_SLICE: &[GlobalBlockId] = &[
+            GlobalBlockId::new(0), // Air
+            GlobalBlockId::new(1), // Stone
+            GlobalBlockId::new(2), // Dirt
+            GlobalBlockId::new(3), // Grass (Snowy: true)
+            GlobalBlockId::new(3), // Grass (Snowy: false)
         ];
 
-        static META_SLICE: &[&BlockMetadata] =
-            &[Air::METADATA, Stone::METADATA, Dirt::METADATA, Grass::METADATA, Grass::METADATA];
+        static META_SLICE: &[BlockMetadata] = &[
+            BlockMetadata::new::<Air, TestVersion>(GlobalBlockId::new(0), GlobalStateId::new(0)), /* Air */
+            BlockMetadata::new::<Stone, TestVersion>(GlobalBlockId::new(1), GlobalStateId::new(1)), /* Stone */
+            BlockMetadata::new::<Dirt, TestVersion>(GlobalBlockId::new(2), GlobalStateId::new(2)), /* Dirt */
+            BlockMetadata::new::<Grass, TestVersion>(GlobalBlockId::new(3), GlobalStateId::new(3)), /* Grass */
+        ];
 
         static STATIC: BlockStorage = BlockStorage::build::<TestVersion>(INDEX_SLICE, META_SLICE);
 

@@ -335,7 +335,8 @@ impl<T: SectionType> SectionData<T> {
                 Some(value)
             }
 
-            // TODO: Convert `SectionPalette::Vector` to `SectionPalette::Global`.
+            // TODO: Convert `SectionPalette::Vector` to
+            // `SectionPalette::Global`.
             #[expect(clippy::cast_possible_truncation, reason = "Ignored")]
             SectionPalette::Vector(items) => {
                 // Get the previous or assign a new index.

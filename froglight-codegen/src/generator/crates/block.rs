@@ -1396,7 +1396,9 @@ async fn generate(
             content.push_str(&settings.display.to_case(Case::Pascal));
             content.push_str(" => { ident: \"");
             content.push_str(&settings.ident);
-            content.push_str("\", global: ");
+            content.push_str("\", block: ");
+            content.push_str(&index.to_string());
+            content.push_str(", global: ");
             content.push_str(&global_index.to_string());
             content.push_str(", default: ");
             content.push_str(&settings.default.to_string());
