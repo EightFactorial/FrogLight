@@ -1,4 +1,5 @@
 #![doc = include_str!("../README.md")]
+#![cfg_attr(feature = "nightly", allow(unused_features, reason = "Depends on enabled features"))]
 #![cfg_attr(feature = "nightly", feature(duration_millis_float))]
 #![no_std]
 

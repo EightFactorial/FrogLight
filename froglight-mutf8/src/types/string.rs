@@ -9,7 +9,7 @@ use core::{
     str::FromStr,
 };
 
-use fearless_simd::{Level, Simd, dispatch};
+use fearless_simd::{Simd, dispatch};
 #[cfg(feature = "froglight-facet")]
 use froglight_facet::facet::prelude::*;
 
@@ -81,7 +81,7 @@ impl MString {
     /// TODO
     #[inline]
     pub fn from_mutf8(vec: Vec<u8>) -> Result<Self, ()> {
-        dispatch!(Level::new(), simd => Self::from_mutf8_simd(simd, vec))
+        dispatch!(super::level(), simd => Self::from_mutf8_simd(simd, vec))
     }
 
     /// Converts a vector of bytes to a [`MString`].
@@ -149,7 +149,7 @@ impl MString {
     #[inline]
     #[must_use]
     pub fn from_utf8(str: &str) -> Cow<'_, MStr> {
-        dispatch!(Level::new(), simd => Self::from_utf8_simd(simd, str))
+        dispatch!(super::level(), simd => Self::from_utf8_simd(simd, str))
     }
 
     /// Converts a [`str`] to a [`MStr`].
@@ -175,7 +175,7 @@ impl MString {
     #[inline]
     #[must_use]
     pub fn from_utf8_owned(s: String) -> Self {
-        dispatch!(Level::new(), simd =>  Self::from_utf8_owned_simd(simd, s))
+        dispatch!(super::level(), simd =>  Self::from_utf8_owned_simd(simd, s))
     }
 
     /// Converts a [`String`] to a [`MString`].
@@ -202,7 +202,7 @@ impl MString {
     #[inline]
     #[must_use]
     pub fn to_utf8(&self) -> Cow<'_, str> {
-        dispatch!(Level::new(), simd => Self::to_utf8_simd(simd, self))
+        dispatch!(super::level(), simd => Self::to_utf8_simd(simd, self))
     }
 
     /// Converts a [`MStr`] to a [`&str`].
@@ -226,7 +226,7 @@ impl MString {
     #[inline]
     #[must_use]
     pub fn into_utf8(self) -> String {
-        dispatch!(Level::new(), simd => Self::into_utf8_simd(simd, self))
+        dispatch!(super::level(), simd => Self::into_utf8_simd(simd, self))
     }
 
     /// Converts a [`MString`] to a [`String`].

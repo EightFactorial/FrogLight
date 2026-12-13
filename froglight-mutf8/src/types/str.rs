@@ -7,7 +7,7 @@ use alloc::{
 };
 use core::{borrow::Borrow, fmt};
 
-use fearless_simd::{Level, Simd, dispatch};
+use fearless_simd::{Simd, dispatch};
 use simdutf8::basic::Utf8Error;
 
 use crate::operations;
@@ -77,7 +77,7 @@ impl MStr {
     /// Returns an error if the bytes are not valid MUTF-8.
     #[inline]
     pub fn from_utf8(str: &str) -> Result<&Self, ()> {
-        dispatch!(Level::new(), simd => Self::from_utf8_simd(simd, str))
+        dispatch!(super::level(), simd => Self::from_utf8_simd(simd, str))
     }
 
     /// Creates a new [`MStr`] from a string slice.
@@ -105,7 +105,7 @@ impl MStr {
     /// Returns an error if the bytes are not valid MUTF-8.
     #[inline]
     pub fn from_mutf8(bytes: &[u8]) -> Result<&Self, ()> {
-        dispatch!(Level::new(), simd => Self::from_mutf8_simd(simd, bytes))
+        dispatch!(super::level(), simd => Self::from_mutf8_simd(simd, bytes))
     }
 
     /// Creates a new [`MStr`] from a byte slice.
@@ -218,7 +218,7 @@ impl MStr {
     #[inline]
     #[must_use]
     pub fn to_utf8(&self) -> Cow<'_, str> {
-        dispatch!(Level::new(), simd => Self::to_utf8_simd(simd, self))
+        dispatch!(super::level(), simd => Self::to_utf8_simd(simd, self))
     }
 
     /// Converts the string slice into a [`String`](alloc::string::String),

@@ -2,6 +2,7 @@
 #![expect(clippy::result_unit_err, reason = "WIP")]
 
 pub mod str;
+use fearless_simd::Level;
 pub use str::MStr;
 
 cfg_select! {
@@ -10,4 +11,14 @@ cfg_select! {
         pub use string::MString;
     }
     _ => {}
+}
+
+/// Get the current [`Level`] for SIMD operations.
+///
+/// Falls back to [`Level::baseline`] without the `std` feature.
+fn level() -> Level {
+    cfg_select! {
+        feature = "std" => Level::new(),
+        _ => Level::baseline(),
+    }
 }

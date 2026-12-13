@@ -16,21 +16,25 @@ disallowed-methods = [
 ]
 disallowed-types = [
   # HashMap
-  { path = "std::collections::HashMap", reason = "Use `froglight_common::types::HashMap` instead" },
-  { path = "hashbrown::HashMap", reason = "Use `froglight_common::types::HashMap` instead" },
+  { path = "std::collections::HashMap", reason = "Use `froglight_platform::types::HashMap` instead" },
+  { path = "hashbrown::HashMap", reason = "Use `froglight_platform::types::HashMap` instead" },
   # HashSet
-  { path = "std::collections::HashSet", reason = "Use `froglight_common::types::HashSet` instead" },
-  { path = "hashbrown::HashSet", reason = "Use `froglight_common::types::HashSet` instead" },
+  { path = "std::collections::HashSet", reason = "Use `froglight_platform::types::HashSet` instead" },
+  { path = "hashbrown::HashSet", reason = "Use `froglight_platform::types::HashSet` instead" },
+  # IndexMap
+  { path = "indexmap::IndexMap", reason = "Use `froglight_platform::types::IndexMap` instead" },
+  # IndexSet
+  { path = "indexmap::IndexSet", reason = "Use `froglight_platform::types::IndexSet` instead" },
   # LazyLock
-  { path = "std::sync::LazyLock", reason = "Use `froglight_common::types::LazyLock` instead" },
-  { path = "once_cell::sync::Lazy", reason = "Use `froglight_common::types::LazyLock` instead" },
+  { path = "std::sync::LazyLock", reason = "Use `froglight_platform::types::LazyLock` instead" },
+  { path = "once_cell::sync::Lazy", reason = "Use `froglight_platform::types::LazyLock` instead" },
   # Mutex
-  { path = "std::sync::Mutex", reason = "Use `froglight_common::types::Mutex` instead" },
-  { path = "parking_lot::Mutex", reason = "Use `froglight_common::types::Mutex` instead" },
+  { path = "std::sync::Mutex", reason = "Use `froglight_platform::types::Mutex` instead" },
+  { path = "parking_lot::Mutex", reason = "Use `froglight_platform::types::Mutex` instead" },
   # OnceLock
-  { path = "std::sync::OnceLock", reason = "Use `froglight_common::types::OnceLock` instead" },
-  { path = "once_cell::sync::OnceCell", reason = "Use `froglight_common::types::OnceLock` instead" },
+  { path = "std::sync::OnceLock", reason = "Use `froglight_platform::types::OnceLock` instead" },
+  { path = "once_cell::sync::OnceCell", reason = "Use `froglight_platform::types::OnceLock` instead" },
   # RwLock
-  { path = "std::sync::RwLock", reason = "Use `froglight_common::types::RwLock` instead" },
-  { path = "parking_lot::RwLock", reason = "Use `froglight_common::types::RwLock` instead" },
+  { path = "std::sync::RwLock", reason = "Use `froglight_platform::types::RwLock` instead" },
+  { path = "parking_lot::RwLock", reason = "Use `froglight_platform::types::RwLock` instead" },
 ]
