@@ -8,10 +8,6 @@ pub enum SerError {
     StdIo(std::io::Error),
 }
 
-impl serde_core::ser::Error for SerError {
-    fn custom<T: fmt::Display>(_msg: T) -> Self { todo!() }
-}
-
 impl SerError {
     /// Creates a new [`SerError`] indicating that the writer is full.
     ///
@@ -23,23 +19,38 @@ impl SerError {
     }
 }
 
+impl serde_core::ser::Error for SerError {
+    fn custom<T: fmt::Display>(_msg: T) -> Self { todo!() }
+}
+
+#[cfg(feature = "std")]
+impl From<std::io::Error> for SerError {
+    fn from(err: std::io::Error) -> Self { Self::StdIo(err) }
+}
+
 // -------------------------------------------------------------------------------------------------
 
 impl error::Error for SerError {}
 
 impl fmt::Debug for SerError {
+    #[allow(unreachable_patterns, reason = "Non-exhaustive")]
+    #[allow(clippy::match_single_binding, reason = "Non-exhaustive")]
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             #[cfg(feature = "std")]
             Self::StdIo(err) => fmt::Debug::fmt(err, f),
+            _ => todo!(),
         }
     }
 }
 impl fmt::Display for SerError {
+    #[allow(unreachable_patterns, reason = "Non-exhaustive")]
+    #[allow(clippy::match_single_binding, reason = "Non-exhaustive")]
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             #[cfg(feature = "std")]
             Self::StdIo(err) => fmt::Display::fmt(err, f),
+            _ => todo!(),
         }
     }
 }

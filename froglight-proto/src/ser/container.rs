@@ -2,7 +2,7 @@
 
 use serde_core::{
     Serialize,
-    ser::{SerializeStruct, SerializeStructVariant},
+    ser::{SerializeSeq, SerializeStruct, SerializeStructVariant, SerializeTuple},
 };
 
 use crate::ser::{SerError, Serializer, Writable};
@@ -111,6 +111,53 @@ impl<'a, W: Writable> EnumSerializer<'a, W> {
     #[inline]
     #[must_use]
     pub(super) const fn variant(&self) -> &'static str { self.variant }
+
+    /// Get the total number of bytes written.
+    #[inline]
+    #[must_use]
+    pub(super) const fn total(&self) -> usize { self.total }
+
+    /// Add to the total number of bytes written.
+    #[inline]
+    pub(super) const fn add_total(&mut self, total: usize) { self.total += total; }
+}
+
+// -------------------------------------------------------------------------------------------------
+
+pub(super) struct SeqSerializer<'a, W: Writable> {
+    ser: &'a mut Serializer<W>,
+    total: usize,
+}
+
+impl<W: Writable> SerializeSeq for SeqSerializer<'_, W> {
+    type Error = SerError;
+    type Ok = usize;
+
+    fn serialize_element<T: Serialize + ?Sized>(&mut self, v: &T) -> Result<(), Self::Error> {
+        self.total += v.serialize(&mut *self.ser)?;
+        Ok(())
+    }
+
+    fn end(self) -> Result<Self::Ok, Self::Error> { Ok(self.total) }
+}
+
+impl<W: Writable> SerializeTuple for SeqSerializer<'_, W> {
+    type Error = SerError;
+    type Ok = usize;
+
+    fn serialize_element<T: Serialize + ?Sized>(&mut self, value: &T) -> Result<(), Self::Error> {
+        self.total += value.serialize(&mut *self.ser)?;
+        Ok(())
+    }
+
+    fn end(self) -> Result<Self::Ok, Self::Error> { Ok(self.total) }
+}
+
+impl<'a, W: Writable> SeqSerializer<'a, W> {
+    /// Create a new [`SeqSerializer`] instance.
+    #[inline]
+    #[must_use]
+    pub(super) const fn new(ser: &'a mut Serializer<W>) -> Self { Self { ser, total: 0 } }
 
     /// Get the total number of bytes written.
     #[inline]

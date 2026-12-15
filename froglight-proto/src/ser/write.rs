@@ -33,15 +33,15 @@ pub trait Writable {
 #[cfg(not(feature = "std"))]
 impl Writable for &mut [u8] {
     fn write_bytes(&mut self, bytes: &[u8]) -> Result<usize, SerError> {
-        if self.len() < bytes.len() {
-            return Err(SerError::writer_full(bytes.len()));
+        if self.len() >= bytes.len() {
+            let (head, tail) = core::mem::take(self).split_at_mut(bytes.len());
+            head.copy_from_slice(bytes);
+            *self = tail;
+
+            Ok(bytes.len())
+        } else {
+            Err(SerError::writer_full(bytes.len()))
         }
-
-        let (head, tail) = core::mem::take(self).split_at_mut(bytes.len());
-        head.copy_from_slice(bytes);
-        *self = tail;
-
-        Ok(bytes.len())
     }
 }
 

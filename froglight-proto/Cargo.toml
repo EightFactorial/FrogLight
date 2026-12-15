@@ -22,13 +22,18 @@ serde = { features = ["derive"], workspace = true }
 tracing-subscriber = { features = ["fmt"], workspace = true }
 
 [dependencies]
+fearless_simd = { workspace = true }
 serde_core = { workspace = true }
+simdutf8 = { workspace = true }
 
 # Optional dependencies
-glam = { optional = true, workspace = true }
 tracing = { optional = true, workspace = true }
 
 # --- Tests/Benchmarks ---
+
+[[test]]
+name = "varint"
+path = "tests/varint.rs"
 
 [[test]]
 name = "serialize"
@@ -39,20 +44,23 @@ path = "tests/format/serialize.rs"
 [features]
 default = ["std"]
 
-# Enable `glam` support.
-glam = ["dep:glam"]
-
 # Enable `tracing` support.
 tracing = ["dep:tracing"]
 # Enable extended `tracing` support.
 tracing_ext = ["tracing"]
 
 # Enable `libm` for `no_std` support.
-libm = ["glam?/nostd-libm"]
+libm = ["fearless_simd/libm"]
 
 # Enable support for a global allocator
 alloc = ["serde_core/alloc"]
 # Enable support for the standard library
-std = ["alloc", "glam?/std", "serde_core/std", "tracing?/std"]
+std = [
+  "alloc",
+  "fearless_simd/std",
+  "simdutf8/std",
+  "serde_core/std",
+  "tracing?/std",
+]
 # Enable optimizations using the nightly toolchain
-nightly = []
+nightly = ["simdutf8/aarch64_neon_prefetch"]

@@ -8,13 +8,17 @@ use serde_core::{
 };
 
 mod container;
-use container::{EnumSerializer, StructSerializer};
+use container::{EnumSerializer, SeqSerializer, StructSerializer};
 
 mod error;
 pub use error::SerError;
 
+pub mod varint;
+
 mod write;
 pub use write::Writable;
+
+use crate::varint::VarIntType;
 
 struct Serializer<W: Writable> {
     writer: W,
@@ -25,10 +29,10 @@ impl<'a, W: Writable> SerializerTrait for &'a mut Serializer<W> {
     type Error = SerError;
     type Ok = usize;
     type SerializeMap = Impossible<Self::Ok, Self::Error>;
-    type SerializeSeq = Impossible<Self::Ok, Self::Error>;
+    type SerializeSeq = SeqSerializer<'a, W>;
     type SerializeStruct = StructSerializer<'a, W>;
     type SerializeStructVariant = EnumSerializer<'a, W>;
-    type SerializeTuple = Impossible<Self::Ok, Self::Error>;
+    type SerializeTuple = SeqSerializer<'a, W>;
     type SerializeTupleStruct = Impossible<Self::Ok, Self::Error>;
     type SerializeTupleVariant = Impossible<Self::Ok, Self::Error>;
 
@@ -105,14 +109,14 @@ impl<'a, W: Writable> SerializerTrait for &'a mut Serializer<W> {
 
     fn serialize_str(self, v: &str) -> Result<Self::Ok, Self::Error> {
         trace_ext!("Serialize `str`: {v}");
-        let mut total = self.serialize_u64(v.len() as u64)?;
+        let mut total = self.serialize_varint(v.len() as u64)?;
         total += self.serialize_bytes_unsized(v.as_bytes())?;
         Ok(total)
     }
 
     fn serialize_bytes(self, v: &[u8]) -> Result<Self::Ok, Self::Error> {
         trace_ext!("Serialize `&[u8]`: {v:?}");
-        let mut total = self.serialize_u64(v.len() as u64)?;
+        let mut total = self.serialize_varint(v.len() as u64)?;
         total += self.serialize_bytes_unsized(v)?;
         Ok(total)
     }
@@ -166,19 +170,24 @@ impl<'a, W: Writable> SerializerTrait for &'a mut Serializer<W> {
         value: &T,
     ) -> Result<Self::Ok, Self::Error> {
         trace_ext!("Serialize Newtype `{name}::{variant}`");
-        let base = self.serialize_u64(u64::from(variant_index))?;
+        let base = self.serialize_varint(u64::from(variant_index))?;
         let total = value.serialize(self)?;
         Ok(base + total)
     }
 
     fn serialize_seq(self, len: Option<usize>) -> Result<Self::SerializeSeq, Self::Error> {
         trace_ext!("Serialize Sequence: {len:?}");
-        todo!()
+        if let Some(len) = len {
+            self.serialize_varint(len as u64)?;
+        }
+
+        Ok(SeqSerializer::new(self))
     }
 
     fn serialize_tuple(self, len: usize) -> Result<Self::SerializeTuple, Self::Error> {
         trace_ext!("Serialize Tuple: {len}");
-        todo!()
+
+        Ok(SeqSerializer::new(self))
     }
 
     fn serialize_tuple_struct(
@@ -223,7 +232,7 @@ impl<'a, W: Writable> SerializerTrait for &'a mut Serializer<W> {
         len: usize,
     ) -> Result<Self::SerializeStructVariant, Self::Error> {
         trace_ext!("Serialize Variant `{name}::{variant}`: {len}");
-        let base = self.serialize_u64(u64::from(variant_index))?;
+        let base = self.serialize_varint(u64::from(variant_index))?;
         let mut ser = EnumSerializer::new(name, variant, self);
         ser.add_total(base);
         Ok(ser)
@@ -250,7 +259,7 @@ impl<'a, W: Writable> SerializerTrait for &'a mut Serializer<W> {
         todo!()
     }
 
-    // If you try hard enough
+    // It is if you stare long enough...
     fn is_human_readable(&self) -> bool { false }
 }
 
@@ -260,7 +269,15 @@ impl<W: Writable> Serializer<W> {
     fn serialize_bytes_unsized(&mut self, bytes: &[u8]) -> Result<usize, SerError> {
         self.writer.write_bytes(bytes)
     }
+
+    /// Write a variable-length integer to the underlying writer.
+    #[inline]
+    fn serialize_varint<T: VarIntType>(&mut self, val: T) -> Result<usize, SerError> {
+        T::encode_into(val, &mut self.writer)
+    }
 }
+
+// -------------------------------------------------------------------------------------------------
 
 /// Serialize the given value into a writer.
 ///
@@ -282,6 +299,7 @@ pub fn to_writer<W: Writable, T: Serialize + ?Sized>(
 ///
 /// Serialization can fail if `T`'s implementation of [`Serialize`] decides to
 /// fail.
+#[inline]
 #[cfg(feature = "alloc")]
 pub fn to_vec<T: Serialize + ?Sized>(value: &T) -> Result<alloc::vec::Vec<u8>, SerError> {
     let mut vec = alloc::vec::Vec::new();

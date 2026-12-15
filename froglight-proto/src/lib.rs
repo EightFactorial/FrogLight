@@ -1,4 +1,6 @@
 #![doc = include_str!("../README.md")]
+#![cfg_attr(feature = "nightly", feature(portable_simd))]
+#![cfg_attr(feature = "nightly", feature(const_array, const_trait_impl))]
 #![no_std]
 
 #[cfg(feature = "alloc")]
@@ -25,4 +27,11 @@ macro_rules! trace_ext {
 // -------------------------------------------------------------------------------------------------
 
 pub mod ser;
-pub use ser::{to_vec, to_writer};
+#[cfg(feature = "alloc")]
+pub use ser::to_vec;
+pub use ser::to_writer;
+
+pub mod de;
+pub use de::{from_reader, from_reader_owned, from_slice, from_slice_owned};
+
+pub mod varint;
