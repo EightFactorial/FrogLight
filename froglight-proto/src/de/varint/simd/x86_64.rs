@@ -3,9 +3,7 @@
 
 use core::{arch::x86_64::*, simd::prelude::*};
 
-use froglight_facet_iter::{Reader, ReaderError, Writer, WriterError};
-
-use crate::simd::varint::traits::VarIntType;
+use crate::varint::VarIntType;
 
 macro_rules! create_fns {
     (@$method:tt $($fn:ident & $fn_into:ident : $ty:ty => $len:literal),*) => {

@@ -43,8 +43,8 @@ name = "basic"
 path = "tests/format/basic.rs"
 
 [[test]]
-name = "thorough"
-path = "tests/format/thorough.rs"
+name = "extended"
+path = "tests/format/extended.rs"
 required-features = ["std"]
 
 # --- Features ---

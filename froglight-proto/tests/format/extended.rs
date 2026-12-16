@@ -15,7 +15,6 @@ macro_rules! test {
         let json_out = serde_json::from_str::<Wrapper>(&json);
         let bytes_out = froglight_proto::from_slice::<Wrapper>(&bytes);
 
-
         println!();
         println!("In:");
         println!("  Value: {value:?}");
