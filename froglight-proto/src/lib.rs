@@ -9,14 +9,6 @@ extern crate alloc;
 extern crate std;
 
 /// A wrapper macro for [`tracing::trace!`].
-#[expect(unused_macros, reason = "WIP")]
-macro_rules! trace {
-    ($($arg:tt)*) => {
-        #[cfg(feature = "tracing")]
-        tracing::trace!($($arg)*);
-    };
-}
-/// A wrapper macro for [`tracing::trace!`].
 macro_rules! trace_ext {
     ($($arg:tt)*) => {
         #[cfg(feature = "tracing_ext")]
@@ -35,3 +27,4 @@ pub mod de;
 pub use de::{from_reader, from_reader_owned, from_slice, from_slice_owned};
 
 pub mod varint;
+pub use varint::Var;

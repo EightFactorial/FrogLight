@@ -25,6 +25,7 @@ pub mod modules {
     pub use froglight_packet as packet;
     pub use froglight_physics as physics;
     pub use froglight_player as player;
+    pub use froglight_proto as proto;
     pub use froglight_registry as registry;
     pub use froglight_snbt as snbt;
     pub use froglight_text as text;
@@ -46,8 +47,8 @@ pub mod prelude {
     pub use crate::modules::{
         biome::prelude::*, block::prelude::*, common::prelude::*, entity::prelude::*,
         inventory::prelude::*, math::prelude::*, mutf8::prelude::*, nbt::prelude::*,
-        packet::prelude::*, physics::prelude::*, player::prelude::*, registry::prelude::*,
-        snbt::prelude::*, text::prelude::*, world::prelude::*,
+        packet::prelude::*, physics::prelude::*, player::prelude::*, proto::Var,
+        registry::prelude::*, snbt::prelude::*, text::prelude::*, world::prelude::*,
     };
     #[cfg(feature = "bevy")]
     pub use crate::{

@@ -58,7 +58,7 @@ impl<'de> Readable<'de> for &'de [u8] {
 
             Ok(())
         } else {
-            Err(DeError::reader_empty(buf.len()))
+            Err(DeError::end_of_input(buf.len()))
         }
     }
 
@@ -69,7 +69,7 @@ impl<'de> Readable<'de> for &'de [u8] {
 
             Ok(head)
         } else {
-            Err(DeError::reader_empty(n))
+            Err(DeError::end_of_input(n))
         }
     }
 
@@ -81,7 +81,7 @@ impl<'de> Readable<'de> for &'de [u8] {
 
             Ok(())
         } else {
-            Err(DeError::reader_empty(n))
+            Err(DeError::end_of_input(n))
         }
     }
 }
@@ -101,7 +101,7 @@ impl<'de> Readable<'de> for io::Cursor<&'de [u8]> {
 
             Ok(())
         } else {
-            Err(DeError::reader_empty(buf.len()))
+            Err(DeError::end_of_input(buf.len()))
         }
     }
 
@@ -115,7 +115,7 @@ impl<'de> Readable<'de> for io::Cursor<&'de [u8]> {
 
             Ok(bytes)
         } else {
-            Err(DeError::reader_empty(n))
+            Err(DeError::end_of_input(n))
         }
     }
 
@@ -131,7 +131,7 @@ impl<'de> Readable<'de> for io::Cursor<&'de [u8]> {
 
             Ok(())
         } else {
-            Err(DeError::reader_empty(n))
+            Err(DeError::end_of_input(n))
         }
     }
 }

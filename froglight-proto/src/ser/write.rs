@@ -58,6 +58,14 @@ impl Writable for alloc::vec::Vec<u8> {
     }
 }
 
+#[cfg(not(feature = "std"))]
+impl<W: Writable> Writable for &mut W {
+    #[inline]
+    fn write_bytes(&mut self, bytes: &[u8]) -> Result<usize, SerError> {
+        <W as Writable>::write_bytes(self, bytes)
+    }
+}
+
 // -------------------------------------------------------------------------------------------------
 
 #[cfg(feature = "std")]

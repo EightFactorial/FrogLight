@@ -18,11 +18,14 @@ workspace = true
 # --- Dependencies ---
 
 [dev-dependencies]
+froglight-platform = { features = ["indexmap", "serde"], workspace = true }
 serde = { features = ["derive"], workspace = true }
+serde_json = { workspace = true }
 tracing-subscriber = { features = ["fmt"], workspace = true }
+uuid = { features = ["serde", "v4"], workspace = true }
 
 [dependencies]
-fearless_simd = { workspace = true }
+# fearless_simd = { workspace = true }
 serde_core = { workspace = true }
 simdutf8 = { workspace = true }
 
@@ -36,8 +39,13 @@ name = "varint"
 path = "tests/varint.rs"
 
 [[test]]
-name = "serialize"
-path = "tests/format/serialize.rs"
+name = "basic"
+path = "tests/format/basic.rs"
+
+[[test]]
+name = "thorough"
+path = "tests/format/thorough.rs"
+required-features = ["std"]
 
 # --- Features ---
 
@@ -49,18 +57,20 @@ tracing = ["dep:tracing"]
 # Enable extended `tracing` support.
 tracing_ext = ["tracing"]
 
-# Enable `libm` for `no_std` support.
-libm = ["fearless_simd/libm"]
+# # Enable `libm` for `no_std` support.
+# libm = ["fearless_simd/libm"]
 
 # Enable support for a global allocator
 alloc = ["serde_core/alloc"]
 # Enable support for the standard library
 std = [
   "alloc",
-  "fearless_simd/std",
-  "simdutf8/std",
+  # "fearless_simd/std",
+  "froglight-platform/std",
   "serde_core/std",
+  "serde_json/std",
+  "simdutf8/std",
   "tracing?/std",
 ]
 # Enable optimizations using the nightly toolchain
-nightly = ["simdutf8/aarch64_neon_prefetch"]
+nightly = ["froglight-platform/nightly", "simdutf8/aarch64_neon_prefetch"]

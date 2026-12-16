@@ -1,14 +1,12 @@
 //! TODO
 
-use core::fmt;
-
 use serde_core::{
     Serialize,
-    ser::{Error, Impossible, Serializer as SerializerTrait},
+    ser::{Error, Serializer as SerializerTrait},
 };
 
 mod container;
-use container::{EnumSerializer, SeqSerializer, StructSerializer};
+use container::{EnumSerializer, MapSerializer, SeqSerializer, StructSerializer};
 
 mod error;
 pub use error::SerError;
@@ -24,17 +22,17 @@ struct Serializer<W: Writable> {
     writer: W,
 }
 
-#[expect(unused_variables, reason = "WIP")]
+#[allow(unused_variables, reason = "Used for extended tracing")]
 impl<'a, W: Writable> SerializerTrait for &'a mut Serializer<W> {
     type Error = SerError;
     type Ok = usize;
-    type SerializeMap = Impossible<Self::Ok, Self::Error>;
+    type SerializeMap = MapSerializer<'a, W>;
     type SerializeSeq = SeqSerializer<'a, W>;
     type SerializeStruct = StructSerializer<'a, W>;
     type SerializeStructVariant = EnumSerializer<'a, W>;
     type SerializeTuple = SeqSerializer<'a, W>;
-    type SerializeTupleStruct = Impossible<Self::Ok, Self::Error>;
-    type SerializeTupleVariant = Impossible<Self::Ok, Self::Error>;
+    type SerializeTupleStruct = StructSerializer<'a, W>;
+    type SerializeTupleVariant = EnumSerializer<'a, W>;
 
     fn serialize_bool(self, v: bool) -> Result<Self::Ok, Self::Error> {
         trace_ext!("Serialize `bool`: {v}");
@@ -103,19 +101,19 @@ impl<'a, W: Writable> SerializerTrait for &'a mut Serializer<W> {
     }
 
     fn serialize_char(self, v: char) -> Result<Self::Ok, Self::Error> {
-        trace_ext!("Serialize `char`: {v}");
+        trace_ext!("Serialize `char`: {v:?}");
         Err(Self::Error::custom("char serialization is not supported"))
     }
 
     fn serialize_str(self, v: &str) -> Result<Self::Ok, Self::Error> {
-        trace_ext!("Serialize `str`: {v}");
+        trace_ext!("Serialize `str`: {v:?}");
         let mut total = self.serialize_varint(v.len() as u64)?;
         total += self.serialize_bytes_unsized(v.as_bytes())?;
         Ok(total)
     }
 
     fn serialize_bytes(self, v: &[u8]) -> Result<Self::Ok, Self::Error> {
-        trace_ext!("Serialize `&[u8]`: {v:?}");
+        trace_ext!("Serialize `[u8]`: {v:?}");
         let mut total = self.serialize_varint(v.len() as u64)?;
         total += self.serialize_bytes_unsized(v)?;
         Ok(total)
@@ -150,7 +148,7 @@ impl<'a, W: Writable> SerializerTrait for &'a mut Serializer<W> {
         variant: &'static str,
     ) -> Result<Self::Ok, Self::Error> {
         trace_ext!("Serialize Unit Variant `{name}::{variant}`");
-        Ok(0)
+        self.serialize_varint(variant_index)
     }
 
     fn serialize_newtype_struct<T: Serialize + ?Sized>(
@@ -158,8 +156,8 @@ impl<'a, W: Writable> SerializerTrait for &'a mut Serializer<W> {
         name: &'static str,
         value: &T,
     ) -> Result<Self::Ok, Self::Error> {
-        trace_ext!("Serialize Newtype `{name}`");
-        todo!()
+        trace_ext!("Serialize NewType `{name}`");
+        value.serialize(self)
     }
 
     fn serialize_newtype_variant<T: Serialize + ?Sized>(
@@ -169,7 +167,7 @@ impl<'a, W: Writable> SerializerTrait for &'a mut Serializer<W> {
         variant: &'static str,
         value: &T,
     ) -> Result<Self::Ok, Self::Error> {
-        trace_ext!("Serialize Newtype `{name}::{variant}`");
+        trace_ext!("Serialize NewType `{name}::{variant}`");
         let base = self.serialize_varint(u64::from(variant_index))?;
         let total = value.serialize(self)?;
         Ok(base + total)
@@ -177,11 +175,15 @@ impl<'a, W: Writable> SerializerTrait for &'a mut Serializer<W> {
 
     fn serialize_seq(self, len: Option<usize>) -> Result<Self::SerializeSeq, Self::Error> {
         trace_ext!("Serialize Sequence: {len:?}");
+
+        let mut base = 0;
         if let Some(len) = len {
-            self.serialize_varint(len as u64)?;
+            base += self.serialize_varint(len as u64)?;
         }
 
-        Ok(SeqSerializer::new(self))
+        let mut ser = SeqSerializer::new(self);
+        ser.add_total(base);
+        Ok(ser)
     }
 
     fn serialize_tuple(self, len: usize) -> Result<Self::SerializeTuple, Self::Error> {
@@ -196,7 +198,8 @@ impl<'a, W: Writable> SerializerTrait for &'a mut Serializer<W> {
         len: usize,
     ) -> Result<Self::SerializeTupleStruct, Self::Error> {
         trace_ext!("Serialize Tuple `{name}`: {len}");
-        todo!()
+
+        Ok(StructSerializer::new(name, self))
     }
 
     fn serialize_tuple_variant(
@@ -207,12 +210,24 @@ impl<'a, W: Writable> SerializerTrait for &'a mut Serializer<W> {
         len: usize,
     ) -> Result<Self::SerializeTupleVariant, Self::Error> {
         trace_ext!("Serialize Tuple `{name}::{variant}`: {len}");
-        todo!()
+        let base = self.serialize_varint(u64::from(variant_index))?;
+
+        let mut ser = EnumSerializer::new(name, variant, self);
+        ser.add_total(base);
+        Ok(ser)
     }
 
     fn serialize_map(self, len: Option<usize>) -> Result<Self::SerializeMap, Self::Error> {
         trace_ext!("Serialize Map: {len:?}");
-        todo!()
+
+        let mut base = 0;
+        if let Some(len) = len {
+            base += self.serialize_varint(len as u64)?;
+        }
+
+        let mut ser = MapSerializer::new(self, len);
+        ser.add_total(base);
+        Ok(ser)
     }
 
     fn serialize_struct(
@@ -233,30 +248,18 @@ impl<'a, W: Writable> SerializerTrait for &'a mut Serializer<W> {
     ) -> Result<Self::SerializeStructVariant, Self::Error> {
         trace_ext!("Serialize Variant `{name}::{variant}`: {len}");
         let base = self.serialize_varint(u64::from(variant_index))?;
+
         let mut ser = EnumSerializer::new(name, variant, self);
         ser.add_total(base);
         Ok(ser)
     }
 
-    fn collect_seq<I: IntoIterator>(self, iter: I) -> Result<Self::Ok, Self::Error>
-    where
-        <I as IntoIterator>::Item: Serialize,
-    {
-        trace_ext!("Collect Sequence `{}`", core::any::type_name::<I>());
-        todo!()
-    }
-
-    fn collect_map<K: Serialize, V: Serialize, I: IntoIterator<Item = (K, V)>>(
+    #[cfg(not(any(feature = "std", feature = "alloc")))]
+    fn collect_str<T: core::fmt::Display + ?Sized>(
         self,
-        iter: I,
+        value: &T,
     ) -> Result<Self::Ok, Self::Error> {
-        trace_ext!("Collect Map: `{}`", core::any::type_name::<I>());
-        todo!()
-    }
-
-    fn collect_str<T: fmt::Display + ?Sized>(self, value: &T) -> Result<Self::Ok, Self::Error> {
-        trace_ext!("Collect String: `{}`", core::any::type_name::<T>());
-        todo!()
+        Err(Self::Error::custom("cannot collect_str without `std` or `alloc`"))
     }
 
     // It is if you stare long enough...
@@ -270,9 +273,10 @@ impl<W: Writable> Serializer<W> {
         self.writer.write_bytes(bytes)
     }
 
-    /// Write a variable-length integer to the underlying writer.
+    /// Serialize a variable-length integer.
     #[inline]
     fn serialize_varint<T: VarIntType>(&mut self, val: T) -> Result<usize, SerError> {
+        trace_ext!("Serialize `Var<{}>`: {val:?}", core::any::type_name::<T>());
         T::encode_into(val, &mut self.writer)
     }
 }

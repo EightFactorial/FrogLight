@@ -8,7 +8,7 @@ use serde_core::{
 };
 
 mod container;
-use container::SeqDeserializer;
+use container::{EnumDeserializer, MapDeserializer, SeqDeserializer};
 
 mod error;
 pub use error::DeError;
@@ -158,7 +158,7 @@ impl<'de, R: Readable<'de>> DeserializerTrait<'de> for &mut Deserializer<'de, R>
         let str = self.reader.take_bytes(len as usize)?;
         let str = simdutf8::basic::from_utf8(str)?;
         trace_ext!("Deserialize `str`: {str:?}");
-        visitor.visit_str(str)
+        visitor.visit_borrowed_str(str)
     }
 
     #[expect(clippy::cast_possible_truncation, reason = "TODO")]
@@ -167,15 +167,15 @@ impl<'de, R: Readable<'de>> DeserializerTrait<'de> for &mut Deserializer<'de, R>
         let str = self.reader.take_bytes(len as usize)?;
         let str = simdutf8::basic::from_utf8(str)?;
         trace_ext!("Deserialize `String`: {str:?}");
-        visitor.visit_str(str)
+        visitor.visit_borrowed_str(str)
     }
 
     #[expect(clippy::cast_possible_truncation, reason = "TODO")]
     fn deserialize_bytes<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Self::Error> {
         let len = self.deserialize_varint::<u64>()?;
         let bytes = self.reader.take_bytes(len as usize)?;
-        trace_ext!("Deserialize `&[u8]`: {bytes:?}");
-        visitor.visit_bytes(bytes)
+        trace_ext!("Deserialize `[u8]`: {bytes:?}");
+        visitor.visit_borrowed_bytes(bytes)
     }
 
     #[expect(clippy::cast_possible_truncation, reason = "TODO")]
@@ -183,7 +183,7 @@ impl<'de, R: Readable<'de>> DeserializerTrait<'de> for &mut Deserializer<'de, R>
         let len = self.deserialize_varint::<u64>()?;
         let bytes = self.reader.take_bytes(len as usize)?;
         trace_ext!("Deserialize `Vec<u8>`: {bytes:?}");
-        visitor.visit_bytes(bytes)
+        visitor.visit_borrowed_bytes(bytes)
     }
 
     fn deserialize_option<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Self::Error> {
@@ -206,7 +206,8 @@ impl<'de, R: Readable<'de>> DeserializerTrait<'de> for &mut Deserializer<'de, R>
         name: &'static str,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
-        todo!()
+        trace_ext!("Deserialize Unit `{name}`");
+        visitor.visit_unit()
     }
 
     fn deserialize_newtype_struct<V: Visitor<'de>>(
@@ -214,11 +215,18 @@ impl<'de, R: Readable<'de>> DeserializerTrait<'de> for &mut Deserializer<'de, R>
         name: &'static str,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
-        todo!()
+        trace_ext!("Deserialize NewType `{name}`");
+        visitor.visit_newtype_struct(self)
     }
 
-    fn deserialize_seq<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Self::Error> {
-        todo!()
+    fn deserialize_struct<V: Visitor<'de>>(
+        self,
+        name: &'static str,
+        fields: &'static [&'static str],
+        visitor: V,
+    ) -> Result<V::Value, Self::Error> {
+        trace_ext!("Deserialize Struct `{name}`: {}", fields.len());
+        self.deserialize_tuple(fields.len(), visitor)
     }
 
     fn deserialize_tuple<V: Visitor<'de>>(
@@ -236,20 +244,22 @@ impl<'de, R: Readable<'de>> DeserializerTrait<'de> for &mut Deserializer<'de, R>
         len: usize,
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
-        todo!()
+        trace_ext!("Deserialize Tuple `{name}`: {len}");
+        self.deserialize_tuple(len, visitor)
     }
 
+    #[expect(clippy::cast_possible_truncation, reason = "TODO")]
+    fn deserialize_seq<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Self::Error> {
+        let len = self.deserialize_varint::<u64>()?;
+        trace_ext!("Deserialize Sequence: {len}");
+        visitor.visit_seq(SeqDeserializer::new(self, Some(len as usize)))
+    }
+
+    #[expect(clippy::cast_possible_truncation, reason = "TODO")]
     fn deserialize_map<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Self::Error> {
-        todo!()
-    }
-
-    fn deserialize_struct<V: Visitor<'de>>(
-        self,
-        name: &'static str,
-        fields: &'static [&'static str],
-        visitor: V,
-    ) -> Result<V::Value, Self::Error> {
-        todo!()
+        let len = self.deserialize_varint::<u64>()?;
+        trace_ext!("Deserialize Map: {len}");
+        visitor.visit_map(MapDeserializer::new(self, Some(len as usize)))
     }
 
     fn deserialize_enum<V: Visitor<'de>>(
@@ -258,7 +268,17 @@ impl<'de, R: Readable<'de>> DeserializerTrait<'de> for &mut Deserializer<'de, R>
         variants: &'static [&'static str],
         visitor: V,
     ) -> Result<V::Value, Self::Error> {
-        todo!()
+        let index = self.deserialize_varint::<u64>()?;
+
+        #[cfg(feature = "tracing_ext")]
+        #[allow(clippy::cast_possible_truncation, reason = "TODO")]
+        if let Some(variant) = variants.get(index as usize) {
+            trace_ext!("Deserialize Enum `{name}::{variant}`");
+        } else {
+            trace_ext!("Deserialize Enum `{name}::UNKNOWN` ({index})");
+        }
+
+        visitor.visit_enum(EnumDeserializer::new(self, index))
     }
 
     fn deserialize_identifier<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Self::Error> {
@@ -273,17 +293,9 @@ impl<'de, R: Readable<'de>> DeserializerTrait<'de> for &mut Deserializer<'de, R>
     fn is_human_readable(&self) -> bool { false }
 }
 
-// -------------------------------------------------------------------------------------------------
-
-/// An extension trait for [`Deserializer`](DeserializerTrait) that provides methods for deserializing variable-length integers.
-pub trait VariableDeserializer<'de>: DeserializerTrait<'de> {
+impl<'de, R: Readable<'de>> Deserializer<'de, R> {
     /// Hint that the Deserialize type is expecting a variable-length integer.
-    #[expect(clippy::missing_errors_doc, reason = "Ignored")]
-    fn deserialize_varint<T: VarIntType>(self) -> Result<T, DeError>;
-}
-
-impl<'de, R: Readable<'de>> VariableDeserializer<'de> for &mut Deserializer<'de, R> {
-    fn deserialize_varint<T: VarIntType>(self) -> Result<T, DeError> {
+    fn deserialize_varint<T: VarIntType>(&mut self) -> Result<T, DeError> {
         let var = T::decode_from(&mut self.reader)?;
         trace_ext!("Deserialize `Var<{}>`: {var:?}", core::any::type_name::<T>());
         Ok(var)

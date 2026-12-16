@@ -2,10 +2,10 @@
 #![expect(clippy::excessive_precision, reason = "Ignored")]
 #![no_std]
 
-use froglight_proto::{
-    to_writer,
-    varint::{Var, VarIntType},
-};
+#[cfg(feature = "alloc")]
+extern crate alloc;
+
+use froglight_proto::{varint::VarIntType, *};
 use serde::{Deserialize, Serialize};
 
 macro_rules! test_numeric {
@@ -14,6 +14,9 @@ macro_rules! test_numeric {
             let mut buf = [0u8; core::mem::size_of::<$ty>()];
             to_writer(buf.as_mut_slice(), &$value).unwrap();
             assert_eq!(buf, $value.to_be_bytes());
+
+            let out: $ty = from_slice(buf.as_slice()).unwrap();
+            assert_eq!(out, $value);
         )*
     };
     (var $ty:ty: $($value:literal $bytes:pat),*) => {
@@ -21,6 +24,9 @@ macro_rules! test_numeric {
             let mut buf = [0u8; <$ty as VarIntType>::MAX_BYTES];
             to_writer(buf.as_mut_slice(), &Var($value)).unwrap();
             core::assert_matches!(buf, $bytes);
+
+            let out: Var<$ty> = from_slice(buf.as_slice()).unwrap();
+            assert_eq!(out, Var($value));
         )*
     };
 }
@@ -137,7 +143,7 @@ fn optional() {
 
 #[test]
 fn structs() {
-    #[derive(Serialize, Deserialize)]
+    #[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
     struct Test {
         a: u8,
         b: u16,
@@ -146,7 +152,7 @@ fn structs() {
         e: u128,
     }
 
-    #[derive(Serialize, Deserialize)]
+    #[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
     struct NestedTest {
         outer: u8,
         inner: Test,
@@ -170,6 +176,9 @@ fn structs() {
         ]
     );
 
+    let out = from_slice::<Test>(&buf).unwrap();
+    assert_eq!(out, test);
+
     // ---
 
     let test = NestedTest { outer: 42, inner: Test { a: 1, b: 2, c: 3, d: 4, e: 5 } };
@@ -187,6 +196,9 @@ fn structs() {
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5 // inner.e
         ]
     );
+
+    let out = from_slice::<NestedTest>(&buf).unwrap();
+    assert_eq!(out, test);
 }
 
 #[test]
@@ -207,15 +219,118 @@ fn enums() {
     to_writer(buf.as_mut_slice(), &Test::A).unwrap();
     assert_eq!(buf, [0]);
 
+    let out = from_slice::<Test>(&[0]).unwrap();
+    assert_eq!(out, Test::A);
+
+    // ---
+
     let mut buf = [0u8; 1 + 1];
     to_writer(buf.as_mut_slice(), &Test::B(42)).unwrap();
     assert_eq!(buf, [1, 42]);
+
+    let out = from_slice::<Test>(&[1, 42]).unwrap();
+    assert_eq!(out, Test::B(42));
+
+    // ---
 
     let mut buf = [0u8; 1 + 2 + 4];
     to_writer(buf.as_mut_slice(), &Test::C { x: 2, y: 3 }).unwrap();
     assert_eq!(buf, [2, 0, 2, 0, 0, 0, 3]);
 
+    let out = from_slice::<Test>(&[2, 0, 2, 0, 0, 0, 3]).unwrap();
+    assert_eq!(out, Test::C { x: 2, y: 3 });
+
+    // ---
+
     let mut buf = [0u8; 1 + 1 + 4];
     to_writer(buf.as_mut_slice(), &Test::D("test")).unwrap();
     assert_eq!(buf, [3, 4, 116, 101, 115, 116]);
+
+    let out = from_slice::<Test>(&[3, 4, 116, 101, 115, 116]).unwrap();
+    assert_eq!(out, Test::D("test"));
+}
+
+#[test]
+#[cfg(feature = "alloc")]
+fn lists() {
+    use alloc::{vec, vec::Vec};
+
+    #[cfg(all(feature = "std", feature = "tracing"))]
+    let _guard = trace();
+
+    let vec = vec![1u8, 2u8, 3u8, 255u8];
+
+    let mut buf = [0u8; 1 + 1 + 1 + 1 + 1];
+    to_writer(buf.as_mut_slice(), &vec).unwrap();
+    assert_eq!(buf, [4, 1, 2, 3, 255]);
+
+    let out = from_slice::<Vec<u8>>(&buf).unwrap();
+    assert_eq!(out, vec);
+
+    // ---
+
+    let vec = vec![1u32, 2u32, 3u32, 255u32];
+
+    let mut buf = [0u8; 1 + 4 + 4 + 4 + 4];
+    to_writer(buf.as_mut_slice(), &vec).unwrap();
+    assert_eq!(buf, [4, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 255]);
+
+    let out = from_slice::<Vec<u32>>(&buf).unwrap();
+    assert_eq!(out, vec);
+
+    // ---
+
+    let vec = vec![Var(-1i128), Var(0i128), Var(1i128), Var(127i128), Var(-128i128), Var(0i128)];
+
+    let mut buf = Vec::new();
+    to_writer(&mut buf, &vec).unwrap();
+    assert_eq!(
+        buf,
+        [
+            6, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
+            255, 3, 0, 1, 127, 128, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
+            255, 255, 255, 255, 255, 3, 0
+        ]
+    );
+
+    let out = from_slice::<Vec<Var<i128>>>(&buf).unwrap();
+    assert_eq!(out, vec);
+}
+
+#[test]
+#[cfg(feature = "alloc")]
+fn maps() {
+    use alloc::collections::{BTreeMap, BTreeSet};
+
+    #[cfg(all(feature = "std", feature = "tracing"))]
+    let _guard = trace();
+
+    let mut map = BTreeMap::<u8, &'static str>::new();
+    map.insert(1, "a");
+    map.insert(2, "bc");
+    map.insert(100, "defg");
+
+    let mut buf = [0u8; 1 + (1 + 2) + (1 + 3) + (1 + 5)];
+    to_writer(buf.as_mut_slice(), &map).unwrap();
+    assert_eq!(buf, [3, 1, 1, b'a', 2, 2, b'b', b'c', 100, 4, b'd', b'e', b'f', b'g']);
+
+    let out = from_slice::<BTreeMap<u8, &'static str>>(&[
+        3, 1, 1, b'a', 2, 2, b'b', b'c', 100, 4, b'd', b'e', b'f', b'g',
+    ])
+    .unwrap();
+    assert_eq!(out, map);
+
+    // ---
+
+    let mut set = BTreeSet::<u8>::new();
+    set.insert(1);
+    set.insert(2);
+    set.insert(100);
+
+    let mut buf = [0u8; 1 + (1) + (1) + (1)];
+    to_writer(buf.as_mut_slice(), &set).unwrap();
+    assert_eq!(buf, [3, 1, 2, 100]);
+
+    let out = from_slice::<BTreeSet<u8>>(&[3, 1, 2, 100]).unwrap();
+    assert_eq!(out, set);
 }

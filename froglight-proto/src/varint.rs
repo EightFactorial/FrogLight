@@ -78,21 +78,16 @@ impl<I: VarIntType, T: PartialOrd<I>> PartialOrd<T> for Var<I> {
     }
 }
 
-impl<I: VarIntType> Serialize for Var<I> {
+impl<I: Serialize + VarIntType> Serialize for Var<I> {
     fn serialize<S: serde_core::Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
-        use serde_core::ser::{SerializeSeq, SerializeTuple};
-
-        let (bytes, len) = I::encode(self.0);
-        let len = len as usize;
-
         if ser.is_human_readable() {
-            let mut ser = ser.serialize_seq(Some(len))?;
-            for byte in bytes.into_iter().take(len) {
-                ser.serialize_element(&byte)?;
-            }
-
-            ser.end()
+            I::serialize(&self.0, ser)
         } else {
+            use serde_core::ser::SerializeTuple;
+
+            let (bytes, len) = I::encode(self.0);
+            let len = len as usize;
+
             let mut ser = ser.serialize_tuple(I::MAX_BYTES)?;
             for byte in bytes.into_iter().take(len) {
                 ser.serialize_element(&byte)?;
@@ -103,45 +98,45 @@ impl<I: VarIntType> Serialize for Var<I> {
     }
 }
 
-impl<'de, I: VarIntType> Deserialize<'de> for Var<I> {
+impl<'de, I: Deserialize<'de> + VarIntType> Deserialize<'de> for Var<I> {
     fn deserialize<D: serde_core::Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
         use core::marker::PhantomData;
 
         use serde_core::de::{SeqAccess, Visitor};
 
-        struct VarVisitor<I: VarIntType>(PhantomData<I>);
+        if de.is_human_readable() {
+            I::deserialize(de).map(Var)
+        } else {
+            struct VarVisitor<I: VarIntType>(PhantomData<I>);
 
-        impl<'de, I: VarIntType> Visitor<'de> for VarVisitor<I> {
-            type Value = Var<I>;
+            impl<'de, I: VarIntType> Visitor<'de> for VarVisitor<I> {
+                type Value = Var<I>;
 
-            fn expecting(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
-                formatter.write_str("a sequence of variable-length integer bytes")
-            }
-
-            fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
-                let mut array = I::Encoded::default();
-                let mut index = 0u8;
-
-                while index < I::MAX_BYTES as u8
-                    && let Some(byte) = seq.next_element::<u8>()?
-                {
-                    array.as_mut()[index as usize] = byte;
-                    if byte & 0x80 == 0 {
-                        break;
-                    }
-
-                    index += 1;
+                fn expecting(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
+                    formatter.write_str("a sequence of variable-length integer bytes")
                 }
 
-                let (v, _) = I::decode(array.as_ref());
+                fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
+                    let mut array = I::Encoded::default();
+                    let mut index = 0u8;
 
-                Ok(Var(v))
+                    while index < I::MAX_BYTES as u8
+                        && let Some(byte) = seq.next_element::<u8>()?
+                    {
+                        array.as_mut()[index as usize] = byte;
+                        if byte & 0x80 == 0 {
+                            break;
+                        }
+
+                        index += 1;
+                    }
+
+                    let (v, _) = I::decode(array.as_ref());
+
+                    Ok(Var(v))
+                }
             }
-        }
 
-        if de.is_human_readable() {
-            de.deserialize_seq(VarVisitor(PhantomData))
-        } else {
             de.deserialize_tuple(I::MAX_BYTES, VarVisitor(PhantomData))
         }
     }
@@ -150,7 +145,7 @@ impl<'de, I: VarIntType> Deserialize<'de> for Var<I> {
 // -------------------------------------------------------------------------------------------------
 
 /// A trait for variable-length types.
-pub trait VarIntType: fmt::Debug + Copy + sealed::Sealed + Sized {
+pub trait VarIntType: fmt::Debug + Copy + sealed::VarSealed + Sized {
     /// The maximum number of bytes required to encode this type.
     const MAX_BYTES: usize;
 
@@ -204,8 +199,19 @@ pub trait VarIntType: fmt::Debug + Copy + sealed::Sealed + Sized {
     fn to_u128(self) -> u128;
 }
 
+/// A trait for types that may be variable-length integers.
+pub trait MaybeVarInt: fmt::Debug + Copy + sealed::MaybeSealed + Sized {
+    /// Whether this type is a variable-length integer.
+    const VARIABLE_LENGTH: bool;
+}
+
 macro_rules! implement {
     ($ty:ty, $N:expr, $encode:path, $decode:path, $encode_into:path, $decode_from:path) => {
+        impl VarSealed for $ty {}
+
+        impl MaybeSealed for $ty {}
+        impl MaybeSealed for Var<$ty> {}
+
         impl VarIntType for $ty {
             type Encoded = [u8; $N];
 
@@ -279,6 +285,11 @@ macro_rules! implement {
         }
     };
     (@cast $ty:ty, $N:expr, $encode:path, $decode:path, $encode_into:path, $decode_from:path) => {
+        impl VarSealed for $ty {}
+
+        impl MaybeSealed for $ty {}
+        impl MaybeSealed for Var<$ty> {}
+
         #[expect(clippy::cast_sign_loss, reason = "Intended behavior")]
         #[expect(clippy::cast_possible_wrap, reason = "Intended behavior")]
         impl VarIntType for $ty {
@@ -364,25 +375,14 @@ mod sealed {
     use super::*;
     use crate::{de::varint as de, ser::varint as ser};
 
-    pub trait Sealed {}
-
-    impl Sealed for u8 {}
-    impl Sealed for u16 {}
-    impl Sealed for u32 {}
-    impl Sealed for u64 {}
-    impl Sealed for u128 {}
+    pub trait VarSealed {}
+    pub trait MaybeSealed {}
 
     implement!(u8, 2, ser::encode_u8, de::decode_u8, ser::encode_u8_into, de::decode_u8_from);
     implement!(u16, 3, ser::encode_u16, de::decode_u16, ser::encode_u16_into, de::decode_u16_from);
     implement!(u32, 5, ser::encode_u32, de::decode_u32, ser::encode_u32_into, de::decode_u32_from);
     implement!(u64, 10, ser::encode_u64, de::decode_u64, ser::encode_u64_into, de::decode_u64_from);
     implement!(u128, 19, ser::encode_u128, de::decode_u128, ser::encode_u128_into, de::decode_u128_from);
-
-    impl Sealed for i8 {}
-    impl Sealed for i16 {}
-    impl Sealed for i32 {}
-    impl Sealed for i64 {}
-    impl Sealed for i128 {}
 
     implement!(@cast i8, 2, ser::encode_u8, de::decode_u8, ser::encode_u8_into, de::decode_u8_from);
     implement!(@cast i16, 3, ser::encode_u16, de::decode_u16, ser::encode_u16_into, de::decode_u16_from);

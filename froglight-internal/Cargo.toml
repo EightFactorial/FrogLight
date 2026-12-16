@@ -31,6 +31,7 @@ froglight-packet = { workspace = true }
 froglight-physics = { workspace = true }
 froglight-platform = { workspace = true }
 froglight-player = { workspace = true }
+froglight-proto = { workspace = true }
 froglight-registry = { workspace = true }
 froglight-snbt = { workspace = true }
 froglight-text = { workspace = true }
@@ -38,6 +39,7 @@ froglight-world = { features = [
   "froglight-biome",
   "froglight-block",
 ], workspace = true }
+
 
 # Optional dependencies
 bevy_app = { workspace = true, optional = true }
@@ -102,6 +104,7 @@ tracing = [
   "froglight-inventory/tracing",
   "froglight-network?/tracing",
   "froglight-packet/tracing",
+  "froglight-proto/tracing",
   "froglight-physics/tracing",
   "froglight-text/tracing",
   "froglight-tick?/tracing",
@@ -118,6 +121,7 @@ tracing_ext = [
   "froglight-network?/tracing_ext",
   "froglight-snbt/tracing_ext",
   "froglight-packet/tracing_ext",
+  "froglight-proto/tracing_ext",
   "tracing",
 ]
 
@@ -175,6 +179,7 @@ std = [
   "froglight-physics/std",
   "froglight-platform/std",
   "froglight-player/std",
+  "froglight-proto/std",
   "froglight-registry/std",
   "froglight-text/std",
   "froglight-tick?/bevy_diagnostic",
@@ -201,6 +206,7 @@ nightly = [
   "froglight-physics/nightly",
   "froglight-platform/nightly",
   "froglight-player/nightly",
+  "froglight-proto/nightly",
   "froglight-registry/nightly",
   "froglight-text/nightly",
   "froglight-tick?/nightly",

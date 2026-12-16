@@ -13,6 +13,7 @@ impl SerError {
     ///
     /// This is only possible when writing to fixed-size buffers such as slices.
     #[must_use]
+    #[allow(unused_variables, reason = "Used for extended tracing")]
     pub fn writer_full(remaining: usize) -> Self {
         trace_ext!("Writer full, remaining: {remaining}");
         todo!()
@@ -33,6 +34,7 @@ impl From<std::io::Error> for SerError {
 impl error::Error for SerError {}
 
 impl fmt::Debug for SerError {
+    #[allow(unused_variables, reason = "TODO")]
     #[allow(unreachable_patterns, reason = "Non-exhaustive")]
     #[allow(clippy::match_single_binding, reason = "Non-exhaustive")]
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -44,6 +46,7 @@ impl fmt::Debug for SerError {
     }
 }
 impl fmt::Display for SerError {
+    #[allow(unused_variables, reason = "TODO")]
     #[allow(unreachable_patterns, reason = "Non-exhaustive")]
     #[allow(clippy::match_single_binding, reason = "Non-exhaustive")]
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
