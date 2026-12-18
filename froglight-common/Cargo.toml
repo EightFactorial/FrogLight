@@ -23,7 +23,7 @@ facet = { workspace = true, optional = true }
 froglight-facet = { workspace = true, optional = true }
 glam = { features = ["f64", "i32", "u8"], workspace = true, optional = true }
 libm = { workspace = true, optional = true }
-serde = { features = ["derive"], workspace = true, optional = true }
+serde_core = { workspace = true, optional = true }
 
 # --- Features ---
 
@@ -37,13 +37,13 @@ facet = ["dep:facet"]
 # Enable `froglight-facet` support.
 froglight-facet = ["dep:froglight-facet", "facet"]
 # Enable `serde` support.
-serde = ["dep:serde", "glam?/serde"]
+serde = ["dep:serde_core", "glam?/serde"]
 
 # Enable `libm` for `no_std` support.
 libm = ["dep:libm", "glam?/nostd-libm"]
 
 # Enable support for a global allocator
-alloc = ["facet?/alloc", "serde?/alloc"]
+alloc = ["facet?/alloc", "serde_core?/alloc"]
 # Enable support for the standard library
 std = [
   "alloc",
@@ -51,7 +51,7 @@ std = [
   "facet?/std",
   "froglight-facet?/std",
   "glam?/std",
-  "serde?/std",
+  "serde_core?/std",
 ]
 # Enable optimizations using the nightly toolchain
 nightly = ["froglight-facet?/nightly"]

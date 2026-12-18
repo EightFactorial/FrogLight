@@ -25,7 +25,7 @@ pub mod modules {
     pub use froglight_packet as packet;
     pub use froglight_physics as physics;
     pub use froglight_player as player;
-    pub use froglight_proto as proto;
+    pub use froglight_protocol as proto;
     pub use froglight_registry as registry;
     pub use froglight_snbt as snbt;
     pub use froglight_text as text;

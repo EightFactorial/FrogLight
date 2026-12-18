@@ -1,0 +1,104 @@
+[package]
+edition = { workspace = true }
+include = { workspace = true }
+license = { workspace = true }
+name = "froglight-version"
+readme = { workspace = true }
+repository = { workspace = true }
+rust-version = { workspace = true }
+version = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[lints]
+workspace = true
+
+# --- Dependencies ---
+
+[dependencies]
+froglight-common = { workspace = true }
+froglight-platform = { workspace = true }
+
+# Optional dependencies
+froglight-biome = { workspace = true, optional = true }
+froglight-block = { workspace = true, optional = true }
+froglight-entity = { workspace = true, optional = true }
+froglight-item = { workspace = true, optional = true }
+froglight-registry = { workspace = true, optional = true }
+
+# --- Features ---
+
+[features]
+default = ["biome", "block", "entity", "item", "registry", "std"]
+
+# Enable `froglight-biome` support.
+biome = ["dep:froglight-biome"]
+# Enable `froglight-block` support.
+block = ["dep:froglight-block"]
+# Enable `froglight-entity` support.
+entity = ["dep:froglight-entity"]
+# Enable `froglight-item` support.
+item = ["dep:froglight-item"]
+# Enable `froglight-registry` support.
+registry = ["alloc", "dep:froglight-registry"]
+
+# Enable `critical-section` for `no_std` support.
+critical-section = [
+  "froglight-platform/critical-section",
+  # ---
+  "froglight-biome?/critical-section",
+]
+# Enable `libm` for `no_std` support.
+libm = [
+  "froglight-common/libm",
+  "froglight-platform/libm",
+  # ---
+  "froglight-block?/libm",
+  "froglight-entity?/libm",
+  "froglight-item?/libm",
+]
+# Enable `once_cell` for `no_std` support.
+once_cell = [
+  "froglight-platform/once_cell",
+  # ---
+  "froglight-biome?/once_cell",
+  "froglight-entity?/once_cell",
+  "froglight-item?/once_cell",
+  "froglight-registry?/once_cell",
+]
+
+# Enable support for a global allocator
+alloc = [
+  "froglight-common/alloc",
+  "froglight-platform/alloc",
+  # ---
+]
+# Enable support for the standard library
+std = [
+  "alloc",
+  "froglight-common/std",
+  "froglight-platform/std",
+  # ---
+  "froglight-block?/std",
+  "froglight-entity?/std",
+  "froglight-item?/std",
+  "froglight-registry?/std",
+]
+# Enable optimizations using the nightly toolchain
+nightly = [
+  "froglight-common/nightly",
+  "froglight-platform/nightly",
+  # ---
+  "froglight-block?/nightly",
+  "froglight-entity?/nightly",
+  "froglight-item?/nightly",
+  "froglight-registry?/nightly",
+]
+
+# -------------------------------------------------------------------------------------------------
+# Note: The following features are automatically @generated.
+
+v26_1 = []
+v26_2 = []

@@ -9,7 +9,6 @@ extern crate alloc;
 extern crate std;
 
 pub mod identifier;
-pub mod impossible;
 pub mod lpdvec3;
 pub mod version;
 

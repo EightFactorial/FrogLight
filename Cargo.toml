@@ -23,12 +23,13 @@ froglight-packet = { default-features = false, path = "froglight-packet", versio
 froglight-physics = { default-features = false, path = "froglight-physics", version = "0.0.1" }
 froglight-platform = { default-features = false, path = "froglight-platform", version = "0.0.1" }
 froglight-player = { default-features = false, path = "froglight-player", version = "0.0.1" }
-froglight-proto = { default-features = false, path = "froglight-proto", version = "0.0.1" }
+froglight-protocol = { default-features = false, path = "froglight-protocol", version = "0.0.1" }
 froglight-registry = { default-features = false, path = "froglight-registry", version = "0.0.1" }
 froglight-registry-template = { default-features = false, path = "froglight-registry-template", version = "0.0.1" }
 froglight-snbt = { default-features = false, path = "froglight-snbt", version = "0.0.1" }
 froglight-text = { default-features = false, path = "froglight-text", version = "0.0.1" }
 froglight-tick = { default-features = false, path = "froglight-tick", version = "0.0.1" }
+froglight-version = { default-features = false, path = "froglight-version", version = "0.0.1" }
 froglight-world = { default-features = false, path = "froglight-world", version = "0.0.1" }
 
 # Bevy Dependencies
@@ -165,12 +166,13 @@ members = [
   "froglight-physics",
   "froglight-platform",
   "froglight-player",
-  "froglight-proto",
+  "froglight-protocol",
   "froglight-registry",
   "froglight-registry-template",
   "froglight-snbt",
   "froglight-text",
   "froglight-tick",
+  "froglight-version",
   "froglight-world",
 ]
 resolver = "3"

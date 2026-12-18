@@ -521,32 +521,17 @@ impl FacetBorrowedTemplate for Ident {
 // -------------------------------------------------------------------------------------------------
 
 #[cfg(feature = "serde")]
-impl serde::Serialize for Ident {
+impl serde_core::Serialize for Ident {
     #[inline]
-    fn serialize<S: serde::Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
-        ser.serialize_str(self.as_str())
+    fn serialize<S: serde_core::Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
+        self.as_str().serialize(ser)
     }
 }
 
 #[cfg(feature = "serde")]
-impl<'de> serde::Deserialize<'de> for &'de Ident {
-    fn deserialize<D: serde::Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
-        use serde::de::{Error, Visitor};
-
-        struct BorrowedVisitor;
-
-        impl<'de> Visitor<'de> for BorrowedVisitor {
-            type Value = &'de Ident;
-
-            fn expecting(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
-                formatter.write_str("a valid, borrowed identifier string")
-            }
-
-            fn visit_borrowed_str<E: Error>(self, v: &'de str) -> Result<Self::Value, E> {
-                Ident::try_new(v).map_err(E::custom)
-            }
-        }
-
-        de.deserialize_str(BorrowedVisitor)
+impl<'de> serde_core::Deserialize<'de> for &'de Ident {
+    fn deserialize<D: serde_core::Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
+        let str = <&'de str>::deserialize(de)?;
+        Ident::try_new(str).map_err(serde_core::de::Error::custom)
     }
 }

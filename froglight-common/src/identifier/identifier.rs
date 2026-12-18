@@ -24,8 +24,6 @@ use bevy_reflect::{ReflectDeserialize, ReflectSerialize};
 use facet::{Def, Facet, Shape, Type, TypeOpsDirect, UserType, VTableDirect};
 #[cfg(feature = "froglight-facet")]
 use froglight_facet::facet::prelude::*;
-#[cfg(feature = "serde")]
-use serde::{Deserialize, Serialize};
 
 use crate::identifier::{Ident, IdentifierError};
 
@@ -516,47 +514,16 @@ impl FacetBorrowedTemplate for Identifier<'_> {
 // -------------------------------------------------------------------------------------------------
 
 #[cfg(feature = "serde")]
-impl Serialize for Identifier<'_> {
-    fn serialize<S: serde::Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
+impl serde_core::Serialize for Identifier<'_> {
+    fn serialize<S: serde_core::Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
         ser.serialize_str(self.as_str())
     }
 }
 
 #[cfg(feature = "serde")]
-impl<'de> Deserialize<'de> for Identifier<'_> {
-    fn deserialize<D: serde::Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
-        use serde::de::{Error, Visitor};
-
-        struct BorrowedVisitor<'out>(core::marker::PhantomData<&'out ()>);
-
-        impl<'out> Visitor<'_> for BorrowedVisitor<'out> {
-            type Value = Identifier<'out>;
-
-            fn expecting(&self, formatter: &mut alloc::fmt::Formatter) -> alloc::fmt::Result {
-                formatter.write_str("a valid identifier string")
-            }
-
-            fn visit_str<E: Error>(self, v: &str) -> Result<Self::Value, E> {
-                Identifier::try_new_owned(v).map_err(E::custom)
-            }
-
-            fn visit_bytes<E: Error>(self, v: &[u8]) -> Result<Self::Value, E> {
-                str::from_utf8(v)
-                    .map_err(E::custom)
-                    .and_then(|s| Identifier::try_new_owned(s).map_err(E::custom))
-            }
-
-            fn visit_string<E: Error>(self, v: String) -> Result<Self::Value, E> {
-                Identifier::try_new_string(v).map_err(E::custom)
-            }
-
-            fn visit_byte_buf<E: Error>(self, v: alloc::vec::Vec<u8>) -> Result<Self::Value, E> {
-                String::from_utf8(v)
-                    .map_err(E::custom)
-                    .and_then(|s| Identifier::try_new_string(s).map_err(E::custom))
-            }
-        }
-
-        de.deserialize_string(BorrowedVisitor(core::marker::PhantomData))
+impl<'de> serde_core::Deserialize<'de> for Identifier<'_> {
+    fn deserialize<D: serde_core::Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
+        let str = String::deserialize(de)?;
+        Identifier::try_new_string(str).map_err(serde_core::de::Error::custom)
     }
 }

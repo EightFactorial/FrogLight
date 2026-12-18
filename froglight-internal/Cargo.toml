@@ -31,10 +31,11 @@ froglight-packet = { workspace = true }
 froglight-physics = { workspace = true }
 froglight-platform = { workspace = true }
 froglight-player = { workspace = true }
-froglight-proto = { workspace = true }
+froglight-protocol = { workspace = true }
 froglight-registry = { workspace = true }
 froglight-snbt = { workspace = true }
 froglight-text = { workspace = true }
+froglight-version = { workspace = true }
 froglight-world = { features = [
   "froglight-biome",
   "froglight-block",
@@ -104,7 +105,7 @@ tracing = [
   "froglight-inventory/tracing",
   "froglight-network?/tracing",
   "froglight-packet/tracing",
-  "froglight-proto/tracing",
+  "froglight-protocol/tracing",
   "froglight-physics/tracing",
   "froglight-text/tracing",
   "froglight-tick?/tracing",
@@ -121,7 +122,7 @@ tracing_ext = [
   "froglight-network?/tracing_ext",
   "froglight-snbt/tracing_ext",
   "froglight-packet/tracing_ext",
-  "froglight-proto/tracing_ext",
+  "froglight-protocol/tracing_ext",
   "tracing",
 ]
 
@@ -131,6 +132,7 @@ critical-section = [
   "froglight-facet?/critical-section",
   "froglight-inventory/critical-section",
   "froglight-platform/critical-section",
+  "froglight-version/critical-section",
 ]
 # Enable `libm` for `no_std` support.
 libm = [
@@ -143,6 +145,7 @@ libm = [
   "froglight-packet/libm",
   "froglight-physics/libm",
   "froglight-platform/libm",
+  "froglight-version/libm",
   "froglight-world/libm",
 ]
 # Enable `once_cell` for `no_std` support.
@@ -156,6 +159,7 @@ once_cell = [
   "froglight-physics/once_cell",
   "froglight-platform/once_cell",
   "froglight-registry/once_cell",
+  "froglight-version/once_cell",
   "froglight-world/once_cell",
 ]
 
@@ -179,11 +183,12 @@ std = [
   "froglight-physics/std",
   "froglight-platform/std",
   "froglight-player/std",
-  "froglight-proto/std",
+  "froglight-protocol/std",
   "froglight-registry/std",
   "froglight-text/std",
   "froglight-tick?/bevy_diagnostic",
   "froglight-tick?/std",
+  "froglight-version/std",
   "froglight-world/std",
 ]
 # Enable optimizations using the nightly toolchain
@@ -206,10 +211,11 @@ nightly = [
   "froglight-physics/nightly",
   "froglight-platform/nightly",
   "froglight-player/nightly",
-  "froglight-proto/nightly",
+  "froglight-protocol/nightly",
   "froglight-registry/nightly",
   "froglight-text/nightly",
   "froglight-tick?/nightly",
+  "froglight-version/nightly",
   "froglight-world/nightly",
 ]
 
@@ -224,6 +230,7 @@ v26_1 = [
   "froglight-network?/v26_1",
   "froglight-packet/v26_1",
   "froglight-registry/v26_1",
+  "froglight-version/v26_1",
 ]
 v26_2 = [
   "froglight-biome/v26_2",
@@ -233,4 +240,5 @@ v26_2 = [
   "froglight-network?/v26_2",
   "froglight-packet/v26_2",
   "froglight-registry/v26_2",
+  "froglight-version/v26_2",
 ]

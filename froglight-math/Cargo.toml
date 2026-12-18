@@ -23,11 +23,15 @@ glam = { features = ["float-types"], workspace = true }
 # Optional dependencies
 libm = { workspace = true, optional = true }
 once_cell = { workspace = true, optional = true }
+serde_core = { workspace = true, optional = true }
 
 # --- Features ---
 
 [features]
 default = ["std"]
+
+# Enable `serde` support.
+serde = ["dep:serde_core", "glam/serde"]
 
 # Enable `critical-section` for `no_std` support.
 critical-section = ["once_cell?/critical-section"]
@@ -37,6 +41,6 @@ libm = ["dep:libm", "glam/nostd-libm"]
 once_cell = ["dep:once_cell"]
 
 # Enable support for the standard library
-std = ["glam/std", "once_cell?/std"]
+std = ["glam/std", "once_cell?/std", "serde_core?/std"]
 # Enable optimizations using the nightly toolchain
 nightly = []
