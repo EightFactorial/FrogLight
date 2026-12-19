@@ -7,10 +7,6 @@ use core::{borrow::Borrow, ops::Deref};
 use bevy_ecs::{component::Component, reflect::ReflectComponent};
 #[cfg(feature = "bevy")]
 use bevy_reflect::{Reflect, ReflectDeserialize, ReflectSerialize};
-#[cfg(feature = "facet")]
-use facet::Facet;
-#[cfg(feature = "facet")]
-use froglight_facet as mc;
 use froglight_platform::crates::uuid::Uuid;
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
@@ -21,12 +17,10 @@ use serde::{Deserialize, Serialize};
 #[cfg_attr(feature = "bevy", derive(Component, Reflect))]
 #[cfg_attr(feature = "bevy", component(immutable))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq, Hash, Component))]
-#[cfg_attr(feature = "facet", derive(Facet))]
-#[cfg_attr(feature = "facet", facet(transparent, mc::variable_inner))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[cfg_attr(feature = "serde", serde(transparent))]
 #[cfg_attr(all(feature = "bevy", feature = "serde"), reflect(Serialize, Deserialize))]
-pub struct EntityId(pub i32);
+pub struct EntityId(i32);
 
 impl EntityId {
     /// Create a new [`EntityId`].
@@ -67,12 +61,10 @@ impl Deref for EntityId {
 #[cfg_attr(feature = "bevy", derive(Component, Reflect))]
 #[cfg_attr(feature = "bevy", component(immutable))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq, Hash, Component))]
-#[cfg_attr(feature = "facet", derive(Facet))]
-#[cfg_attr(feature = "facet", facet(transparent))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[cfg_attr(feature = "serde", serde(transparent))]
 #[cfg_attr(all(feature = "bevy", feature = "serde"), reflect(Serialize, Deserialize))]
-pub struct EntityUuid(pub Uuid);
+pub struct EntityUuid(Uuid);
 
 impl EntityUuid {
     /// Create a new [`EntityUuid`].

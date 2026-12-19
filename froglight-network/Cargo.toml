@@ -25,6 +25,7 @@ async-io = { workspace = true }
 async-lock = { features = ["std"], workspace = true }
 cfb8 = { features = ["alloc"], workspace = true }
 cipher = { workspace = true }
+froglight-common = { features = ["std"], workspace = true }
 froglight-packet = { features = ["std"], workspace = true }
 froglight-protocol = { features = ["std"], workspace = true }
 froglight-version = { features = ["std"], workspace = true }

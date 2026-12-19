@@ -7,8 +7,7 @@ use crate::event::enums::{ClientboundEventEnum, ServerboundEventEnum};
 ///
 /// Received by [`ClientConnection`](crate::bevy::ClientConnection)s
 /// in the order they are sent.
-#[derive(Debug, Clone, PartialEq, Message, Reflect)]
-#[reflect(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Message)]
 pub struct ClientboundMessage {
     /// The entity associated with the event.
     pub source: Entity,
@@ -45,8 +44,7 @@ impl ClientboundMessage {
 ///
 /// Sent by [`ClientConnection`](crate::bevy::ClientConnection)s
 /// in the order they are received.
-#[derive(Debug, Clone, PartialEq, Message, Reflect)]
-#[reflect(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Message)]
 pub struct ServerboundMessage {
     /// The entity associated with the message.
     pub target: Entity,

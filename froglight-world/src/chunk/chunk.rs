@@ -1,6 +1,6 @@
 //! TODO
 
-use alloc::alloc::Global;
+use alloc::{alloc::Global, vec::Vec};
 use core::{any::TypeId, fmt, ops::Range};
 
 #[cfg(feature = "bevy")]
@@ -10,7 +10,6 @@ use bevy_reflect::Reflect;
 use froglight_biome::{prelude::*, storage::BiomeStorage};
 use froglight_block::{prelude::*, storage::BlockStorage};
 use froglight_common::prelude::*;
-use smallvec::SmallVec;
 
 use crate::{
     component::ChunkBlockPos,
@@ -267,7 +266,7 @@ impl Chunk {
             .get_biome_by_identifier(Ident::new_static("minecraft:plains"))
             .map_or(0, |biome| biome.global_id().into_inner());
 
-        let mut cache = SmallVec::<[(u32, u32); 15]>::new();
+        let mut cache = Vec::<(u32, u32)>::with_capacity(4);
         let mut convert_id = |id: u32| -> u32 {
             if let Some((_, cached)) = cache.iter().find(|(cached, _)| id == *cached) {
                 *cached
@@ -330,7 +329,7 @@ impl Chunk {
             .get_block_by_identifier(Ident::new_static("minecraft:stone"))
             .map_or(1, |biome| biome.global_id().into_inner());
 
-        let mut cache = SmallVec::<[(u32, u32); 15]>::new();
+        let mut cache = Vec::<(u32, u32)>::with_capacity(4);
         let mut convert_new = |id: u32| -> u32 {
             if let Some((_, cached)) = cache.iter().find(|(cached, _)| id == *cached) {
                 *cached

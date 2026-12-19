@@ -1,7 +1,7 @@
 //! TODO
 
-#[cfg(feature = "facet")]
-use froglight_facet as mc;
+#[cfg(feature = "serde")]
+use serde::{Deserialize, Serialize};
 
 use crate::{block::Block, prelude::BlockVersion};
 
@@ -12,8 +12,8 @@ use crate::{block::Block, prelude::BlockVersion};
 /// like stair orientation, *will* equal each other.
 #[repr(transparent)]
 #[derive(Debug, Clone, Copy, Eq, PartialOrd, Ord, Hash)]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
-#[cfg_attr(feature = "facet", facet(transparent, mc::variable_inner))]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+#[cfg_attr(feature = "serde", serde(transparent))]
 pub struct GlobalBlockId(u16);
 
 impl GlobalBlockId {

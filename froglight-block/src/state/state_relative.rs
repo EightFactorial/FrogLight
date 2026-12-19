@@ -1,7 +1,7 @@
 //! TODO
 
-#[cfg(feature = "facet")]
-use froglight_facet as mc;
+#[cfg(feature = "serde")]
+use serde::{Deserialize, Serialize};
 
 use crate::{
     block::Block,
@@ -24,8 +24,8 @@ use crate::{
 /// [`GlobalStateId`]: crate::state::GlobalStateId
 #[repr(transparent)]
 #[derive(Debug, Clone, Copy, Eq, PartialOrd, Ord, Hash)]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
-#[cfg_attr(feature = "facet", facet(transparent, mc::variable_inner))]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+#[cfg_attr(feature = "serde", serde(transparent))]
 pub struct RelativeStateId(u16);
 
 impl RelativeStateId {

@@ -1,9 +1,9 @@
 //! TODO
 
+use alloc::{vec, vec::Vec};
 use core::marker::PhantomData;
 
 use bit_vec::BitVec;
-use smallvec::SmallVec;
 
 mod traits;
 pub use traits::*;
@@ -190,7 +190,7 @@ impl<T: SectionType> SectionData<T> {
         unsafe {
             Self::new_unchecked(
                 bits,
-                SectionPalette::Vector(SmallVec::from_slice(palette)),
+                SectionPalette::Vector(palette.to_vec()),
                 BitVec::from_elem_general(usize::from(T::VOLUME) * bits, false),
             )
         }
@@ -324,7 +324,7 @@ impl<T: SectionType> SectionData<T> {
                 }
 
                 // Convert `SectionPalette::Single` to `SectionPalette::Vector`.
-                let palette = SmallVec::from_slice(&[value, id]);
+                let palette = vec![value, id];
                 self.palette = SectionPalette::Vector(palette);
 
                 // Set the new value.
@@ -500,7 +500,7 @@ pub enum SectionPalette {
     /// A single value.
     Single(u32),
     /// A list of values that can be indexed into.
-    Vector(SmallVec<[u32; 8]>),
+    Vector(Vec<u32>),
     /// Values should be used directly.
     Global,
 }

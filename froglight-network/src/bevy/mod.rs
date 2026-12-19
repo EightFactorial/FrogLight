@@ -24,11 +24,7 @@ pub use version::NetworkVersion;
 pub struct NetworkPlugin;
 
 impl Plugin for NetworkPlugin {
-    fn build(&self, app: &mut App) {
-        app.register_type::<ClientboundMessage>().add_message::<ClientboundMessage>();
-        app.register_type::<ServerboundMessage>().add_message::<ServerboundMessage>();
-        app.register_type::<ClientDespawn>();
-    }
+    fn build(&self, app: &mut App) { app.register_type::<ClientDespawn>(); }
 }
 
 impl NetworkPlugin {

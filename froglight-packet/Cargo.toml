@@ -18,23 +18,19 @@ workspace = true
 # --- Dependencies ---
 
 [dependencies]
-froglight-biome = { features = ["serde"], workspace = true }
-froglight-block = { features = ["serde"], workspace = true }
-froglight-common = { features = ["alloc", "serde"], workspace = true }
-froglight-entity = { features = ["serde"], workspace = true }
-froglight-nbt = { features = ["serde"], workspace = true }
+froglight-biome = { workspace = true }
+froglight-block = { workspace = true }
+froglight-common = { features = ["alloc"], workspace = true }
+froglight-entity = { workspace = true }
+froglight-nbt = { workspace = true }
+froglight-math = { workspace = true }
 froglight-platform = { features = [
   "alloc",
   "indexmap",
-  "serde",
   "uuid",
 ], workspace = true }
-froglight-player = { features = ["serde"], workspace = true }
-froglight-world = { features = [
-  "froglight-biome",
-  "froglight-block",
-  "serde",
-], workspace = true }
+froglight-player = { workspace = true }
+froglight-world = { workspace = true }
 froglight-version = { workspace = true }
 uuid = { workspace = true }
 
@@ -50,16 +46,29 @@ default = ["serde", "std"]
 # Enable `serde` support.
 serde = [
   "dep:serde",
+  "froglight-biome/serde",
+  "froglight-block/serde",
   "froglight-common/serde",
   "froglight-entity/serde",
+  "froglight-nbt/serde",
+  "froglight-math/serde",
   "froglight-platform/serde",
   "froglight-player/serde",
   "froglight-world/serde",
+  "froglight-math/serde",
   "uuid/serde",
 ]
 
+# Enable `critical-section` for `no_std` support.
+critical-section = [
+  "froglight-math/critical-section",
+  "froglight-platform/critical-section",
+]
 # Enable `libm` for `no_std` support.
-libm = ["froglight-platform/libm"]
+libm = ["froglight-math/libm", "froglight-platform/libm"]
+# Enable `once_cell` for `no_std` support.
+once_cell = ["froglight-math/once_cell", "froglight-platform/once_cell"]
+
 
 # Enable support for the standard library
 std = [

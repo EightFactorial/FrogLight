@@ -5,7 +5,6 @@ use core::marker::PhantomData;
 #[cfg(feature = "bevy")]
 use bevy_tasks::{IoTaskPool, Task};
 use froglight_packet::version::{Clientbound, PacketVersion, Serverbound, VersionPacket};
-#[cfg(feature = "futures-lite")]
 use futures_lite::{AsyncRead as FAsyncRead, AsyncWrite as FAsyncWrite};
 #[cfg(feature = "tokio")]
 use tokio::io::{AsyncRead as TAsyncRead, AsyncWrite as TAsyncWrite};
@@ -69,7 +68,6 @@ impl<R: Runtime<C>, C: Send, V: PacketVersion> AsyncConnection<R, C, V> {
     pub fn into_parts(self) -> (Encrypted<R, C>, Channel<V>) { (self.connection, self.channel) }
 }
 
-#[cfg(feature = "futures-lite")]
 impl<C: Send, V: PacketVersion> AsyncConnection<FuturesLite, C, V>
 where
     FuturesLite: Runtime<C>,
@@ -145,11 +143,9 @@ pub trait RuntimeWrite<C>: Sized + Send + 'static {
 // ------------------------------------
 
 /// Marker type for the [`futures_lite`] runtime.
-#[cfg(feature = "futures-lite")]
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct FuturesLite;
 
-#[cfg(feature = "futures-lite")]
 impl<C: FAsyncRead + FAsyncWrite + Clone + Unpin + Send + 'static> Runtime<C> for FuturesLite {
     type Read = C;
     type Write = C;
@@ -169,7 +165,6 @@ impl<C: FAsyncRead + FAsyncWrite + Clone + Unpin + Send + 'static> Runtime<C> fo
     async fn sleep(duration: std::time::Duration) { async_io::Timer::after(duration).await; }
 }
 
-#[cfg(feature = "futures-lite")]
 impl<C: FAsyncRead + Unpin + Send> RuntimeRead<C> for FuturesLite {
     #[inline]
     fn read_exact<'a>(
@@ -180,7 +175,6 @@ impl<C: FAsyncRead + Unpin + Send> RuntimeRead<C> for FuturesLite {
     }
 }
 
-#[cfg(feature = "futures-lite")]
 impl<C: FAsyncWrite + Unpin + Send> RuntimeWrite<C> for FuturesLite {
     #[inline]
     fn write_all<'a>(

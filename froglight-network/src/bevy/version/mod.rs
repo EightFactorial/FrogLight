@@ -13,7 +13,6 @@ use async_channel::{TryRecvError, TrySendError};
 use async_lock::Mutex;
 use bevy_ecs::world::EntityRef;
 use cfb8::{Decryptor, Encryptor};
-use facet::Facet;
 use froglight_packet::version::{
     Clientbound, PacketState, PacketStateEnum, PacketVersion, Serverbound, VersionPacket,
 };
@@ -367,7 +366,7 @@ pub struct ConnectionUpdate {
 /// # Errors
 ///
 /// Returns an error if reading the packet fails.
-pub async fn read_packet<R: RuntimeRead<C>, C: Send, T: Facet<'static>>(
+pub async fn read_packet<R: RuntimeRead<C>, C: Send, T: Sized>(
     reader: &mut DecryptorMut<R, C>,
     buffer: &mut Vec<u8>,
     exit_on_error: bool,
@@ -398,47 +397,49 @@ pub async fn read_packet<R: RuntimeRead<C>, C: Send, T: Facet<'static>>(
         );
     }
 
-    // Deserialize the packet.
-    #[allow(unused_variables, reason = "Variables are used if tracing is enabled")]
-    match froglight_facet::from_slice_remainder::<T>(packet) {
-        Ok((val, rem)) => {
-            #[cfg(feature = "tracing_ext")]
-            if !rem.is_empty() {
-                if tracing::enabled!(target: "froglight_network", tracing::Level::DEBUG) {
-                    let length = rem.len();
-                    if length > 128 {
-                        tracing::error!(
-                            target: "froglight_network",
-                            "Bytes remaining after reading packet: {length} \u{f149}\n    {:?}... (snipped)", &rem[..128]
-                        );
-                    } else {
-                        tracing::error!(
-                            target: "froglight_network",
-                            "Bytes remaining after reading packet: {length} \u{f149}\n    {rem:?}"
-                        );
-                    }
-                } else {
-                    tracing::warn!(
-                        target: "froglight_network",
-                        "Bytes remaining after reading packet: {}", rem.len()
-                    );
-                }
-            }
+    todo!();
 
-            Ok(Some(val))
-        }
-        // If `exit_on_error` is true
-        Err(err) if exit_on_error => Err(err.into()),
-        // If `exit_on_error` is false
-        Err(err) => {
-            #[cfg(feature = "tracing")]
-            tracing::error!(
-                target: "froglight_network",
-                "Failed to read packet: {err}"
-            );
-            Ok(None)
-        }
-    }
+//     // Deserialize the packet.
+//     #[allow(unused_variables, reason = "Variables are used if tracing is enabled")]
+//     match froglight_facet::from_slice_remainder::<T>(packet) {
+//         Ok((val, rem)) => {
+//             #[cfg(feature = "tracing_ext")]
+//             if !rem.is_empty() {
+//                 if tracing::enabled!(target: "froglight_network", tracing::Level::DEBUG) {
+//                     let length = rem.len();
+//                     if length > 128 {
+//                         tracing::error!(
+//                             target: "froglight_network",
+//                             "Bytes remaining after reading packet: {length} \u{f149}\n    {:?}... (snipped)", &rem[..128]
+//                         );
+//                     } else {
+//                         tracing::error!(
+//                             target: "froglight_network",
+//                             "Bytes remaining after reading packet: {length} \u{f149}\n    {rem:?}"
+//                         );
+//                     }
+//                 } else {
+//                     tracing::warn!(
+//                         target: "froglight_network",
+//                         "Bytes remaining after reading packet: {}", rem.len()
+//                     );
+//                 }
+//             }
+//
+//             Ok(Some(val))
+//         }
+//         // If `exit_on_error` is true
+//         Err(err) if exit_on_error => Err(err.into()),
+//         // If `exit_on_error` is false
+//         Err(err) => {
+//             #[cfg(feature = "tracing")]
+//             tracing::error!(
+//                 target: "froglight_network",
+//                 "Failed to read packet: {err}"
+//             );
+//             Ok(None)
+//         }
+//     }
 }
 
 /// Write a packet of type `T` to the connection.
@@ -446,7 +447,7 @@ pub async fn read_packet<R: RuntimeRead<C>, C: Send, T: Facet<'static>>(
 /// # Errors
 ///
 /// Returns an error if writing the packet fails.
-pub async fn write_packet<R: RuntimeWrite<C>, C: Send, T: Facet<'static>>(
+pub async fn write_packet<R: RuntimeWrite<C>, C: Send, T: Sized>(
     packet: &T,
     writer: &mut EncryptorMut<R, C>,
     buffer_a: &mut Vec<u8>,
@@ -455,25 +456,27 @@ pub async fn write_packet<R: RuntimeWrite<C>, C: Send, T: Facet<'static>>(
     buffer_a.clear();
     buffer_b.clear();
 
-    // Serialize the packet.
-    froglight_facet::to_writer(packet, buffer_a)?;
+    todo!();
 
-    #[cfg(feature = "tracing_ext")]
-    tracing::trace!(target: "froglight_network", "Writing packet as: {buffer_a:?}");
-
-    // Compress the packet.
-    let compressed = writer.compress(buffer_a).await?;
-    if compressed.len() > LengthError::MAX_LENGTH {
-        Err(LengthError(compressed.len()))?;
-    }
-
-    // Add the length prefix.
-    buffer_b.extend_from_slice(compressed);
-    write_slice_prefix(buffer_b.len(), buffer_b);
-
-    // Write packet data.
-    writer.write_all(buffer_b.as_mut_slice()).await?;
-    Ok(())
+//     // Serialize the packet.
+//     froglight_facet::to_writer(packet, buffer_a)?;
+//
+//     #[cfg(feature = "tracing_ext")]
+//     tracing::trace!(target: "froglight_network", "Writing packet as: {buffer_a:?}");
+//
+//     // Compress the packet.
+//     let compressed = writer.compress(buffer_a).await?;
+//     if compressed.len() > LengthError::MAX_LENGTH {
+//         Err(LengthError(compressed.len()))?;
+//     }
+//
+//     // Add the length prefix.
+//     buffer_b.extend_from_slice(compressed);
+//     write_slice_prefix(buffer_b.len(), buffer_b);
+//
+//     // Write packet data.
+//     writer.write_all(buffer_b.as_mut_slice()).await?;
+//     Ok(())
 }
 
 /// Read a VarInt per-byte from the connection.

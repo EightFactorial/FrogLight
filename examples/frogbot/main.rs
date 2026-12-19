@@ -252,7 +252,7 @@ impl BotPlugin {
                     info!(
                         "Spawning Entity {} ({}) as \"{}\"",
                         spawned.id(),
-                        data.entity_id.0,
+                        data.entity_id.into_inner(),
                         entity_bundle.identifier(),
                     );
 
@@ -413,7 +413,7 @@ impl BotPlugin {
                     return;
                 };
                 let Some(target) = instance.get_id(&entity_id) else {
-                    error!("Received EntityPosition for unknown EntityId {}!", entity_id.0);
+                    error!("Received EntityPosition for unknown EntityId {}!", entity_id.into_inner());
                     return;
                 };
 
@@ -421,7 +421,7 @@ impl BotPlugin {
                     error!("Received EntityPosition for Entity {target} that doesn't exist!");
                     return;
                 };
-                trace!("Moving Entity {target} ({})", entity_id.0);
+                trace!("Moving Entity {target} ({})", entity_id.into_inner());
 
                 if let Some(mut position) = entity.get_mut::<Position>() {
                     **position =
@@ -491,7 +491,7 @@ impl BotPlugin {
                 info!(
                     "Joining as Entity {} ({:?}) in \"{}\"!",
                     entity.id(),
-                    login.player_id.0,
+                    login.player_id.into_inner(),
                     login.spawn_info.dimension
                 );
                 debug!("Login Info: {login:#?}");
@@ -557,7 +557,7 @@ impl BotPlugin {
             | ClientboundPlayEvent::MoveEntityRot(data) => {
                 let Some(instance) = entity.get::<SessionInstance>() else { return };
                 let Some(target) = instance.get_id(&data.entity_id) else {
-                    error!("Received MoveEntity for unknown EntityId {}!", data.entity_id.0);
+                    error!("Received MoveEntity for unknown EntityId {}!", data.entity_id.into_inner());
                     return;
                 };
 
@@ -565,7 +565,7 @@ impl BotPlugin {
                     error!("Received MoveEntity for Entity {target} that doesn't exist!");
                     return;
                 };
-                trace!("Moving Entity {target} ({})", data.entity_id.0);
+                trace!("Moving Entity {target} ({})", data.entity_id.into_inner());
 
                 if let Some(delta) = data.delta
                     && let Some(mut position) = entity.get_mut::<Position>()
@@ -651,11 +651,11 @@ impl BotPlugin {
                         let identifier = entity_ref
                             .get::<EntityBundle>()
                             .map_or("<unknown>", |bundle| bundle.metadata().identifier());
-                        info!("Despawning Entity {entity} ({}) as \"{identifier}\"", entity_id.0);
+                        info!("Despawning Entity {entity} ({}) as \"{identifier}\"", entity_id.into_inner());
 
                         commands.entity(entity).despawn();
                     } else {
-                        error!("Attempted to despawn unknown EntityId {:?}!", entity_id.0);
+                        error!("Attempted to despawn unknown EntityId {:?}!", entity_id.into_inner());
                     }
                 }
             }
@@ -681,11 +681,11 @@ impl BotPlugin {
             // todo!(), ClientboundPlayEvent::SetDisplayObjective()
             // => todo!(),
             ClientboundPlayEvent::SetEntityData(data) => {
-                debug!("Received SetEntityData for EntityId {}", data.entity_id().0);
+                debug!("Received SetEntityData for EntityId {}", data.entity_id().into_inner());
 
                 let id = data.entity_id();
                 let Ok(dataset) = data.parse() else {
-                    error!("Failed to parse EntityData for EntityId {}!", id.0);
+                    error!("Failed to parse EntityData for EntityId {}!", id.into_inner());
                     return;
                 };
 
@@ -700,7 +700,7 @@ impl BotPlugin {
                     if let Some(bundle) = entity.get::<EntityBundle>().cloned()
                         && let Ok(bundle) = bundle.with_dataset(dataset)
                     {
-                        trace!("Adding to Entity {} ({}):", entity.id(), id.0);
+                        trace!("Adding to Entity {} ({}):", entity.id(), id.into_inner());
                         bundle.inspect_reflect(|ty| {
                             trace!("    - {}", ty.reflect_short_type_path());
                         });
@@ -710,7 +710,7 @@ impl BotPlugin {
                         error!("Received SetEntityData for Entity {target} without EntityBundle!");
                     }
                 } else {
-                    error!("Received SetEntityData for unknown EntityId {}!", id.0);
+                    error!("Received SetEntityData for unknown EntityId {}!", id.into_inner());
                 }
             }
             // ClientboundPlayEvent::SetEntityLink() => todo!(),
@@ -725,7 +725,7 @@ impl BotPlugin {
                         error!("Received SetEntityMotion for Entity {target} without Velocity!");
                     }
                 } else {
-                    error!("Received SetEntityMotion for unknown EntityId {}!", id.0);
+                    error!("Received SetEntityMotion for unknown EntityId {}!", id.into_inner());
                 }
             }
             // ClientboundPlayEvent::SetEquipment() => todo!(),
@@ -760,7 +760,7 @@ impl BotPlugin {
             ClientboundPlayEvent::TeleportEntity(id, data, flags, on_ground) => {
                 let Some(instance) = entity.get::<SessionInstance>() else { return };
                 let Some(target) = instance.get_id(&id) else {
-                    error!("Received SetEntityMotion for unknown EntityId {}!", id.0);
+                    error!("Received SetEntityMotion for unknown EntityId {}!", id.into_inner());
                     return;
                 };
 

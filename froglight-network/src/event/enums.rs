@@ -1,30 +1,26 @@
 #![expect(missing_docs, reason = "WIP")]
 
-#[cfg(feature = "bevy")]
-use bevy_reflect::Reflect;
-use facet::Facet;
-use froglight_block::state::GlobalStateId;
-use froglight_common::{lpdvec3::LpDVec3, prelude::Identifier};
-use froglight_entity::prelude::EntityId;
+use froglight_common::prelude::Identifier;
 use froglight_packet::common::{
+    block::GlobalStateId,
     chunk_data::RawChunkData,
     client_information::ClientInformation,
+    entity::EntityId,
     entity_data::{AddEntityBundle, SetEntityBundle},
     handshake::HandshakeContent,
     known_packs::KnownResourcePack,
     light_data::RawLightData,
     login::{LoginHelloContent, PlayLoginContent},
+    math::LpDVec3,
     position::{EntityPositionRotationData, EntityPositionUpdateData, EntityRelativeFlags},
     registry::RegistryDataEntry,
     unsized_buffer::UnsizedBuffer,
     update_tags::TagMap,
+    world::{BlockPos, ChunkPos},
 };
-use froglight_world::{component::BlockPos, prelude::ChunkPos};
 
 #[repr(u8)]
-#[derive(Debug, Clone, PartialEq, Facet)]
-#[cfg_attr(feature = "bevy", derive(Reflect))]
-#[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq))]
+#[derive(Debug, Clone, PartialEq)]
 pub enum ClientboundEventEnum {
     Play(ClientboundPlayEvent),
     Config(ClientboundConfigEvent),
@@ -33,9 +29,7 @@ pub enum ClientboundEventEnum {
 }
 
 #[repr(u8)]
-#[derive(Debug, Clone, PartialEq, Facet)]
-#[cfg_attr(feature = "bevy", derive(Reflect))]
-#[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq))]
+#[derive(Debug, Clone, PartialEq)]
 pub enum ServerboundEventEnum {
     Play(ServerboundPlayEvent),
     Config(ServerboundConfigEvent),
@@ -77,9 +71,7 @@ impl From<ServerboundHandshakeEvent> for ServerboundEventEnum {
 
 #[repr(u8)]
 #[non_exhaustive]
-#[derive(Debug, Clone, PartialEq, Facet)]
-#[cfg_attr(feature = "bevy", derive(Reflect))]
-#[cfg_attr(feature = "bevy", reflect(opaque, Debug, Clone, PartialEq))]
+#[derive(Debug, Clone, PartialEq)]
 pub enum ClientboundPlayEvent {
     ActionBarText(),
     AddEntity(AddEntityBundle),
@@ -226,9 +218,7 @@ pub enum ClientboundPlayEvent {
 
 #[repr(u8)]
 #[non_exhaustive]
-#[derive(Debug, Clone, PartialEq, Facet)]
-#[cfg_attr(feature = "bevy", derive(Reflect))]
-#[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq))]
+#[derive(Debug, Clone, PartialEq)]
 pub enum ServerboundPlayEvent {
     AcceptTeleportation(u32),
     AcknowledgeConfiguration,
@@ -305,9 +295,7 @@ pub enum ServerboundPlayEvent {
 
 #[repr(u8)]
 #[non_exhaustive]
-#[derive(Debug, Clone, PartialEq, Facet)]
-#[cfg_attr(feature = "bevy", derive(Reflect))]
-#[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq))]
+#[derive(Debug, Clone, PartialEq)]
 pub enum ClientboundConfigEvent {
     ClearDialog,
     CodeOfConduct(),
@@ -333,9 +321,7 @@ pub enum ClientboundConfigEvent {
 
 #[repr(u8)]
 #[non_exhaustive]
-#[derive(Debug, Clone, PartialEq, Facet)]
-#[cfg_attr(feature = "bevy", derive(Reflect))]
-#[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq))]
+#[derive(Debug, Clone, PartialEq)]
 pub enum ServerboundConfigEvent {
     AcceptCodeOfConduct,
     AcknowledgeConfig,
@@ -353,9 +339,7 @@ pub enum ServerboundConfigEvent {
 
 #[repr(u8)]
 #[non_exhaustive]
-#[derive(Debug, Clone, PartialEq, Eq, Facet)]
-#[cfg_attr(feature = "bevy", derive(Reflect))]
-#[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq))]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ClientboundLoginEvent {
     CompressionThreshold(u32),
     CookieRequest(Identifier<'static>),
@@ -367,9 +351,7 @@ pub enum ClientboundLoginEvent {
 
 #[repr(u8)]
 #[non_exhaustive]
-#[derive(Debug, Clone, PartialEq, Eq, Facet)]
-#[cfg_attr(feature = "bevy", derive(Reflect))]
-#[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq))]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ServerboundLoginEvent {
     AcknowledgeLogin,
     CookieResponse(Identifier<'static>, Option<Vec<u8>>),
@@ -382,18 +364,14 @@ pub enum ServerboundLoginEvent {
 
 #[repr(u8)]
 #[non_exhaustive]
-#[derive(Debug, Clone, PartialEq, Eq, Facet)]
-#[cfg_attr(feature = "bevy", derive(Reflect))]
-#[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq))]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ClientboundStatusEvent {
     Placeholder,
 }
 
 #[repr(u8)]
 #[non_exhaustive]
-#[derive(Debug, Clone, PartialEq, Eq, Facet)]
-#[cfg_attr(feature = "bevy", derive(Reflect))]
-#[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq))]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ServerboundStatusEvent {
     RequestStatus,
     RequestPing,
@@ -403,9 +381,7 @@ pub enum ServerboundStatusEvent {
 
 #[repr(u8)]
 #[non_exhaustive]
-#[derive(Debug, Clone, PartialEq, Eq, Facet)]
-#[cfg_attr(feature = "bevy", derive(Reflect))]
-#[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq))]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ServerboundHandshakeEvent {
     Handshake(HandshakeContent),
 }

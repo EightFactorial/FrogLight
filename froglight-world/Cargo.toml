@@ -25,6 +25,7 @@ froglight-biome = { features = ["biome-data"], workspace = true }
 bit-vec = { workspace = true }
 froglight-common = { workspace = true }
 froglight-platform = { features = ["glam"], workspace = true }
+glam = { features = ["i32", "u8"], workspace = true }
 
 # Optional dependencies
 bevy_app = { features = ["bevy_reflect"], workspace = true, optional = true }

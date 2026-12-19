@@ -1,9 +1,6 @@
 use alloc::{collections::VecDeque, string::String, vec::Vec};
 use core::range::Range;
 
-use memchr::{Memchr, Memchr2};
-use smallvec::SmallVec;
-
 mod cursor;
 use cursor::Cursor;
 
@@ -102,57 +99,60 @@ fn retain_ranges(
 #[inline(always)]
 #[expect(clippy::inline_always, reason = "Performance")]
 fn string_ranges(root: &str) -> Result<Vec<Range<usize>>, ()> {
-    let mut ranges = Vec::with_capacity(8);
-    let mut last = Option::<usize>::None;
+    todo!();
 
-    for index in Memchr::new(b'\"', root.as_bytes()) {
-        // Check if the quote is escaped
-        if let Some(char) = index.checked_sub(1).and_then(|i| root.as_bytes().get(i))
-            && *char == b'\\'
-        {
-            continue;
-        }
-
-        if let Some(last) = last.take() {
-            // If we have a last index, this is the end of a string range
-            ranges.push(Range { start: last, end: index + 1 });
-        } else {
-            // Otherwise start a new string range
-            last = Some(index);
-        }
-    }
-
-    // TODO: Error type
-    if last.is_some() {
-        return Err(());
-    }
-
-    for index in Memchr::new(b'\'', root.as_bytes()) {
-        // Check if the quote is escaped
-        if let Some(char) = index.checked_sub(1).and_then(|i| root.as_bytes().get(i))
-            && *char == b'\\'
-        {
-            continue;
-        }
-
-        if let Some(last) = last.take() {
-            // If we have a last index, this is the end of a string range
-            ranges.push(Range { start: last, end: index + 1 });
-        } else {
-            // Otherwise start a new string range
-            last = Some(index);
-        }
-    }
-
-    // TODO: Error type
-    if last.is_some() {
-        return Err(());
-    }
-
-    // Sort the ranges by their start index.
-    ranges.sort_unstable_by_key(|r| r.start);
-
-    Ok(ranges)
+    //     let mut ranges = Vec::with_capacity(8);
+    //     let mut last = Option::<usize>::None;
+    //
+    //
+    //     for index in Memchr::new(b'\"', root.as_bytes()) {
+    //         // Check if the quote is escaped
+    //         if let Some(char) = index.checked_sub(1).and_then(|i|
+    // root.as_bytes().get(i))             && *char == b'\\'
+    //         {
+    //             continue;
+    //         }
+    //
+    //         if let Some(last) = last.take() {
+    //             // If we have a last index, this is the end of a string range
+    //             ranges.push(Range { start: last, end: index + 1 });
+    //         } else {
+    //             // Otherwise start a new string range
+    //             last = Some(index);
+    //         }
+    //     }
+    //
+    //     // TODO: Error type
+    //     if last.is_some() {
+    //         return Err(());
+    //     }
+    //
+    //     for index in Memchr::new(b'\'', root.as_bytes()) {
+    //         // Check if the quote is escaped
+    //         if let Some(char) = index.checked_sub(1).and_then(|i|
+    // root.as_bytes().get(i))             && *char == b'\\'
+    //         {
+    //             continue;
+    //         }
+    //
+    //         if let Some(last) = last.take() {
+    //             // If we have a last index, this is the end of a string range
+    //             ranges.push(Range { start: last, end: index + 1 });
+    //         } else {
+    //             // Otherwise start a new string range
+    //             last = Some(index);
+    //         }
+    //     }
+    //
+    //     // TODO: Error type
+    //     if last.is_some() {
+    //         return Err(());
+    //     }
+    //
+    //     // Sort the ranges by their start index.
+    //     ranges.sort_unstable_by_key(|r| r.start);
+    //
+    //     Ok(ranges)
 }
 
 #[inline(always)]
@@ -163,47 +163,49 @@ fn create_ranges<const REQUIRED: bool>(
     root: &str,
     strings: &[Range<usize>],
 ) -> Result<Vec<Range<usize>>, ()> {
-    let mut ranges = Vec::with_capacity(8);
-    let mut queue = SmallVec::<[usize; 8]>::new_const();
+    todo!();
 
-    let mut string_skip = 0usize;
-    for index in Memchr2::new(char_start, char_end, root.as_bytes()) {
-        // Skip if the index is within a string range.
-        // This can be done since we're reading left-to-right.
-        if let Some(string) =
-            strings.iter().skip(string_skip).position(|range| range.contains(&index))
-        {
-            string_skip = string;
-            continue;
-        }
-
-        let char = unsafe { *root.as_bytes().get_unchecked(index) };
-        if char == char_start {
-            // Start a new compound range
-            queue.push(index);
-        } else if char == char_end
-            && let Some(start) = queue.pop()
-        {
-            // End the current compound range
-            ranges.push(Range { start, end: index });
-        } else {
-            // TODO: Error type
-            return Err(());
-        }
-    }
-
-    // TODO: Error type
-    if !queue.is_empty() {
-        return Err(());
-    }
-
-    // TODO: Error type
-    if REQUIRED && ranges.is_empty() {
-        return Err(());
-    }
-
-    // Sort the ranges by their start index.
-    ranges.sort_unstable_by_key(|r| r.start);
-
-    Ok(ranges)
+    //     let mut ranges = Vec::with_capacity(8);
+    //     let mut queue = SmallVec::<[usize; 8]>::new_const();
+    //
+    //     let mut string_skip = 0usize;
+    //     for index in Memchr2::new(char_start, char_end, root.as_bytes()) {
+    //         // Skip if the index is within a string range.
+    //         // This can be done since we're reading left-to-right.
+    //         if let Some(string) =
+    //             strings.iter().skip(string_skip).position(|range|
+    // range.contains(&index))         {
+    //             string_skip = string;
+    //             continue;
+    //         }
+    //
+    //         let char = unsafe { *root.as_bytes().get_unchecked(index) };
+    //         if char == char_start {
+    //             // Start a new compound range
+    //             queue.push(index);
+    //         } else if char == char_end
+    //             && let Some(start) = queue.pop()
+    //         {
+    //             // End the current compound range
+    //             ranges.push(Range { start, end: index });
+    //         } else {
+    //             // TODO: Error type
+    //             return Err(());
+    //         }
+    //     }
+    //
+    //     // TODO: Error type
+    //     if !queue.is_empty() {
+    //         return Err(());
+    //     }
+    //
+    //     // TODO: Error type
+    //     if REQUIRED && ranges.is_empty() {
+    //         return Err(());
+    //     }
+    //
+    //     // Sort the ranges by their start index.
+    //     ranges.sort_unstable_by_key(|r| r.start);
+    //
+    //     Ok(ranges)
 }

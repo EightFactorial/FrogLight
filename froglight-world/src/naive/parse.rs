@@ -1,7 +1,6 @@
 use alloc::vec::Vec;
 
 use bit_vec::BitVec;
-use smallvec::SmallVec;
 
 use crate::{
     SECTION_HEIGHT,
@@ -206,7 +205,7 @@ impl<T: SectionType> SectionData<T> {
                 let Some((length, remaining)) = bytes_to_variable(input) else { todo!() };
                 input = remaining;
 
-                let mut values = SmallVec::with_capacity(length as usize);
+                let mut values = Vec::with_capacity(length as usize);
                 for _ in 0..length {
                     let Some((value, remaining)) = bytes_to_variable(input) else { todo!() };
                     input = remaining;

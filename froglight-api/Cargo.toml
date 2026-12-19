@@ -36,7 +36,7 @@ froglight-platform = { features = [
   "std",
   "uuid",
 ], workspace = true }
-froglight-player = { features = ["std"], workspace = true }
+froglight-player = { features = ["serde", "std"], workspace = true }
 serde_json = { features = ["std"], workspace = true }
 
 # Optional dependencies

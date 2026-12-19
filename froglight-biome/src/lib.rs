@@ -14,9 +14,9 @@ pub mod version;
 pub mod prelude {
     //! Re-exports of common types, traits, and macros.
 
-    #[cfg(feature = "biome_data")]
+    #[cfg(feature = "biome-data")]
     pub use crate::biome::AttributeType;
-    #[cfg(feature = "biome_data")]
+    #[cfg(feature = "biome-data")]
     pub use crate::generated::attribute as biome_attribute;
     pub use crate::{
         biome::{Biome, BiomeType},

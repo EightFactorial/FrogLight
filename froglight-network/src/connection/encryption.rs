@@ -5,11 +5,9 @@ use core::{
 use std::sync::Arc;
 
 use aes::Aes128;
-#[cfg(feature = "futures-lite")]
 use async_compression::futures::bufread::{ZlibDecoder, ZlibEncoder};
 use cfb8::{Decryptor, Encryptor};
 use cipher::{BlockModeDecrypt, BlockModeEncrypt, KeyIvInit, inout::InOutBuf};
-#[cfg(feature = "futures-lite")]
 use futures_lite::{AsyncReadExt, io::Cursor};
 
 use crate::connection::{Runtime, RuntimeRead, RuntimeWrite};
@@ -95,7 +93,6 @@ impl<R: Runtime<C>, C: Send> Encrypted<R, C> {
         (
             DecryptorMut {
                 connection: read,
-                #[cfg(feature = "futures-lite")]
                 scratch: Vec::new(),
                 compression: Arc::clone(&compression),
                 enabled: Arc::clone(&enabled),
@@ -104,7 +101,6 @@ impl<R: Runtime<C>, C: Send> Encrypted<R, C> {
             },
             EncryptorMut {
                 connection: write,
-                #[cfg(feature = "futures-lite")]
                 scratch: Vec::new(),
                 compression,
                 enabled,
@@ -120,7 +116,6 @@ impl<R: Runtime<C>, C: Send> Encrypted<R, C> {
 /// A reference to an [`Encryptor`] that uses a specific [`Runtime`].
 pub struct EncryptorMut<R: RuntimeWrite<C>, C: Send> {
     connection: C,
-    #[cfg(feature = "futures-lite")]
     scratch: Vec<u8>,
     compression: Arc<AtomicI32>,
     enabled: Arc<AtomicBool>,
@@ -131,7 +126,6 @@ pub struct EncryptorMut<R: RuntimeWrite<C>, C: Send> {
 /// A reference to a [`Decryptor`] that uses a specific [`Runtime`].
 pub struct DecryptorMut<R: RuntimeRead<C>, C: Send> {
     connection: C,
-    #[cfg(feature = "futures-lite")]
     scratch: Vec<u8>,
     compression: Arc<AtomicI32>,
     enabled: Arc<AtomicBool>,
@@ -189,7 +183,6 @@ impl<R: RuntimeWrite<C>, C: Send> EncryptorMut<R, C> {
     /// # Errors
     ///
     /// Returns an error if compression fails.
-    #[cfg(feature = "futures-lite")]
     pub async fn compress<'a>(&'a mut self, buf: &'a mut [u8]) -> std::io::Result<&'a mut [u8]> {
         let threshold = self.compression().load(Ordering::Relaxed);
 
@@ -269,7 +262,6 @@ impl<R: RuntimeRead<C>, C: Send> DecryptorMut<R, C> {
     /// # Errors
     ///
     /// Returns an error there is no length prefix, or if decompression fails.
-    #[cfg(feature = "futures-lite")]
     pub async fn decompress<'a>(&'a mut self, mut buf: &'a [u8]) -> std::io::Result<&'a [u8]> {
         let threshold = self.compression().load(Ordering::Relaxed);
 
@@ -301,7 +293,6 @@ impl<R: RuntimeRead<C>, C: Send> DecryptorMut<R, C> {
 
 /// Strips the length prefix off of a slice.
 #[must_use]
-#[cfg(feature = "futures-lite")]
 fn strip_length_prefix(buf: &[u8]) -> Option<&[u8]> {
     let mut index = 0;
     while index < 5 {
@@ -314,7 +305,6 @@ fn strip_length_prefix(buf: &[u8]) -> Option<&[u8]> {
 }
 
 /// Writes a length prefix into the given buffer.
-#[cfg(feature = "futures-lite")]
 #[allow(clippy::cast_possible_truncation, reason = "Bitwise operations")]
 pub(crate) fn write_slice_prefix(mut prefix: usize, buf: &mut Vec<u8>) {
     let mut count: usize = 0;
