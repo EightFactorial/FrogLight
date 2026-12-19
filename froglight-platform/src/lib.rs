@@ -32,6 +32,8 @@ pub mod crates {
     pub use ::serde;
     #[cfg(feature = "uuid")]
     pub use ::uuid;
+    #[cfg(feature = "variadics_please")]
+    pub use ::variadics_please;
 }
 
 pub mod types {

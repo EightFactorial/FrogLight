@@ -1,9 +1,11 @@
 //! TODO
 
 use alloc::boxed::Box;
-use core::{any::TypeId, fmt, hash};
+use core::{
+    any::{Any, TypeId},
+    fmt, hash,
+};
 
-use downcast_rs::Downcast;
 use froglight_platform::{
     crates::{
         foldhash::fast::FixedState,
@@ -120,7 +122,16 @@ impl InventoryStorage {
 }
 
 /// A trait for types that can be stored in an [`InventoryStorage`].
-pub trait InventoryStorageType: fmt::Debug + Downcast + Send + Sync + 'static {
+pub trait InventoryStorageType: fmt::Debug + Send + Sync + 'static {
+    /// Returns a reference to the value as a [`dyn Any`].
+    fn as_any(&self) -> &dyn Any;
+
+    /// Returns a mutable reference to the value as a [`dyn Any`].
+    fn as_any_mut(&mut self) -> &mut dyn Any;
+
+    /// Returns the value as a [`dyn Any`].
+    fn into_any(self: Box<Self>) -> Box<dyn Any>;
+
     /// A `dyn`-compatible method for [`Clone`].
     fn dyn_clone(&self) -> Box<dyn InventoryStorageType>;
 

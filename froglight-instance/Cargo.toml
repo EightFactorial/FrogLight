@@ -26,13 +26,9 @@ froglight-biome = { workspace = true }
 froglight-block = { workspace = true }
 froglight-common = { features = ["alloc", "bevy"], workspace = true }
 froglight-entity = { features = ["bevy"], workspace = true }
-froglight-item = { features = ["froglight-block"], workspace = true }
-froglight-platform = { features = ["bevy", "parking_lot"], workspace = true }
-froglight-world = { features = [
-  "bevy",
-  "froglight-biome",
-  "froglight-block",
-], workspace = true }
+froglight-item = { workspace = true }
+froglight-platform = { features = ["bevy"], workspace = true }
+froglight-world = { features = ["bevy"], workspace = true }
 
 # Optional dependencies
 tracing = { workspace = true, optional = true }

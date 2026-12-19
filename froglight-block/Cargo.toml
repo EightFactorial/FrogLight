@@ -23,48 +23,37 @@ rand = { features = ["default"], workspace = true }
 
 [dependencies]
 froglight-common = { workspace = true }
-froglight-platform = { features = ["glam"], workspace = true }
+froglight-platform = { features = [
+  "glam",
+  "variadics_please",
+], workspace = true }
 froglight-registry-template = { workspace = true }
 hashify = { workspace = true }
-variadics_please = { workspace = true }
 
 # Optional dependencies
-facet = { workspace = true, optional = true }
-froglight-facet = { workspace = true, optional = true }
+serde_core = { workspace = true, optional = true }
 
 # --- Tests/Benchmarks ---
 
 [[bench]]
 name = "block"
-required-features = ["std", "v26_1"]
 harness = false
 
 [[test]]
 name = "attributes"
-required-features = ["std"]
 
 # --- Features ---
 
 [features]
 default = ["std"]
 
-# Enable `facet` support.
-facet = ["dep:facet", "dep:froglight-facet", "froglight-common/facet"]
+# Enable `serde` support.
+serde = ["dep:serde_core", "froglight-platform/serde"]
 
 # Enable `libm` for `no_std` support.
-libm = ["froglight-common/libm", "froglight-platform/libm"]
+libm = ["froglight-platform/libm"]
 
 # Enable support for the standard library
-std = ["froglight-common/std", "froglight-facet?/std", "froglight-platform/std"]
+std = ["froglight-common/std", "froglight-platform/std", "serde_core?/std"]
 # Enable optimizations using the nightly toolchain
-nightly = [
-  "froglight-common/nightly",
-  "froglight-facet?/nightly",
-  "froglight-platform/nightly",
-]
-
-# -------------------------------------------------------------------------------------------------
-# Note: The following features are automatically @generated.
-
-v26_1 = ["froglight-common/v26_1"]
-v26_2 = ["froglight-common/v26_2"]
+nightly = ["froglight-common/nightly", "froglight-platform/nightly"]

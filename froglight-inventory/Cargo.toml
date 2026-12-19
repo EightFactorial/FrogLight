@@ -18,7 +18,6 @@ workspace = true
 # --- Dependencies ---
 
 [dependencies]
-downcast-rs = { workspace = true }
 froglight-common = { workspace = true }
 froglight-item = { workspace = true }
 froglight-platform = { workspace = true }
@@ -27,8 +26,6 @@ froglight-platform = { workspace = true }
 bevy_app = { features = ["bevy_reflect"], workspace = true, optional = true }
 bevy_ecs = { features = ["bevy_reflect"], workspace = true, optional = true }
 bevy_reflect = { workspace = true, optional = true }
-facet = { workspace = true, optional = true }
-froglight-facet = { workspace = true, optional = true }
 tracing = { workspace = true, optional = true }
 
 # --- Features ---
@@ -44,8 +41,7 @@ bevy = [
   "froglight-common/bevy",
   "froglight-platform/bevy",
 ]
-# Enable `facet` support.
-facet = ["dep:facet", "froglight-common/facet", "dep:froglight-facet"]
+
 # Enable `tracing` support.
 tracing = ["dep:tracing"]
 # Enable extended `tracing` support.
@@ -61,23 +57,13 @@ std = [
   "bevy_app?/std",
   "bevy_ecs?/std",
   "bevy_reflect?/std",
-  "downcast-rs/std",
-  "facet?/std",
   "froglight-common/std",
-  "froglight-facet?/std",
   "froglight-item/std",
   "froglight-platform/std",
 ]
 # Enable optimizations using the nightly toolchain
 nightly = [
   "froglight-common/nightly",
-  "froglight-facet?/nightly",
   "froglight-item/nightly",
   "froglight-platform/nightly",
 ]
-
-# -------------------------------------------------------------------------------------------------
-# Note: The following features are automatically @generated.
-
-v26_1 = ["froglight-common/v26_1", "froglight-item/v26_1"]
-v26_2 = ["froglight-common/v26_2", "froglight-item/v26_2"]

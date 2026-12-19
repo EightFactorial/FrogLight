@@ -19,50 +19,46 @@ workspace = true
 
 [dependencies]
 froglight-common = { workspace = true }
-froglight-platform = { features = ["indexmap"], workspace = true }
+froglight-platform = { workspace = true }
 froglight-registry-template = { workspace = true }
 
 # Optional dependencies
-facet = { features = ["alloc"], workspace = true, optional = true }
-facet-format = { workspace = true, optional = true }
-facet-value = { features = ["alloc"], workspace = true, optional = true }
-froglight-facet = { workspace = true, optional = true }
+serde = { features = ["derive"], workspace = true, optional = true }
+serde_json = { features = [
+  "preserve_order",
+], workspace = true, optional = true }
 
 # --- Features ---
 
 [features]
-default = ["biome_data", "std"]
+default = ["biome-data", "std"]
 
-# Enable extra support for biome data
-biome_data = ["dep:facet-format", "dep:facet-value", "facet"]
-# Enable `facet` support.
-facet = ["dep:facet", "dep:froglight-facet", "froglight-common/facet"]
+# Add support for biome data.
+biome-data = ["alloc", "froglight-platform/indexmap", "serde"]
+
+# Enable `serde` support.
+serde = ["dep:serde", "dep:serde_json", "froglight-platform/serde"]
 
 # Enable `critical-section` for `no_std` support.
-critical-section = [
-  "froglight-facet?/critical-section",
-  "froglight-platform/critical-section",
-]
+critical-section = ["froglight-platform/critical-section"]
 # Enable `once_cell` for `no_std` support.
-once_cell = ["froglight-facet?/once_cell", "froglight-platform/once_cell"]
+once_cell = ["froglight-platform/once_cell"]
 
+# Enable support for a global allocator
+alloc = [
+  "froglight-common/alloc",
+  "froglight-platform/alloc",
+  # ---
+  "serde?/alloc",
+  "serde_json?/alloc",
+]
 # Enable support for the standard library
 std = [
-  "facet?/std",
-  "facet-value?/std",
   "froglight-common/std",
-  "froglight-facet?/std",
   "froglight-platform/std",
+  # ---
+  "serde?/std",
+  "serde_json?/std",
 ]
 # Enable optimizations using the nightly toolchain
-nightly = [
-  "froglight-common/nightly",
-  "froglight-facet?/nightly",
-  "froglight-platform/nightly",
-]
-
-# -------------------------------------------------------------------------------------------------
-# Note: The following features are automatically @generated.
-
-v26_1 = ["froglight-common/v26_1"]
-v26_2 = ["froglight-common/v26_2"]
+nightly = ["froglight-common/nightly", "froglight-platform/nightly"]

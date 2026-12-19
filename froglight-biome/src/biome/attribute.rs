@@ -4,10 +4,8 @@
 use alloc::vec::Vec;
 use core::ops::Deref;
 
-use facet::Facet;
-use facet_format::SerializeError;
-use facet_value::{ToValueError, Value, ValueError};
 use froglight_common::prelude::Identifier;
+use serde_json::Value;
 
 /// A set of biome attributes.
 #[repr(transparent)]
@@ -45,10 +43,7 @@ impl BiomeAttributeSet {
     ///
     /// Returns an error if the attribute could not be converted into a
     /// [`Value`].
-    pub fn insert<A: AttributeType>(
-        &mut self,
-        attribute: &A,
-    ) -> Result<bool, SerializeError<ToValueError>> {
+    pub fn insert<A: AttributeType>(&mut self, attribute: A) -> Result<bool, serde_json::Error> {
         let data = attribute.to_attribute_data()?;
 
         // SAFETY: `!self.contains` ensures no duplicates are added.
@@ -65,11 +60,11 @@ impl BiomeAttributeSet {
     /// Returns an error if the attribute type could not be converted from its
     /// [`Value`].
     #[must_use]
-    pub fn get<A: AttributeType>(&self) -> Option<Result<A, ValueError>> {
+    pub fn get<A: AttributeType>(&self) -> Option<Result<A, serde_json::Error>> {
         self.0
             .iter()
             .find(|(id, _)| id == &A::IDENTIFIER)
-            .map(|(_, value)| A::from_attribute_data(value))
+            .map(|(_, value)| A::from_attribute_data(value.clone()))
     }
 
     /// Removes the specified attribute type from the set.
@@ -80,9 +75,9 @@ impl BiomeAttributeSet {
     ///
     /// Returns an error if the attribute type could not be converted from its
     /// [`Value`].
-    pub fn remove<A: AttributeType>(&mut self) -> Result<Option<A>, ValueError> {
+    pub fn remove<A: AttributeType>(&mut self) -> Result<Option<A>, serde_json::Error> {
         if let Some(pos) = self.0.iter().position(|(id, _)| id == &A::IDENTIFIER) {
-            A::from_attribute_data(&self.0.remove(pos).1).map(Some)
+            A::from_attribute_data(self.0.remove(pos).1).map(Some)
         } else {
             Ok(None)
         }
@@ -115,7 +110,7 @@ impl Deref for BiomeAttributeSet {
 // -------------------------------------------------------------------------------------------------
 
 /// A trait implemented by all feature types.
-pub trait AttributeType: Facet<'static> + Sized {
+pub trait AttributeType: Sized {
     /// The [`Identifier`] of this attribute type.
     const IDENTIFIER: Identifier<'static>;
 
@@ -124,18 +119,12 @@ pub trait AttributeType: Facet<'static> + Sized {
     /// # Errors
     ///
     /// Returns an error if the conversion fails.
-    #[inline]
-    fn from_attribute_data(data: &Value) -> Result<Self, ValueError> {
-        facet_value::from_value::<Self>(data.clone())
-    }
+    fn from_attribute_data(data: Value) -> Result<Self, serde_json::Error>;
 
     /// Convert this type into [`Value`].
     ///
     /// # Errors
     ///
     /// Returns an error if the conversion fails.
-    #[inline]
-    fn to_attribute_data(&self) -> Result<Value, SerializeError<ToValueError>> {
-        facet_value::to_value::<Self>(self)
-    }
+    fn to_attribute_data(self) -> Result<Value, serde_json::Error>;
 }

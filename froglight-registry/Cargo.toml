@@ -32,16 +32,16 @@ default = ["std"]
 once_cell = ["froglight-platform/once_cell"]
 
 # Enable support for the standard library
-std = ["froglight-common/std", "froglight-nbt/std", "froglight-platform/std"]
+std = [
+  "froglight-common/std",
+  "froglight-platform/std",
+  # ---
+  "froglight-nbt/std",
+]
 # Enable optimizations using the nightly toolchain
 nightly = [
   "froglight-common/nightly",
-  "froglight-nbt/nightly",
   "froglight-platform/nightly",
+  # ---
+  "froglight-nbt/nightly",
 ]
-
-# -------------------------------------------------------------------------------------------------
-# Note: The following features are automatically @generated.
-
-v26_1 = ["froglight-common/v26_1"]
-v26_2 = ["froglight-common/v26_2"]

@@ -24,7 +24,12 @@ froglight-internal = { workspace = true }
 
 [dev-dependencies]
 async-net = { workspace = true }
-bevy = { features = ["async_executor", "bevy_log", "multi_threaded", "sysinfo_plugin"], workspace = true }
+bevy = { features = [
+  "async_executor",
+  "bevy_log",
+  "multi_threaded",
+  "sysinfo_plugin",
+], workspace = true }
 mimalloc = { workspace = true }
 tracing-subscriber = { features = ["ansi", "fmt"], workspace = true }
 
@@ -36,18 +41,16 @@ required-features = ["bevy", "default", "v26_1"]
 # --- Features ---
 
 [features]
-default = ["facet", "network", "std"]
+default = ["network", "std"]
 
 # Enable `bevy` support.
 bevy = ["froglight-internal/bevy"]
-# Enable `facet` support.
-facet = ["froglight-internal/facet"]
 # Enable networking support.
-network = ["froglight-internal/network", "facet", "std"]
+network = ["froglight-internal/network"]
 # Enable `tracing` support.
 tracing = ["froglight-internal/tracing"]
 # Enable extended `tracing` support.
-tracing_ext = ["froglight-internal/tracing_ext", "tracing"]
+tracing_ext = ["froglight-internal/tracing_ext"]
 
 # Enable `critical-section` for `no_std` support.
 critical-section = ["froglight-internal/critical-section"]

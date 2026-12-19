@@ -21,8 +21,14 @@ workspace = true
 bevy = { features = ["bevy_log"], workspace = true }
 
 [dependencies]
-bevy_app = { features = ["bevy_reflect", "reflect_functions"], workspace = true }
-bevy_ecs = { features = ["bevy_reflect", "reflect_functions"], workspace = true }
+bevy_app = { features = [
+  "bevy_reflect",
+  "reflect_functions",
+], workspace = true }
+bevy_ecs = { features = [
+  "bevy_reflect",
+  "reflect_functions",
+], workspace = true }
 bevy_reflect = { workspace = true }
 froglight-platform = { features = ["bevy", "indexmap"], workspace = true }
 lexical = { features = ["format", "parse"], workspace = true }
@@ -45,15 +51,22 @@ default = ["std"]
 
 # Enable `glam` support.
 glam = ["dep:glam", "froglight-platform/glam"]
-# Enable `tracing` support.
-tracing = ["dep:tracing"]
 # Enable `uuid` support.
 uuid = ["froglight-platform/uuid"]
+
+# Enable `tracing` support.
+tracing = ["dep:tracing"]
 
 # Enable `libm` for `no_std` support.
 libm = ["froglight-platform/libm"]
 
 # Enable support for the standard library
-std = ["bevy_app/std", "bevy_ecs/std", "bevy_reflect/std", "froglight-platform/std", "lexical/std"]
+std = [
+  "bevy_app/std",
+  "bevy_ecs/std",
+  "bevy_reflect/std",
+  "froglight-platform/std",
+  "lexical/std",
+]
 # Enable optimizations using the nightly toolchain
 nightly = ["froglight-platform/nightly"]

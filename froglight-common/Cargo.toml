@@ -18,11 +18,10 @@ workspace = true
 # --- Dependencies ---
 
 [dependencies]
+arcstr = { workspace = true }
+
+# Optional dependencies
 bevy_reflect = { workspace = true, optional = true }
-facet = { workspace = true, optional = true }
-froglight-facet = { workspace = true, optional = true }
-glam = { features = ["f64", "i32", "u8"], workspace = true, optional = true }
-libm = { workspace = true, optional = true }
 serde_core = { workspace = true, optional = true }
 
 # --- Features ---
@@ -32,32 +31,12 @@ default = ["std"]
 
 # Enable `bevy` support.
 bevy = ["alloc", "dep:bevy_reflect"]
-# Enable `facet` support.
-facet = ["dep:facet"]
-# Enable `froglight-facet` support.
-froglight-facet = ["dep:froglight-facet", "facet"]
 # Enable `serde` support.
-serde = ["dep:serde_core", "glam?/serde"]
-
-# Enable `libm` for `no_std` support.
-libm = ["dep:libm", "glam?/nostd-libm"]
+serde = ["dep:serde_core", "arcstr/serde"]
 
 # Enable support for a global allocator
-alloc = ["facet?/alloc", "serde_core?/alloc"]
+alloc = ["serde_core?/alloc"]
 # Enable support for the standard library
-std = [
-  "alloc",
-  "bevy_reflect?/std",
-  "facet?/std",
-  "froglight-facet?/std",
-  "glam?/std",
-  "serde_core?/std",
-]
+std = ["alloc", "bevy_reflect?/std", "serde_core?/std"]
 # Enable optimizations using the nightly toolchain
-nightly = ["froglight-facet?/nightly"]
-
-# -------------------------------------------------------------------------------------------------
-# Note: The following features are automatically @generated.
-
-v26_1 = []
-v26_2 = []
+nightly = []

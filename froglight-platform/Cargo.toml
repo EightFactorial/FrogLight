@@ -29,6 +29,7 @@ once_cell = { workspace = true, optional = true }
 parking_lot = { workspace = true, optional = true }
 serde = { features = ["derive"], workspace = true, optional = true }
 uuid = { workspace = true, optional = true }
+variadics_please = { workspace = true, optional = true }
 
 # --- Features ---
 
@@ -57,6 +58,8 @@ glam = ["dep:glam"]
 parking_lot = ["dep:parking_lot", "once_cell?/parking_lot"]
 # Enable `uuid`.
 uuid = ["bevy_reflect?/uuid", "dep:uuid"]
+# Enable `variadics_please`.
+variadics_please = ["dep:variadics_please"]
 
 # Enable `critical-section` for `no_std` support.
 critical-section = ["dep:critical-section", "once_cell?/critical-section"]

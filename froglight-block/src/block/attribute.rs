@@ -362,4 +362,4 @@ macro_rules! implement {
     };
 }
 
-variadics_please::all_tuples!(implement, 2, 10, T);
+froglight_platform::crates::variadics_please::all_tuples!(implement, 2, 10, T);

@@ -52,7 +52,6 @@ critical-section = [
 ]
 # Enable `libm` for `no_std` support.
 libm = [
-  "froglight-common/libm",
   "froglight-platform/libm",
   # ---
   "froglight-block?/libm",

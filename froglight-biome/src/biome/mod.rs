@@ -11,9 +11,9 @@ use froglight_common::prelude::*;
 
 use crate::{state::GlobalBiomeId, storage::BiomeStorage, version::BiomeVersion};
 
-#[cfg(feature = "biome_data")]
+#[cfg(feature = "biome-data")]
 mod attribute;
-#[cfg(feature = "biome_data")]
+#[cfg(feature = "biome-data")]
 pub use attribute::{AttributeType, BiomeAttributeSet};
 
 mod metadata;

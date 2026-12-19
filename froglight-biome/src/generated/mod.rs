@@ -13,7 +13,8 @@ macro_rules! generate {
     ) => {
         #[repr(transparent)]
         #[doc = concat!("The [`", stringify!($ident), "`] biome attribute type.")]
-        #[derive(Debug, Clone, PartialEq, Facet)]
+        #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+        #[serde(transparent)]
         pub struct $ident(pub Vec<$ty>);
         $($(
             generate! {
@@ -31,7 +32,8 @@ macro_rules! generate {
     ) => {
         #[repr(transparent)]
         #[doc = concat!("The [`", stringify!($ident), "`] biome attribute type.")]
-        #[derive(Debug, Clone, PartialEq, Facet)]
+        #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+        #[serde(transparent)]
         pub struct $ident(pub $ty);
         $($(
             generate! {
@@ -50,11 +52,11 @@ macro_rules! generate {
         )?
     ) => {
         #[doc = concat!("The [`", stringify!($ident), "`] biome attribute type.")]
-        #[derive(Debug, Clone, PartialEq, Facet)]
+        #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
         pub struct $ident {
             $(
                 #[doc = concat!("The `", stringify!($field_name), "` field")]
-                #[facet(default)]
+                #[serde(default)]
                 pub $field_name: Option<$field_ty>
             ),+
         }
@@ -71,7 +73,7 @@ macro_rules! generate {
         $ident:ident { $( $field:ident : $ty:ty ),+ }
     ) => {
         #[doc = concat!("The [`", stringify!($ident), "`] attribute data type.")]
-        #[derive(Debug, Clone, PartialEq, Facet)]
+        #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
         pub struct $ident {
             $(
                 #[doc = concat!("The `", stringify!($field), "` field")]
@@ -106,8 +108,18 @@ macro_rules! generate {
                 $( => { $( $extra_ident { $( $extra_name : $extra_ty ),+ } ),+ } )?
             }
 
-            impl crate::biome::AttributeType for $ident {
+            impl $crate::biome::AttributeType for $ident {
                 const IDENTIFIER: froglight_common::identifier::Identifier<'static> = froglight_common::identifier::Identifier::new_static($ident_lit);
+
+                #[inline]
+                fn from_attribute_data(data: serde_json::Value) -> Result<Self, serde_json::Error> {
+                    serde_json::from_value::<$ident>(data)
+                }
+
+                #[inline]
+                fn to_attribute_data(self) -> Result<serde_json::Value, serde_json::Error> {
+                    serde_json::to_value::<$ident>(self)
+                }
             }
         )*
     };
@@ -154,14 +166,14 @@ macro_rules! generate {
             }
 
             #[automatically_derived]
-            impl PartialEq<crate::biome::Biome> for $ident {
+            impl PartialEq<$crate::biome::Biome> for $ident {
                 #[inline]
-                fn eq(&self, other: &crate::biome::Biome) -> bool {
+                fn eq(&self, other: &$crate::biome::Biome) -> bool {
                     other.is_biome::<$ident>()
                 }
             }
             #[automatically_derived]
-            impl PartialEq<$ident> for crate::biome::Biome {
+            impl PartialEq<$ident> for $crate::biome::Biome {
                 #[inline]
                 fn eq(&self, _: &$ident) -> bool {
                     self.is_biome::<$ident>()
@@ -170,9 +182,9 @@ macro_rules! generate {
         )*
 
         #[automatically_derived]
-        impl PartialEq<crate::biome::Biome> for VanillaBiome {
+        impl PartialEq<$crate::biome::Biome> for VanillaBiome {
             #[allow(unreachable_patterns, reason = "Nonexhaustive")]
-            fn eq(&self, other: &crate::biome::Biome) -> bool {
+            fn eq(&self, other: &$crate::biome::Biome) -> bool {
                 match self {
                     $(
                         VanillaBiome::$ident => other.is_biome::<$ident>(),
@@ -182,10 +194,10 @@ macro_rules! generate {
             }
         }
         #[automatically_derived]
-        impl PartialEq<VanillaBiome> for crate::biome::Biome {
+        impl PartialEq<VanillaBiome> for $crate::biome::Biome {
             #[inline]
             fn eq(&self, other: &VanillaBiome) -> bool {
-                PartialEq::<crate::biome::Biome>::eq(other, self)
+                PartialEq::<$crate::biome::Biome>::eq(other, self)
             }
         }
     };
@@ -199,18 +211,18 @@ macro_rules! generate {
         attr: { $(  $ty:ty : $tt:tt  ),* }
     }),*) => {
         $(
-            impl crate::biome::BiomeType<$version> for $ident {
-                const METADATA: &'static crate::biome::BiomeMetadata = {
+            impl $crate::biome::BiomeType<$version> for $ident {
+                const METADATA: &'static $crate::biome::BiomeMetadata = {
                     #[cfg(feature = "biome_data")]
-                    static ATTRIBUTES: $crate::version::LazyLock<crate::biome::BiomeAttributeSet> = $crate::version::LazyLock::new(|| {
-                        crate::biome::BiomeAttributeSet::new(alloc::vec![
+                    static ATTRIBUTES: $crate::version::LazyLock<$crate::biome::BiomeAttributeSet> = $crate::version::LazyLock::new(|| {
+                        $crate::biome::BiomeAttributeSet::new(alloc::vec![
                             $(
-                                (<$ty as crate::biome::AttributeType>::IDENTIFIER, facet_value::value!($tt))
+                                (<$ty as $crate::biome::AttributeType>::IDENTIFIER, facet_value::value!($tt))
                             ),*
                         ])
                     });
 
-                    static METADATA: crate::biome::BiomeMetadata = unsafe { crate::biome::BiomeMetadata::new::<$ident, $version>(
+                    static METADATA: $crate::biome::BiomeMetadata = unsafe { $crate::biome::BiomeMetadata::new::<$ident, $version>(
                         froglight_common::identifier::Ident::new_static($string),
                         $crate::state::GlobalBiomeId::new($global),
 
@@ -230,7 +242,7 @@ macro_rules! generate {
                 const BIOMES: $crate::storage::BiomeStorage;
                 fn new_biomes() => {
                     static SLICE: &'static [&'static $crate::biome::BiomeMetadata] = &[
-                        $(<$ident as crate::biome::BiomeType<$version>>::METADATA),*
+                        $(<$ident as $crate::biome::BiomeType<$version>>::METADATA),*
                     ];
 
                     unsafe { $crate::storage::BiomeStorage::build::<Self>(SLICE) }
@@ -240,7 +252,7 @@ macro_rules! generate {
     };
 }
 
-#[cfg(feature = "biome_data")]
+#[cfg(feature = "biome-data")]
 pub mod attribute;
 pub mod biome;
 

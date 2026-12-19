@@ -9,8 +9,6 @@ froglight-block = { default-features = false, path = "froglight-block", version 
 froglight-brigadier = { default-features = false, path = "froglight-brigadier", version = "0.0.1" }
 froglight-common = { default-features = false, path = "froglight-common", version = "0.0.1" }
 froglight-entity = { default-features = false, path = "froglight-entity", version = "0.0.1" }
-froglight-facet = { default-features = false, path = "froglight-facet", version = "0.0.1" }
-froglight-facet-iter = { default-features = false, path = "froglight-facet-iter", version = "0.0.1" }
 froglight-instance = { default-features = false, path = "froglight-instance", version = "0.0.1" }
 froglight-internal = { default-features = false, path = "froglight-internal", version = "0.0.1" }
 froglight-inventory = { default-features = false, path = "froglight-inventory", version = "0.0.1" }
@@ -33,27 +31,18 @@ froglight-version = { default-features = false, path = "froglight-version", vers
 froglight-world = { default-features = false, path = "froglight-world", version = "0.0.1" }
 
 # Bevy Dependencies
-bevy = { default-features = false, version = "0.20.0" }
-bevy_app = { default-features = false, version = "0.20.0" }
-bevy_diagnostic = { default-features = false, version = "0.20.0" }
-bevy_ecs = { default-features = false, version = "0.20.0" }
-# bevy_math = { default-features = false, version = "0.20.0" }
-bevy_reflect = { default-features = false, version = "0.20.0" }
-bevy_sprite = { default-features = false, version = "0.20.0" }
-bevy_tasks = { default-features = false, version = "0.20.0" }
-bevy_time = { default-features = false, version = "0.20.0" }
-bevy_transform = { default-features = false, version = "0.20.0" }
-bevy_ui = { default-features = false, version = "0.20.0" }
-# bevy_utils = { default-features = false, version = "0.20.0" }
-
-# Facet Dependencies
-facet = { default-features = false, version = "=0.50.0-rc.7" }
-facet-format = { default-features = false, version = "=0.50.0-rc.7" }
-facet-json = { default-features = false, version = "=0.50.0-rc.7" }
-facet-path = { default-features = false, version = "=0.50.0-rc.7" }
-facet-solver = { default-features = false, version = "=0.50.0-rc.7" }
-facet-toml = { default-features = false, version = "=0.50.0-rc.7" }
-facet-value = { default-features = false, version = "=0.50.0-rc.7" }
+bevy = { default-features = false, version = "0.20.1" }
+bevy_app = { default-features = false, version = "0.20.1" }
+bevy_diagnostic = { default-features = false, version = "0.20.1" }
+bevy_ecs = { default-features = false, version = "0.20.1" }
+# bevy_math = { default-features = false, version = "0.20.1" }
+bevy_reflect = { default-features = false, version = "0.20.1" }
+bevy_sprite = { default-features = false, version = "0.20.1" }
+bevy_tasks = { default-features = false, version = "0.20.1" }
+bevy_time = { default-features = false, version = "0.20.1" }
+bevy_transform = { default-features = false, version = "0.20.1" }
+bevy_ui = { default-features = false, version = "0.20.1" }
+# bevy_utils = { default-features = false, version = "0.20.1" }
 
 # Hashing & Cryptography Dependencies
 aes = { default-features = false, version = "0.9.4" }
@@ -68,6 +57,7 @@ md-5 = { default-features = false, version = "0.11.0" }
 # sha2 = { default-features = false, version = "0.11.3" }
 
 # Other Dependencies
+arcstr = { default-features = false, version = "1.2" }
 ariadne = { default-features = false, version = "0.6" }
 async-channel = { default-features = false, version = "2.5" }
 async-compat = { default-features = false, version = "0.2" }
@@ -152,8 +142,6 @@ members = [
   "froglight-codegen",
   "froglight-common",
   "froglight-entity",
-  "froglight-facet",
-  "froglight-facet-iter",
   "froglight-instance",
   "froglight-internal",
   "froglight-inventory",
