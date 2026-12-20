@@ -24,14 +24,10 @@ froglight-common = { features = ["alloc"], workspace = true }
 froglight-entity = { workspace = true }
 froglight-nbt = { workspace = true }
 froglight-math = { workspace = true }
-froglight-platform = { features = [
-  "alloc",
-  "indexmap",
-  "uuid",
-], workspace = true }
+froglight-platform = { features = ["indexmap", "uuid"], workspace = true }
 froglight-player = { workspace = true }
 froglight-world = { workspace = true }
-froglight-version = { workspace = true }
+froglight-version = { features = ["all"], workspace = true }
 uuid = { workspace = true }
 
 # Optional dependencies

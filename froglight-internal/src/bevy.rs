@@ -12,7 +12,7 @@ pub mod plugins {
         modules::{
             brigadier::bevy::BrigadierPlugin, entity::bevy::EntityPlugin,
             instance::bevy::InstancePlugin, inventory::bevy::InventoryPlugin,
-            physics::bevy::PhysicsPlugin, tick::bevy::TickPlugin, world::bevy::WorldPlugin,
+            physics::bevy::PhysicsPlugin, tick::bevy::TickPlugin,
         },
     };
 }
@@ -36,7 +36,5 @@ bevy_app::plugin_group! {
         :InventoryPlugin,
         :PhysicsPlugin,
         :TickPlugin,
-        :WorldPlugin
     }
-    /// B
 }

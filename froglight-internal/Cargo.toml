@@ -35,7 +35,7 @@ froglight-protocol = { workspace = true }
 froglight-registry = { workspace = true }
 froglight-snbt = { workspace = true }
 froglight-text = { workspace = true }
-froglight-version = { workspace = true }
+froglight-version = { features = ["all"], workspace = true }
 froglight-world = { workspace = true }
 
 

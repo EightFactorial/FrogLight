@@ -20,6 +20,7 @@ workspace = true
 [dependencies]
 froglight-common = { workspace = true }
 froglight-platform = { workspace = true }
+hashify = { workspace = true }
 
 # Optional dependencies
 bevy_reflect = { workspace = true, optional = true }
@@ -32,7 +33,10 @@ froglight-registry = { workspace = true, optional = true }
 # --- Features ---
 
 [features]
-default = ["biome", "block", "entity", "item", "registry", "std"]
+default = ["all", "std"]
+
+# Enable all froglight features.
+all = ["biome", "block", "entity", "item", "registry"]
 
 # Enable `froglight-biome` support.
 biome = ["dep:froglight-biome"]

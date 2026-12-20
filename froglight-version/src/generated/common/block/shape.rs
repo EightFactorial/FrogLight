@@ -1,8 +1,9 @@
 //! Block shapes for all [`Version`](froglight_common::version::Version)s.
 //!
 //! @generated
+#![allow(clippy::unreadable_literal, clippy::wildcard_imports, reason = "Generated code")]
 
-use crate::block::{BlockAabb, BlockShape};
+use froglight_block::block::*;
 
 generate! {
     @shape

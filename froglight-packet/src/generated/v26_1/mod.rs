@@ -1,5 +1,5 @@
 //! This file is auto-generated. Disable this by adding a `manual` tag.
-//! 
+//!
 //! @generated packets for 26.1
 pub mod handshake;
 pub mod status;
@@ -10,7 +10,7 @@ pub mod play;
 // -------------------------------------------------------------------------------------------------
 #[cfg(feature = "v26_1")]
 mod traits {
-    use froglight_common::version::V26_1;
+    use froglight_version::v26_1::V26_1;
 
     use super::*;
     use crate::{
@@ -81,4 +81,3 @@ mod traits {
         }
     }
 }
-

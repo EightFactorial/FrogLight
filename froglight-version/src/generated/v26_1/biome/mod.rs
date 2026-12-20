@@ -1,16 +1,15 @@
-//! Biome data for [`V26_1`](froglight_common::version::V26_1).
-//! 
+//! Biome data for [`V26_1`](crate::generated::v26_1::V26_1).
+//!
 //! @generated
 #![allow(clippy::unreadable_literal, clippy::wildcard_imports, reason = "Generated code")]
 
-use froglight_common::version::V26_1;
+use froglight_biome::{biome::*, prelude::*};
+use froglight_common::prelude::*;
 
-#[cfg(feature = "biome_data")]
-use crate::generated::attribute::*;
-use crate::generated::biome::*;
+use crate::generated::common::biome::biome::*;
 
-generate! {
-    @version V26_1,
+crate::generated::common::biome::generate! {
+    @version crate::generated::v26_1::V26_1,
     TheVoid => { ident: "minecraft:the_void", global: 0, prop: { foliage: 0, dry_foliage: 0, grass: 0, water: 4159204, precip: false, temp: 0.5f32, downfall: 0.5f32 },
         attr: { VisualSkyColor: "#7ba4ff" }
     },

@@ -2,8 +2,6 @@ use core::{any::TypeId, fmt::Debug};
 
 use froglight_common::prelude::*;
 
-#[cfg(feature = "biome-data")]
-use crate::{biome::BiomeAttributeSet, version::LazyLock};
 use crate::{biome::BiomeType, state::GlobalBiomeId, version::BiomeVersion};
 
 /// Metadata about a biome type.
@@ -27,10 +25,6 @@ pub struct BiomeMetadata {
     temperature: f32,
     /// The downfall of this biome.
     downfall: f32,
-
-    /// The attributes of this biome.
-    #[cfg(feature = "biome-data")]
-    attributes: &'static LazyLock<BiomeAttributeSet>,
 
     /// The [`TypeId`] of the biome type.
     biome_ty: TypeId,
@@ -57,7 +51,6 @@ impl BiomeMetadata {
         precipitation: bool,
         temperature: f32,
         downfall: f32,
-        #[cfg(feature = "biome-data")] attributes: &'static LazyLock<BiomeAttributeSet>,
     ) -> Self {
         Self {
             identifier,
@@ -70,9 +63,6 @@ impl BiomeMetadata {
             precipitation,
             temperature,
             downfall,
-
-            #[cfg(feature = "biome-data")]
-            attributes,
 
             biome_ty: TypeId::of::<B>(),
             version_ty: TypeId::of::<V>(),
@@ -123,12 +113,6 @@ impl BiomeMetadata {
     #[inline]
     #[must_use]
     pub const fn downfall(&self) -> f32 { self.downfall }
-
-    /// Get the attributes of this biome.
-    #[inline]
-    #[must_use]
-    #[cfg(feature = "biome-data")]
-    pub fn attributes(&self) -> &BiomeAttributeSet { self.attributes }
 
     /// Returns `true` if this biome is of type `B`.
     #[inline]

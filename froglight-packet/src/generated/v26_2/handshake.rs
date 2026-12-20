@@ -9,7 +9,7 @@ pub use crate::generated::v26_1::handshake::IntentionC2SPacket;
 #[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq))]
 #[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub enum ClientboundPackets {
-    None(froglight_common::impossible::Impossible) = 0x00,
+    None(!) = 0x00,
 }
 
 #[repr(u8)]

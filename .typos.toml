@@ -10,4 +10,6 @@ extend-exclude = [
   "froglight-item/src/generated/**/*.rs",
   "froglight-item/src/generated/**/*.rs",
   "froglight-registry/src/generated/*/*/*.rs",
+  # ---
+  "froglight-version/src/generated/**/*.rs",
 ]

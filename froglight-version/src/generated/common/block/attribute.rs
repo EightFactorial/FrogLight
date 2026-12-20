@@ -1,7 +1,14 @@
 //! Block attributes for all [`Version`](froglight_common::version::Version)s.
-//! 
+//!
 //! @generated
-#![allow(non_camel_case_types, reason = "Generated code")]
+#![allow(
+    clippy::unreadable_literal,
+    clippy::wildcard_imports,
+    non_camel_case_types,
+    reason = "Generated code"
+)]
+
+use froglight_block::block::*;
 
 generate! {
     @attributes

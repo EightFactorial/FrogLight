@@ -1,6 +1,7 @@
 //! Biome attributes for all [`Version`](froglight_common::version::Version)s.
 //!
 //! @generated
+#![allow(clippy::unreadable_literal, clippy::wildcard_imports, reason = "Generated code")]
 
 use alloc::{string::String, vec::Vec};
 

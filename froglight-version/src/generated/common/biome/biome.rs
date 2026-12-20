@@ -1,6 +1,9 @@
 //! Biome types for all [`Version`](froglight_common::version::Version)s.
-//! 
+//!
 //! @generated
+#![allow(clippy::unreadable_literal, clippy::wildcard_imports, reason = "Generated code")]
+
+use froglight_biome::biome::*;
 
 generate! {
     @biomes

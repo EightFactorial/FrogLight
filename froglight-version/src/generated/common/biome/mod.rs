@@ -108,8 +108,8 @@ macro_rules! generate {
                 $( => { $( $extra_ident { $( $extra_name : $extra_ty ),+ } ),+ } )?
             }
 
-            impl $crate::biome::AttributeType for $ident {
-                const IDENTIFIER: froglight_common::identifier::Identifier<'static> = froglight_common::identifier::Identifier::new_static($ident_lit);
+            impl AttributeType for $ident {
+                const IDENTIFIER: Identifierifier<'static> = Identifierifier::new_static($ident_lit);
 
                 #[inline]
                 fn from_attribute_data(data: serde_json::Value) -> Result<Self, serde_json::Error> {
@@ -166,14 +166,14 @@ macro_rules! generate {
             }
 
             #[automatically_derived]
-            impl PartialEq<$crate::biome::Biome> for $ident {
+            impl PartialEq<Biome> for $ident {
                 #[inline]
-                fn eq(&self, other: &$crate::biome::Biome) -> bool {
+                fn eq(&self, other: &Biome) -> bool {
                     other.is_biome::<$ident>()
                 }
             }
             #[automatically_derived]
-            impl PartialEq<$ident> for $crate::biome::Biome {
+            impl PartialEq<$ident> for Biome {
                 #[inline]
                 fn eq(&self, _: &$ident) -> bool {
                     self.is_biome::<$ident>()
@@ -182,9 +182,9 @@ macro_rules! generate {
         )*
 
         #[automatically_derived]
-        impl PartialEq<$crate::biome::Biome> for VanillaBiome {
+        impl PartialEq<Biome> for VanillaBiome {
             #[allow(unreachable_patterns, reason = "Nonexhaustive")]
-            fn eq(&self, other: &$crate::biome::Biome) -> bool {
+            fn eq(&self, other: &Biome) -> bool {
                 match self {
                     $(
                         VanillaBiome::$ident => other.is_biome::<$ident>(),
@@ -194,72 +194,55 @@ macro_rules! generate {
             }
         }
         #[automatically_derived]
-        impl PartialEq<VanillaBiome> for $crate::biome::Biome {
+        impl PartialEq<VanillaBiome> for Biome {
             #[inline]
             fn eq(&self, other: &VanillaBiome) -> bool {
-                PartialEq::<$crate::biome::Biome>::eq(other, self)
+                PartialEq::<Biome>::eq(other, self)
             }
         }
     };
 
     (@feature) => {};
 
-    (@version $version:ident, $($ident:ident => {
+    (@version $version:path, $($ident:ident => {
         ident: $string:literal,
         global: $global:literal,
         prop: { foliage: $foliage:literal, dry_foliage: $dry_foliage:literal, grass: $grass:literal, water: $water:literal, precip: $precip:literal, temp: $temp:literal, downfall: $downfall:literal },
         attr: { $(  $ty:ty : $tt:tt  ),* }
     }),*) => {
         $(
-            impl $crate::biome::BiomeType<$version> for $ident {
-                const METADATA: &'static $crate::biome::BiomeMetadata = {
-                    #[cfg(feature = "biome_data")]
-                    static ATTRIBUTES: $crate::version::LazyLock<$crate::biome::BiomeAttributeSet> = $crate::version::LazyLock::new(|| {
-                        $crate::biome::BiomeAttributeSet::new(alloc::vec![
-                            $(
-                                (<$ty as $crate::biome::AttributeType>::IDENTIFIER, facet_value::value!($tt))
-                            ),*
-                        ])
-                    });
-
-                    static METADATA: $crate::biome::BiomeMetadata = unsafe { $crate::biome::BiomeMetadata::new::<$ident, $version>(
-                        froglight_common::identifier::Ident::new_static($string),
-                        $crate::state::GlobalBiomeId::new($global),
+            impl BiomeType<$version> for $ident {
+                const METADATA: &'static BiomeMetadata = {
+                    static STATIC: BiomeMetadata = unsafe { BiomeMetadata::new::<$ident, $version>(
+                        Identifier::new_static($string),
+                        GlobalBiomeId::new($global),
 
                         $foliage, $dry_foliage, $grass, $water, $precip, $temp, $downfall,
 
-                        #[cfg(feature = "biome_data")]
-                        &ATTRIBUTES,
                     ) };
 
-                    &METADATA
+                    &STATIC
                 };
             }
         )*
 
-        $crate::version::version_implement! {
-            impl $crate::version::BiomeVersion => $version {
-                const BIOMES: $crate::storage::BiomeStorage;
-                fn new_biomes() => {
-                    static SLICE: &'static [&'static $crate::biome::BiomeMetadata] = &[
-                        $(<$ident as $crate::biome::BiomeType<$version>>::METADATA),*
-                    ];
+        impl BiomeVersion for $version {
+            const BIOMES: &'static ::froglight_platform::types::OnceLock<::froglight_biome::storage::BiomeStorage> = {
+                static STATIC: ::froglight_platform::types::OnceLock<::froglight_biome::storage::BiomeStorage> = ::froglight_platform::types::OnceLock::new();
+                &STATIC
+            };
 
-                    unsafe { $crate::storage::BiomeStorage::build::<Self>(SLICE) }
-                }
+            fn new_biomes() -> ::froglight_biome::storage::BiomeStorage {
+                static SLICE: &'static [&'static BiomeMetadata] = &[
+                    $(<$ident as BiomeType<$version>>::METADATA),*
+                ];
+
+                unsafe { ::froglight_biome::storage::BiomeStorage::build::<Self>(SLICE) }
             }
         }
     };
 }
 
-#[cfg(feature = "biome-data")]
-pub mod attribute;
+pub(crate) use generate;
+
 pub mod biome;
-
-// -------------------------------------------------------------------------------------------------
-// Note: The following modules are automatically @generated.
-
-#[cfg(feature = "v26_1")]
-mod v26_1;
-#[cfg(feature = "v26_2")]
-mod v26_2;

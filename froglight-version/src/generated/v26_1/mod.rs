@@ -4,6 +4,11 @@
 
 use froglight_common::prelude::*;
 
+#[cfg(feature = "biome")]
+pub mod biome;
+#[cfg(feature = "block")]
+pub mod block;
+
 /// Minecraft 26.1
 ///
 /// See the [Minecraft Wiki](https://minecraft.wiki/w/Java_Edition_26.1) for more details.

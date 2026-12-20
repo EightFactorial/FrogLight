@@ -6,7 +6,6 @@ extern crate alloc;
 extern crate std;
 
 pub mod block;
-pub mod generated;
 pub mod state;
 pub mod storage;
 pub mod version;
@@ -16,10 +15,6 @@ pub mod prelude {
 
     pub use crate::{
         block::{Block, BlockAttributes, BlockType},
-        generated::{
-            attribute as block_attribute,
-            block::{self, VanillaBlock},
-        },
         state::{GlobalBlockId, GlobalStateId, RelativeStateId},
         version::BlockVersion,
     };
