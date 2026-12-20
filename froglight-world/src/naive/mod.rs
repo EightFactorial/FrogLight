@@ -5,9 +5,9 @@ use core::{alloc::Allocator, fmt, ops::Range};
 
 use crate::{SECTION_HEIGHT, component::ChunkBlockPos, prelude::*, section::Section};
 
-#[cfg(feature = "froglight-biome")]
+#[cfg(feature = "world-data")]
 mod biome;
-#[cfg(feature = "froglight-block")]
+#[cfg(feature = "world-data")]
 mod block;
 
 pub(super) mod parse;

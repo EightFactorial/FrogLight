@@ -25,6 +25,7 @@ froglight-biome = { features = ["biome-data"], workspace = true }
 bit-vec = { workspace = true }
 froglight-common = { workspace = true }
 froglight-platform = { features = ["glam"], workspace = true }
+froglight-nbt = { workspace = true, optional = true }
 glam = { features = ["i32", "u8"], workspace = true }
 
 # Optional dependencies
@@ -32,7 +33,6 @@ bevy_ecs = { features = ["bevy_reflect"], workspace = true, optional = true }
 bevy_reflect = { features = ["glam"], workspace = true, optional = true }
 froglight-biome = { workspace = true, optional = true }
 froglight-block = { workspace = true, optional = true }
-froglight-registry-template = { workspace = true, optional = true }
 
 # --- Tests/Benchmarks ---
 
@@ -44,7 +44,10 @@ harness = false
 # --- Features ---
 
 [features]
-default = ["std"]
+default = ["world-data", "std"]
+
+# Add support for world data.
+world-data = ["dep:froglight-biome", "dep:froglight-block"]
 
 # Enable `bevy` support.
 bevy = [
@@ -59,8 +62,9 @@ serde = [
   "froglight-common/serde",
   "froglight-platform/serde",
   # ---
-  "froglight-biome/serde",
-  "froglight-block/serde",
+  "froglight-biome?/serde",
+  "froglight-block?/serde",
+  "froglight-nbt/serde",
 ]
 
 # Enable `libm` for `no_std` support.
@@ -76,14 +80,16 @@ std = [
   "bevy_ecs?/std",
   "bevy_reflect?/std",
   "bit-vec/std",
-  "froglight-biome/std",
-  "froglight-block/std",
+  "froglight-biome?/std",
+  "froglight-block?/std",
+  "froglight-nbt/std",
 ]
 # Enable optimizations using the nightly toolchain
 nightly = [
   "froglight-common/nightly",
   "froglight-platform/nightly",
   # ---
-  "froglight-biome/nightly",
-  "froglight-block/nightly",
+  "froglight-biome?/nightly",
+  "froglight-block?/nightly",
+  "froglight-nbt/nightly",
 ]

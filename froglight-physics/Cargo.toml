@@ -22,10 +22,7 @@ froglight-block = { workspace = true }
 froglight-entity = { workspace = true }
 froglight-math = { workspace = true }
 froglight-platform = { features = ["glam", "parking_lot"], workspace = true }
-froglight-world = { features = [
-  "froglight-biome",
-  "froglight-block",
-], workspace = true }
+froglight-world = { features = ["world-data"], workspace = true }
 
 # Optional dependencies
 bevy_app = { features = ["bevy_reflect"], workspace = true, optional = true }

@@ -6,7 +6,7 @@ extern crate alloc;
 #[cfg(feature = "std")]
 extern crate std;
 
-#[cfg(all(feature = "froglight-biome", feature = "froglight-block"))]
+#[cfg(feature = "world-data")]
 pub mod chunk;
 pub mod component;
 pub mod naive;
@@ -29,7 +29,7 @@ const SECTION_VOLUME: u16 = SECTION_LENGTH as u16 * SECTION_WIDTH as u16 * SECTI
 pub mod prelude {
     //! Re-exports of common types, traits, and macros.
 
-    #[cfg(all(feature = "froglight-biome", feature = "froglight-block"))]
+    #[cfg(feature = "world-data")]
     pub use crate::chunk::{Chunk, SharedChunk};
     pub use crate::{
         component::{BlockPos, BlockPosIter, ChunkPos},

@@ -36,7 +36,7 @@ froglight-registry = { workspace = true }
 froglight-snbt = { workspace = true }
 froglight-text = { workspace = true }
 froglight-version = { features = ["all"], workspace = true }
-froglight-world = { workspace = true }
+froglight-world = { features = ["world-data"], workspace = true }
 
 # Optional dependencies
 bevy_app = { workspace = true, optional = true }
