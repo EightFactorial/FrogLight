@@ -79,7 +79,7 @@ struct BotPlugin;
 
 const ADDRESS: SocketAddr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 25565);
 const USERNAME: &str = "FrogBot";
-type Version = V26_1;
+type Version = v26_1::V26_1;
 
 impl Plugin for BotPlugin {
     fn build(&self, app: &mut App) {
@@ -650,7 +650,7 @@ impl BotPlugin {
                     {
                         let identifier = entity_ref
                             .get::<EntityBundle>()
-                            .map_or("<unknown>", |bundle| bundle.metadata().identifier());
+                            .map_or("<unknown>", |bundle| bundle.metadata().identifier().as_str());
                         info!("Despawning Entity {entity} ({}) as \"{identifier}\"", entity_id.into_inner());
 
                         commands.entity(entity).despawn();

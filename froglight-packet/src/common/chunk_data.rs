@@ -3,22 +3,14 @@
 use alloc::vec::Vec;
 use core::fmt::Debug;
 
-use froglight_biome::prelude::BiomeVersion;
-use froglight_block::prelude::BlockVersion;
-#[cfg(feature = "facet")]
-use froglight_facet as mc;
+use froglight_biome::prelude::*;
+use froglight_block::prelude::*;
 use froglight_nbt::prelude::IndexedNbtCow;
-use froglight_world::{
-    component::ChunkBlockPos,
-    naive::ParseError,
-    prelude::{Chunk, NaiveChunk},
-};
+use froglight_protocol::Var;
+use froglight_world::{component::ChunkBlockPos, naive::ParseError, prelude::*};
 
 /// Raw chunk data.
 #[derive(Debug, Clone, PartialEq)]
-#[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
-#[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub struct RawChunkData {
     /// The chunk's height maps.
     pub heightmaps: Vec<RawHeightMapData>,
@@ -30,29 +22,21 @@ pub struct RawChunkData {
 
 /// Raw height map data.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
-#[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq, Hash))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub struct RawHeightMapData {
     /// The type of height map.
-    #[cfg_attr(feature = "facet", facet(mc::variable))]
-    pub kind: u32,
+    pub kind: Var<u32>,
     /// The height map data.
     pub data: Vec<u64>,
 }
 
 /// Raw entity data.
 #[derive(Debug, Clone, PartialEq)]
-#[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
-#[cfg_attr(feature = "bevy", reflect(opaque, Debug, Clone, PartialEq))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub struct RawEntityData {
     /// The position of the block entity.
-    #[cfg_attr(feature = "facet", facet(mc::with = ChunkBlockPos::WITH_PACKED))]
+    // #[cfg_attr(feature = "facet", facet(mc::with = ChunkBlockPos::WITH_PACKED))]
     pub position: ChunkBlockPos,
     /// The type of block entity.
-    #[cfg_attr(feature = "facet", facet(mc::variable))]
-    pub kind: u32,
+    pub kind: Var<u32>,
     /// The block entity's NBT data.
     pub nbt: IndexedNbtCow<'static>,
 }

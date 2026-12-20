@@ -28,7 +28,6 @@ froglight-platform = { features = [
   "variadics_please",
 ], workspace = true }
 froglight-registry-template = { workspace = true }
-hashify = { workspace = true }
 
 # Optional dependencies
 serde = { workspace = true, optional = true }

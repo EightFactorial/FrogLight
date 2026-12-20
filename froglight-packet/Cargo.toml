@@ -18,42 +18,27 @@ workspace = true
 # --- Dependencies ---
 
 [dependencies]
-froglight-biome = { workspace = true }
-froglight-block = { workspace = true }
-froglight-common = { features = ["alloc"], workspace = true }
-froglight-entity = { workspace = true }
-froglight-nbt = { workspace = true }
-froglight-math = { workspace = true }
-froglight-platform = { features = ["indexmap", "uuid"], workspace = true }
-froglight-player = { workspace = true }
-froglight-world = { workspace = true }
+froglight-biome = { features = ["serde"], workspace = true }
+froglight-block = { features = ["serde"], workspace = true }
+froglight-common = { features = ["alloc", "serde"], workspace = true }
+froglight-entity = { features = ["serde"], workspace = true }
+froglight-math = { features = ["serde"], workspace = true }
+froglight-nbt = { features = ["serde"], workspace = true }
+froglight-platform = { features = ["indexmap", "serde"], workspace = true }
+froglight-player = { features = ["serde"], workspace = true }
+froglight-protocol = { workspace = true }
 froglight-version = { features = ["all"], workspace = true }
+froglight-world = { features = ["serde"], workspace = true }
+serde = { features = ["derive"], workspace = true }
 uuid = { workspace = true }
 
 # Optional dependencies
 tracing = { workspace = true, optional = true }
-serde = { workspace = true, optional = true }
 
 # --- Features ---
 
 [features]
-default = ["serde", "std"]
-
-# Enable `serde` support.
-serde = [
-  "dep:serde",
-  "froglight-biome/serde",
-  "froglight-block/serde",
-  "froglight-common/serde",
-  "froglight-entity/serde",
-  "froglight-nbt/serde",
-  "froglight-math/serde",
-  "froglight-platform/serde",
-  "froglight-player/serde",
-  "froglight-world/serde",
-  "froglight-math/serde",
-  "uuid/serde",
-]
+default = ["std"]
 
 # Enable `critical-section` for `no_std` support.
 critical-section = [
@@ -75,7 +60,9 @@ std = [
   "froglight-nbt/std",
   "froglight-platform/std",
   "froglight-player/std",
+  "froglight-protocol/std",
   "froglight-world/std",
+  "serde/std",
   "tracing?/std",
 ]
 # Enable optimizations using the nightly toolchain
@@ -87,6 +74,7 @@ nightly = [
   "froglight-nbt/nightly",
   "froglight-platform/nightly",
   "froglight-player/nightly",
+  "froglight-protocol/nightly",
   "froglight-world/nightly",
 ]
 

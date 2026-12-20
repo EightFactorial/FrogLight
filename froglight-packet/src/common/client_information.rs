@@ -3,18 +3,8 @@
 
 use alloc::string::String;
 
-#[cfg(feature = "bevy")]
-use bevy_reflect::{Reflect, std_traits::ReflectDefault};
-#[cfg(feature = "facet")]
-use facet::Facet;
-#[cfg(feature = "facet")]
-use froglight_facet::facet::prelude::*;
-
 /// Information about the client and player.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "bevy", derive(Reflect))]
-#[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq, Hash))]
-#[cfg_attr(feature = "facet", derive(Facet))]
 pub struct ClientInformation {
     /// The locale of the client, formatted like "en_us".
     pub language: String,
@@ -55,9 +45,6 @@ impl Default for ClientInformation {
 /// The visibility of chat messages.
 #[repr(u8)]
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "bevy", derive(Reflect))]
-#[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq, Hash))]
-#[cfg_attr(feature = "facet", derive(Facet))]
 pub enum ChatVisibility {
     #[default]
     Full,
@@ -68,9 +55,6 @@ pub enum ChatVisibility {
 /// The client's particle level.
 #[repr(u8)]
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "bevy", derive(Reflect))]
-#[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq, Hash))]
-#[cfg_attr(feature = "facet", derive(Facet))]
 pub enum ParticleStatus {
     #[default]
     All,
@@ -81,9 +65,6 @@ pub enum ParticleStatus {
 /// The player's main hand.
 #[repr(u8)]
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "bevy", derive(Reflect))]
-#[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq, Hash))]
-#[cfg_attr(feature = "facet", derive(Facet))]
 pub enum PlayerHand {
     /// The player is left-handed.
     Left,
@@ -94,10 +75,7 @@ pub enum PlayerHand {
 
 /// A bitfield representing the layers of a player's model.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "bevy", derive(Reflect))]
-#[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq, Hash))]
-#[cfg_attr(feature = "facet", derive(Facet))]
-#[cfg_attr(feature = "facet", facet(mc::with = ModelCustomization::WITH))]
+// #[cfg_attr(feature = "facet", facet(mc::with = ModelCustomization::WITH))]
 pub struct ModelCustomization {
     /// The cape layer of the player's model.
     pub cape: bool,
@@ -129,51 +107,51 @@ impl Default for ModelCustomization {
     }
 }
 
-#[cfg(feature = "facet")]
-impl FacetTemplate for ModelCustomization {
-    fn serialize(item: SerializeItem<'_, '_>, writer: &mut Writer<'_>) -> Result<(), WriterError> {
-        let value = item.get::<Self>()?;
-
-        let mut byte = 0u8;
-        if value.cape {
-            byte |= 0b0000_0001;
-        }
-        if value.jacket {
-            byte |= 0b0000_0010;
-        }
-        if value.left_sleeve {
-            byte |= 0b0000_0100;
-        }
-        if value.right_sleeve {
-            byte |= 0b0000_1000;
-        }
-        if value.left_pants {
-            byte |= 0b0001_0000;
-        }
-        if value.right_pants {
-            byte |= 0b0010_0000;
-        }
-        if value.hat {
-            byte |= 0b0100_0000;
-        }
-
-        writer.write_byte(byte)
-    }
-
-    fn deserialize<'facet, const BORROW: bool>(
-        item: DeserializeItem<'facet, BORROW>,
-        reader: &mut Reader<'_>,
-    ) -> Result<DeserializeItem<'facet, BORROW>, ReaderError> {
-        let byte = reader.read_byte()?;
-
-        item.set(Self {
-            cape: byte & 0b0000_0001 != 0,
-            jacket: byte & 0b0000_0010 != 0,
-            left_sleeve: byte & 0b0000_0100 != 0,
-            right_sleeve: byte & 0b0000_1000 != 0,
-            left_pants: byte & 0b0001_0000 != 0,
-            right_pants: byte & 0b0010_0000 != 0,
-            hat: byte & 0b0100_0000 != 0,
-        })
-    }
-}
+// #[cfg(feature = "facet")]
+// impl FacetTemplate for ModelCustomization {
+//     fn serialize(item: SerializeItem<'_, '_>, writer: &mut Writer<'_>) ->
+// Result<(), WriterError> {         let value = item.get::<Self>()?;
+//
+//         let mut byte = 0u8;
+//         if value.cape {
+//             byte |= 0b0000_0001;
+//         }
+//         if value.jacket {
+//             byte |= 0b0000_0010;
+//         }
+//         if value.left_sleeve {
+//             byte |= 0b0000_0100;
+//         }
+//         if value.right_sleeve {
+//             byte |= 0b0000_1000;
+//         }
+//         if value.left_pants {
+//             byte |= 0b0001_0000;
+//         }
+//         if value.right_pants {
+//             byte |= 0b0010_0000;
+//         }
+//         if value.hat {
+//             byte |= 0b0100_0000;
+//         }
+//
+//         writer.write_byte(byte)
+//     }
+//
+//     fn deserialize<'facet, const BORROW: bool>(
+//         item: DeserializeItem<'facet, BORROW>,
+//         reader: &mut Reader<'_>,
+//     ) -> Result<DeserializeItem<'facet, BORROW>, ReaderError> {
+//         let byte = reader.read_byte()?;
+//
+//         item.set(Self {
+//             cape: byte & 0b0000_0001 != 0,
+//             jacket: byte & 0b0000_0010 != 0,
+//             left_sleeve: byte & 0b0000_0100 != 0,
+//             right_sleeve: byte & 0b0000_1000 != 0,
+//             left_pants: byte & 0b0001_0000 != 0,
+//             right_pants: byte & 0b0010_0000 != 0,
+//             hat: byte & 0b0100_0000 != 0,
+//         })
+//     }
+// }
