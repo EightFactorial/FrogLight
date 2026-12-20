@@ -106,7 +106,7 @@ impl EntityBundle {
     /// Get the string identifier of this entity.
     #[inline]
     #[must_use]
-    pub const fn identifier(&self) -> &'static Ident { self.reference.identifier() }
+    pub const fn identifier(&self) -> Identifier<'static> { self.reference.identifier() }
 
     /// Get the [`EntityMetadata`] of this entity.
     #[inline]
@@ -205,7 +205,7 @@ impl PartialEq for EntityBundle {
 impl fmt::Display for EntityBundle {
     #[inline]
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        fmt::Display::fmt(self.identifier(), f)
+        fmt::Display::fmt(&self.identifier(), f)
     }
 }
 

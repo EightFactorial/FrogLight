@@ -1,11 +1,6 @@
-//! The [`Version`] trait and generated versions.
-#![allow(clippy::unreadable_literal, reason = "Generated code")]
-#![allow(unused_imports, unreachable_pub, reason = "Triggered if no features are enabled")]
+//! The [`Version`] trait.
 
 use core::{fmt::Debug, hash::Hash};
-
-mod generated;
-pub use generated::*;
 
 /// A version.
 pub trait Version: Debug + Default + Copy + Eq + Hash + Send + Sync + 'static {

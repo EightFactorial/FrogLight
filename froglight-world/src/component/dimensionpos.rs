@@ -9,7 +9,7 @@ use core::ops::{Add, Sub};
 use bevy_reflect::Reflect;
 #[cfg(all(feature = "bevy", feature = "serde"))]
 use bevy_reflect::{ReflectDeserialize, ReflectSerialize};
-use froglight_common::prelude::Identifier;
+use froglight_common::prelude::*;
 #[cfg(feature = "serde")]
 use froglight_platform::crates::serde::{Deserialize, Serialize};
 

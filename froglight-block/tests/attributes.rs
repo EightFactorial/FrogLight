@@ -29,7 +29,7 @@ impl BlockType<TestVersion> for Air {
 
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[];
     const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(0);
-    const IDENTIFIER: &'static Ident = Ident::new_static("test:air");
+    const IDENTIFIER: Identifier<'static> = ident!("test:air");
     const METADATA: &'static BlockMetadata =
         TestVersion::BLOCKS.get_block_by_id(GlobalBlockId::new(0)).unwrap().metadata();
 
@@ -48,7 +48,7 @@ impl BlockType<TestVersion> for Stone {
 
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[];
     const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(0);
-    const IDENTIFIER: &'static Ident = Ident::new_static("test:stone");
+    const IDENTIFIER: Identifier<'static> = ident!("test:stone");
     const METADATA: &'static BlockMetadata =
         TestVersion::BLOCKS.get_block_by_id(GlobalBlockId::new(1)).unwrap().metadata();
 }
@@ -61,7 +61,7 @@ impl BlockType<TestVersion> for Dirt {
 
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[];
     const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(0);
-    const IDENTIFIER: &'static Ident = Ident::new_static("test:dirt");
+    const IDENTIFIER: Identifier<'static> = ident!("test:dirt");
     const METADATA: &'static BlockMetadata =
         TestVersion::BLOCKS.get_block_by_id(GlobalBlockId::new(2)).unwrap().metadata();
 }
@@ -76,7 +76,7 @@ impl BlockType<TestVersion> for Grass {
 
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[("snowy", TypeId::of::<Snowy>())];
     const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(1);
-    const IDENTIFIER: &'static Ident = Ident::new_static("test:grass");
+    const IDENTIFIER: Identifier<'static> = ident!("test:grass");
     const METADATA: &'static BlockMetadata =
         TestVersion::BLOCKS.get_block_by_id(GlobalBlockId::new(3)).unwrap().metadata();
 }
@@ -107,8 +107,8 @@ impl BlockVersion for TestVersion {
         &STATIC
     };
 
-    fn resolve_block_identifier(ident: &Ident) -> Option<&'static BlockMetadata> {
-        match ident.as_str() {
+    fn resolve_block_identifier(ident: &str) -> Option<&'static BlockMetadata> {
+        match ident {
             "test:air" => Some(Air::METADATA),
             "test:stone" => Some(Stone::METADATA),
             "test:dirt" => Some(Dirt::METADATA),

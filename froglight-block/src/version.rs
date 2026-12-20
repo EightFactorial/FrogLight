@@ -17,5 +17,5 @@ pub trait BlockVersion: Version {
 
     /// Resolve a [`BlockMetadata`] it's [`Ident`].
     #[must_use]
-    fn resolve_block_identifier(ident: &Ident) -> Option<&'static BlockMetadata>;
+    fn resolve_block_identifier(ident: &str) -> Option<&'static BlockMetadata>;
 }

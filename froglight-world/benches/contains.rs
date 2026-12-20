@@ -23,7 +23,6 @@ use froglight_world::{
     naive::{NaiveChunk, storage::ChunkStorage},
     section::{Section, SectionData, SectionPalette},
 };
-use smallvec::SmallVec;
 
 fn main() { divan::main() }
 
@@ -93,7 +92,7 @@ fn contains_vector_best(b: Bencher) {
         @blocks
         SectionData::new_unchecked(
             1,
-            SectionPalette::Vector(SmallVec::from_vec(vec![0, 1])),
+            SectionPalette::Vector(vec![0, 1]),
             BitVec::from_bytes_general(&[0; 4096]),
         )
     };
@@ -110,7 +109,7 @@ fn contains_vector_best_iter(b: Bencher) {
         @blocks
         SectionData::new_unchecked(
             1,
-            SectionPalette::Vector(SmallVec::from_vec(vec![0, 1])),
+            SectionPalette::Vector(vec![0, 1]),
             BitVec::from_bytes_general(&[0; 4096]),
         )
     };
@@ -127,7 +126,7 @@ fn contains_vector_pass(b: Bencher) {
         @blocks
         SectionData::new_unchecked(
             1,
-            SectionPalette::Vector(SmallVec::from_vec(vec![0])),
+            SectionPalette::Vector(vec![0]),
             BitVec::from_bytes_general(&[0; 4096]),
         )
     };
@@ -144,7 +143,7 @@ fn contains_vector_worst_iter(b: Bencher) {
         @blocks
         SectionData::new_unchecked(
             1,
-            SectionPalette::Vector(SmallVec::from_vec(vec![0, 1])),
+            SectionPalette::Vector(vec![0, 1]),
             BitVec::from_bytes_general(&[0; 4096]),
         )
     };
@@ -161,7 +160,7 @@ fn contains_vector_worst(b: Bencher) {
         @blocks
         SectionData::new_unchecked(
             1,
-            SectionPalette::Vector(SmallVec::from_vec(vec![0, 1])),
+            SectionPalette::Vector(vec![0, 1]),
             BitVec::from_bytes_general(&[0; 4096]),
         )
     };
@@ -263,7 +262,7 @@ impl BiomeType<TestVersion> for Plains {
     const METADATA: &'static BiomeMetadata = {
         static STATIC: BiomeMetadata = unsafe {
             BiomeMetadata::new::<Plains, TestVersion>(
-                Ident::new_static("test:plains"),
+                ident!("test:plains"),
                 GlobalBiomeId::new(0),
                 0,
                 0,
@@ -289,7 +288,7 @@ impl BiomeType<TestVersion> for Forest {
     const METADATA: &'static BiomeMetadata = {
         static STATIC: BiomeMetadata = unsafe {
             BiomeMetadata::new::<Forest, TestVersion>(
-                Ident::new_static("test:forest"),
+                ident!("test:forest"),
                 GlobalBiomeId::new(1),
                 0,
                 0,
@@ -375,7 +374,7 @@ impl BlockType<TestVersion> for Air {
 
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[];
     const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(0);
-    const IDENTIFIER: &'static Ident = Ident::new_static("test:air");
+    const IDENTIFIER: Identifier<'static> = ident!("test:air");
     const METADATA: &'static BlockMetadata =
         TestVersion::BLOCKS.get_block_by_id(GlobalBlockId::new(0)).unwrap().metadata();
 
@@ -396,7 +395,7 @@ impl BlockType<TestVersion> for Stone {
 
     const ATTRDATA: &'static [(&'static str, TypeId)] = &[];
     const DEFAULT_STATE: RelativeStateId = RelativeStateId::new(0);
-    const IDENTIFIER: &'static Ident = Ident::new_static("test:stone");
+    const IDENTIFIER: Identifier<'static> = ident!("test:stone");
     const METADATA: &'static BlockMetadata =
         TestVersion::BLOCKS.get_block_by_id(GlobalBlockId::new(1)).unwrap().metadata();
 }
@@ -416,8 +415,8 @@ impl BlockVersion for TestVersion {
         &STATIC
     };
 
-    fn resolve_block_identifier(ident: &Ident) -> Option<&'static BlockMetadata> {
-        match ident.as_str() {
+    fn resolve_block_identifier(ident: &str) -> Option<&'static BlockMetadata> {
+        match ident {
             "test:air" => Some(Air::METADATA),
             "test:stone" => Some(Stone::METADATA),
             _ => None,

@@ -19,7 +19,7 @@ use crate::{
 /// Metadata about an entity type.
 pub struct EntityMetadata {
     /// The string identifier of the entity.
-    identifier: &'static Ident,
+    identifier: Identifier<'static>,
     /// The [`GlobalEntityId`] assigned to this entity.
     global_id: GlobalEntityId,
     /// The default [`EntityDataSet`] for this entity type.
@@ -51,7 +51,7 @@ impl EntityMetadata {
     #[allow(clippy::too_many_arguments, reason = "Yes")]
     #[allow(clippy::type_complexity, reason = "Function pointers")]
     pub const unsafe fn new<E: EntityType<V>, V: EntityVersion>(
-        identifier: &'static Ident,
+        identifier: Identifier<'static>,
         global_id: GlobalEntityId,
         size: [f32; 2],
         eye_height: f32,
@@ -77,7 +77,7 @@ impl EntityMetadata {
     /// Get the string identifier of this entity type.
     #[inline]
     #[must_use]
-    pub const fn identifier(&self) -> &'static Ident { self.identifier }
+    pub const fn identifier(&self) -> Identifier<'_> { self.identifier.reborrow() }
 
     /// Get the [`GlobalEntityId`] of this entity type.
     #[must_use]

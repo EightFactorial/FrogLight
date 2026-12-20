@@ -3,7 +3,7 @@ use core::fmt;
 
 #[cfg(feature = "bevy")]
 use bevy_reflect::{Reflect, std_traits::ReflectDefault};
-use froglight_common::prelude::Ident;
+use froglight_common::prelude::*;
 use froglight_item::item::Item;
 use froglight_platform::types::OnceLock;
 
@@ -86,7 +86,7 @@ impl GlobalInventory {
 }
 
 impl MenuType for GlobalInventory {
-    const IDENTIFIER: &'static Ident = Ident::new_static("froglight:global");
+    const IDENTIFIER: Identifier<'static> = ident!("froglight:global");
 
     fn get_slot(slot: u32, storage: &InventoryStorage) -> Result<&Item, InventoryError> {
         let global = GlobalInventory::get_global().ok_or(InventoryError::NotReady)?;
@@ -120,7 +120,7 @@ impl MenuType for GlobalInventory {
         Err(InventoryError::InvalidSlot)
     }
 
-    fn set_state(state: &Ident, storage: &mut InventoryStorage) -> Result<(), InventoryError> {
+    fn set_state(state: &str, storage: &mut InventoryStorage) -> Result<(), InventoryError> {
         let global = GlobalInventory::get_global().ok_or(InventoryError::NotReady)?;
 
         let mut result = Ok(());

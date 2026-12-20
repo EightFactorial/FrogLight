@@ -18,9 +18,7 @@ workspace = true
 # --- Dependencies ---
 
 [dependencies]
-arcstr = { workspace = true }
-
-# Optional dependencies
+hipstr = { features = ["hip", "str"], workspace = true, optional = true }
 bevy_reflect = { workspace = true, optional = true }
 serde_core = { workspace = true, optional = true }
 
@@ -32,11 +30,11 @@ default = ["std"]
 # Enable `bevy` support.
 bevy = ["alloc", "dep:bevy_reflect"]
 # Enable `serde` support.
-serde = ["dep:serde_core", "arcstr/serde"]
+serde = ["dep:serde_core", "hipstr?/serde"]
 
 # Enable support for a global allocator
-alloc = ["serde_core?/alloc"]
+alloc = ["dep:hipstr", "serde_core?/alloc"]
 # Enable support for the standard library
-std = ["alloc", "bevy_reflect?/std", "serde_core?/std"]
+std = ["alloc", "bevy_reflect?/std", "hipstr?/std", "serde_core?/std"]
 # Enable optimizations using the nightly toolchain
 nightly = []

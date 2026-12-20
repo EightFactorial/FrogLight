@@ -14,7 +14,7 @@ use crate::{
 /// Metadata about an item type.
 pub struct ItemMetadata {
     /// The string identifier of the item.
-    identifier: &'static Ident,
+    identifier: Identifier<'static>,
     /// The [`GlobalItemId`] assigned to this item.
     global_id: GlobalItemId,
 
@@ -36,7 +36,7 @@ impl ItemMetadata {
     /// [`ItemStorage`](crate::storage::ItemStorage) it will be used in.
     #[must_use]
     pub const unsafe fn new<I: ItemType<V>, V: ItemVersion>(
-        identifier: &'static Ident,
+        identifier: Identifier<'static>,
         global_id: GlobalItemId,
         default_data: ComponentData,
     ) -> Self {
@@ -52,7 +52,7 @@ impl ItemMetadata {
     /// Get the string identifier of this item.
     #[inline]
     #[must_use]
-    pub const fn identifier(&self) -> &'static Ident { self.identifier }
+    pub const fn identifier(&self) -> Identifier<'_> { self.identifier.reborrow() }
 
     /// Get the [`GlobalItemId`] of this item.
     #[inline]

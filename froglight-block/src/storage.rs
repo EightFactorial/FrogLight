@@ -2,8 +2,6 @@
 
 use core::any::TypeId;
 
-use froglight_common::prelude::*;
-
 use crate::{
     block::{Block, BlockMetadata},
     prelude::BlockVersion,
@@ -14,7 +12,7 @@ use crate::{
 #[derive(Debug, Clone)]
 pub struct BlockStorage {
     version: TypeId,
-    ident_fn: fn(&Ident) -> Option<&'static BlockMetadata>,
+    ident_fn: fn(&str) -> Option<&'static BlockMetadata>,
     indexes: &'static [GlobalBlockId],
     metadata: &'static [BlockMetadata],
 }
@@ -91,7 +89,7 @@ impl BlockStorage {
     ///
     /// This is typically used by the inventory and registry.
     #[must_use]
-    pub fn get_block_by_identifier(&self, identifier: &Ident) -> Option<Block> {
+    pub fn get_block_by_identifier(&self, identifier: &str) -> Option<Block> {
         (self.ident_fn)(identifier)
             .and_then(|meta| Block::try_new_from_metadata(meta.state_default(), meta))
     }

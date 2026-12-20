@@ -76,6 +76,7 @@ bevy = [
   "froglight-platform/bevy",
   "froglight-player/bevy",
   "froglight-text/bevy",
+  "froglight-version/bevy",
   "froglight-world/bevy",
 ]
 # Enable networking support.

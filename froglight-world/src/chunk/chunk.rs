@@ -9,7 +9,6 @@ use bevy_ecs::{component::Component, reflect::ReflectComponent};
 use bevy_reflect::Reflect;
 use froglight_biome::{prelude::*, storage::BiomeStorage};
 use froglight_block::{prelude::*, storage::BlockStorage};
-use froglight_common::prelude::*;
 
 use crate::{
     component::ChunkBlockPos,
@@ -263,7 +262,7 @@ impl Chunk {
 
         // Fallback to `minecraft:plains`, which is usually `0`.
         let fallback = new
-            .get_biome_by_identifier(Ident::new_static("minecraft:plains"))
+            .get_biome_by_identifier("minecraft:plains")
             .map_or(0, |biome| biome.global_id().into_inner());
 
         let mut cache = Vec::<(u32, u32)>::with_capacity(4);
@@ -326,7 +325,7 @@ impl Chunk {
 
         // Fallback to `minecraft:stone`, which is usually `1`.
         let fallback = new_b
-            .get_block_by_identifier(Ident::new_static("minecraft:stone"))
+            .get_block_by_identifier("minecraft:stone")
             .map_or(1, |biome| biome.global_id().into_inner());
 
         let mut cache = Vec::<(u32, u32)>::with_capacity(4);

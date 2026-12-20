@@ -70,7 +70,7 @@ impl Item {
     /// Get the string identifier of this item.
     #[inline]
     #[must_use]
-    pub const fn identifier(&self) -> &'static Ident { self.reference.identifier() }
+    pub const fn identifier(&self) -> Identifier<'static> { self.reference.identifier() }
 
     /// Get the [`ItemMetadata`] of this item.
     #[inline]

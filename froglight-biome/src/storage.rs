@@ -15,7 +15,7 @@ use crate::{
 #[derive(Debug, Clone)]
 pub struct BiomeStorage {
     version: TypeId,
-    metadata: IndexMap<&'static Ident, &'static BiomeMetadata>,
+    metadata: IndexMap<Identifier<'static>, &'static BiomeMetadata>,
 }
 
 impl BiomeStorage {
@@ -91,7 +91,7 @@ impl BiomeStorage {
     ///
     /// This is typically used by the registry.
     #[must_use]
-    pub fn get_biome_by_identifier(&self, identifier: &Ident) -> Option<Biome> {
+    pub fn get_biome_by_identifier(&self, identifier: &str) -> Option<Biome> {
         if let Some(meta) = self.metadata.get(identifier) {
             Some(Biome::new_from(meta))
         } else {
@@ -108,14 +108,14 @@ impl BiomeStorage {
     /// Get the [`IndexMap`] metadata of this [`BiomeStorage`].
     #[inline]
     #[must_use]
-    pub const fn metadata(&self) -> &IndexMap<&'static Ident, &'static BiomeMetadata> {
+    pub const fn metadata(&self) -> &IndexMap<Identifier<'static>, &'static BiomeMetadata> {
         &self.metadata
     }
 
     /// Get the mutable [`IndexMap`] metadata of this [`BiomeStorage`].
     #[inline]
     #[must_use]
-    pub fn metadata_mut(&mut self) -> &mut IndexMap<&'static Ident, &'static BiomeMetadata> {
+    pub fn metadata_mut(&mut self) -> &mut IndexMap<Identifier<'static>, &'static BiomeMetadata> {
         &mut self.metadata
     }
 }

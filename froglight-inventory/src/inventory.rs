@@ -78,7 +78,7 @@ impl Inventory {
     ///
     /// Returns an error if the state cannot be set.
     #[inline]
-    pub fn set_state(&mut self, state: &Ident) -> Result<(), InventoryError> {
+    pub fn set_state(&mut self, state: &str) -> Result<(), InventoryError> {
         self.group.set_state(state, &mut self.storage)
     }
 
@@ -89,7 +89,7 @@ impl Inventory {
     /// This is only useful for debugging purposes.
     #[inline]
     #[must_use]
-    pub fn group_identifier(inv: &Inventory) -> &'static Ident { inv.group.identifier() }
+    pub fn group_identifier(inv: &Inventory) -> Identifier<'static> { inv.group.identifier() }
 
     /// Get the [`TypeId`] of this inventory's [`MenuGroup`].
     ///

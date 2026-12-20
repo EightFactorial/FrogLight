@@ -101,7 +101,7 @@ impl Block {
     /// Get the string identifier of this block.
     #[inline]
     #[must_use]
-    pub const fn identifier(&self) -> &'static Ident { self.metadata.identifier() }
+    pub const fn identifier(&self) -> Identifier<'static> { self.metadata.identifier() }
 
     /// Get the [`BlockMetadata`] of this block.
     #[inline]
@@ -160,7 +160,7 @@ impl Block {
         }
 
         // Try the block with a matching identifier and type.
-        if let Some(mut block) = blocks.get_block_by_identifier(self.identifier())
+        if let Some(mut block) = blocks.get_block_by_identifier(&self.identifier())
             && self.block_ty() == block.block_ty()
         {
             self.apply_attributes_to(&mut block);
@@ -170,7 +170,7 @@ impl Block {
         // Otherwise, iterate over all blocks for a matching type.
         blocks.metadata().iter().find_map(|meta| {
             if self.block_ty() == meta.block_ty() {
-                blocks.get_block_by_identifier(meta.identifier())
+                blocks.get_block_by_identifier(&meta.identifier())
             } else {
                 None
             }
@@ -311,7 +311,7 @@ impl hash::Hash for Block {
 impl fmt::Display for Block {
     #[inline]
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        fmt::Display::fmt(self.identifier(), f)
+        fmt::Display::fmt(&self.identifier(), f)
     }
 }
 
@@ -337,7 +337,7 @@ pub trait BlockType<V: BlockVersion>: 'static {
     const METADATA: &'static BlockMetadata;
 
     /// The identifier of this block type.
-    const IDENTIFIER: &'static Ident;
+    const IDENTIFIER: Identifier<'static>;
     /// The default [`RelativeStateId`] for this block type.
     const DEFAULT_STATE: RelativeStateId;
 
@@ -379,7 +379,7 @@ pub trait BlockType<V: BlockVersion>: 'static {
 /// Metadata about a block type.
 pub struct BlockMetadata {
     /// The string identifier of the block.
-    identifier: &'static Ident,
+    identifier: Identifier<'static>,
     /// The  [`GlobalBlockId`] of this block.
     block_id: GlobalBlockId,
     /// The lowest [`GlobalStateId`] assigned to this block.
@@ -431,7 +431,7 @@ impl BlockMetadata {
     /// Get the string identifier of this block.
     #[inline]
     #[must_use]
-    pub const fn identifier(&self) -> &'static Ident { self.identifier }
+    pub const fn identifier(&self) -> Identifier<'_> { self.identifier.reborrow() }
 
     /// Get the behavior of this block.
     #[inline]
@@ -598,7 +598,7 @@ impl hash::Hash for BlockMetadata {
 impl fmt::Display for BlockMetadata {
     #[inline]
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        fmt::Display::fmt(self.identifier(), f)
+        fmt::Display::fmt(&self.identifier(), f)
     }
 }
 

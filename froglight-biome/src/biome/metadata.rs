@@ -9,7 +9,7 @@ use crate::{biome::BiomeType, state::GlobalBiomeId, version::BiomeVersion};
 /// Metadata about a biome type.
 pub struct BiomeMetadata {
     /// The string identifier of the biome.
-    identifier: &'static Ident,
+    identifier: Identifier<'static>,
     /// The [`GlobalBiomeId`] assigned to this biome.
     global_id: GlobalBiomeId,
 
@@ -48,7 +48,7 @@ impl BiomeMetadata {
     #[must_use]
     #[expect(clippy::too_many_arguments, reason = "Yes")]
     pub const unsafe fn new<B: BiomeType<V>, V: BiomeVersion>(
-        identifier: &'static Ident,
+        identifier: Identifier<'static>,
         global_id: GlobalBiomeId,
         foliage_color: u32,
         dry_foliage_color: u32,
@@ -82,7 +82,7 @@ impl BiomeMetadata {
     /// Get the string identifier of this biome.
     #[inline]
     #[must_use]
-    pub const fn identifier(&self) -> &'static Ident { self.identifier }
+    pub const fn identifier(&self) -> Identifier<'_> { self.identifier.reborrow() }
 
     /// Get the [`GlobalBiomeId`] of this biome.
     #[inline]

@@ -14,16 +14,16 @@ pub use global::GlobalInventory;
 use crate::storage::InventoryStorage;
 
 /// Generic [`MenuGroup`] data.
-#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "bevy", derive(Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Clone, opaque))]
 pub struct MenuGroup {
-    identifier: &'static Ident,
+    identifier: Identifier<'static>,
     type_id: TypeId,
 
     get_slot_fn: fn(u32, &InventoryStorage) -> Result<&Item, InventoryError>,
     set_slot_fn: fn(u32, &Item, &mut InventoryStorage) -> Result<Item, InventoryError>,
-    set_state_fn: fn(&Ident, &mut InventoryStorage) -> Result<(), InventoryError>,
+    set_state_fn: fn(&str, &mut InventoryStorage) -> Result<(), InventoryError>,
 }
 
 impl MenuGroup {
@@ -43,7 +43,7 @@ impl MenuGroup {
     /// Get the [`Identifier`] of this group.
     #[inline]
     #[must_use]
-    pub const fn identifier(&self) -> &'static Ident { self.identifier }
+    pub const fn identifier(&self) -> Identifier<'_> { self.identifier.reborrow() }
 
     /// Get the [`TypeId`] of this group.
     #[inline]
@@ -87,7 +87,7 @@ impl MenuGroup {
     #[inline]
     pub fn set_state(
         &self,
-        state: &Ident,
+        state: &str,
         storage: &mut InventoryStorage,
     ) -> Result<(), InventoryError> {
         (self.set_state_fn)(state, storage)
@@ -105,7 +105,7 @@ impl fmt::Debug for MenuGroup {
 /// A trait for inventory menus.
 pub trait MenuType: 'static {
     /// The menu's unique identifier.
-    const IDENTIFIER: &'static Ident;
+    const IDENTIFIER: Identifier<'static>;
     /// The menu's [`MenuGroup`] instance.
     const MENU_GROUP: &'static MenuGroup = &const { MenuGroup::new::<Self>() };
 
@@ -133,7 +133,7 @@ pub trait MenuType: 'static {
     /// # Errors
     ///
     /// Returns an error if the state cannot be set.
-    fn set_state(state: &Ident, storage: &mut InventoryStorage) -> Result<(), InventoryError>;
+    fn set_state(state: &str, storage: &mut InventoryStorage) -> Result<(), InventoryError>;
 }
 
 /// An error that can occur when interacting with an inventory.

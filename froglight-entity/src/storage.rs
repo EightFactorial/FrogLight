@@ -2,7 +2,7 @@
 
 use core::any::TypeId;
 
-use froglight_common::identifier::Ident;
+use froglight_common::prelude::*;
 use froglight_platform::{crates::indexmap::map::Entry, types::IndexMap};
 
 use crate::{
@@ -14,7 +14,7 @@ use crate::{
 #[derive(Debug, Clone)]
 pub struct EntityStorage {
     version: TypeId,
-    metadata: IndexMap<&'static Ident, &'static EntityMetadata>,
+    metadata: IndexMap<Identifier<'static>, &'static EntityMetadata>,
 }
 
 impl EntityStorage {
@@ -87,7 +87,7 @@ impl EntityStorage {
     ///
     /// This is typically used by the registry.
     #[must_use]
-    pub fn get_entity_by_identifier(&self, identifier: &Ident) -> Option<EntityBundle> {
+    pub fn get_entity_by_identifier(&self, identifier: &str) -> Option<EntityBundle> {
         self.metadata.get(identifier).map(|&meta| EntityBundle::new_from(meta))
     }
 
@@ -99,7 +99,7 @@ impl EntityStorage {
     /// Get the [`IndexMap`] metadata of this [`EntityStorage`].
     #[inline]
     #[must_use]
-    pub const fn metadata(&self) -> &IndexMap<&'static Ident, &'static EntityMetadata> {
+    pub const fn metadata(&self) -> &IndexMap<Identifier<'static>, &'static EntityMetadata> {
         &self.metadata
     }
 }

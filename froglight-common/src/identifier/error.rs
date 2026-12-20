@@ -4,7 +4,8 @@ use core::{error, fmt};
 /// [`Identifier`](crate::prelude::Identifier).
 #[derive(Debug, Clone, Copy)]
 pub enum IdentifierError {
-    /// The string has no namespace separator (`:`).
+    /// The string has no namespace separator (`:`),
+    /// but is otherwise valid.
     RequiresNamespace,
     /// The string either starts with, ends with,
     /// or contains more than one namespace separator (`:`).
@@ -14,17 +15,17 @@ pub enum IdentifierError {
 impl IdentifierError {
     /// Returns a static string describing the error.
     #[must_use]
-    pub const fn describe(&self) -> &'static str {
+    pub(super) const fn describe(self) -> &'static str {
         match self {
-            IdentifierError::RequiresNamespace => "identifier requires a namespace",
-            IdentifierError::Invalid => "invalid identifier",
+            IdentifierError::RequiresNamespace => "Invalid identifier: requires a namespace",
+            IdentifierError::Invalid => "Invalid identifier",
         }
     }
 }
 
 impl fmt::Display for IdentifierError {
     #[inline]
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "{}", self.describe()) }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str(self.describe()) }
 }
 
 impl error::Error for IdentifierError {}

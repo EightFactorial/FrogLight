@@ -40,7 +40,7 @@ impl Biome {
     /// Get the string identifier of this biome.
     #[inline]
     #[must_use]
-    pub const fn identifier(&self) -> &'static Ident { self.metadata.identifier() }
+    pub const fn identifier(&self) -> Identifier<'static> { self.metadata.identifier() }
 
     /// Get the [`BiomeMetadata`] of this biome.
     #[inline]
@@ -75,7 +75,7 @@ impl Biome {
         }
 
         // Try the biome with a matching identifier and type.
-        if let Some(biome) = biomes.get_biome_by_identifier(self.identifier())
+        if let Some(biome) = biomes.get_biome_by_identifier(&self.identifier())
             && self.biome_ty() == biome.biome_ty()
         {
             return Some(biome);

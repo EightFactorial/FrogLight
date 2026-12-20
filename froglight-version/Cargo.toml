@@ -22,6 +22,7 @@ froglight-common = { workspace = true }
 froglight-platform = { workspace = true }
 
 # Optional dependencies
+bevy_reflect = { workspace = true, optional = true }
 froglight-biome = { workspace = true, optional = true }
 froglight-block = { workspace = true, optional = true }
 froglight-entity = { workspace = true, optional = true }
@@ -43,6 +44,9 @@ entity = ["dep:froglight-entity"]
 item = ["dep:froglight-item"]
 # Enable `froglight-registry` support.
 registry = ["alloc", "dep:froglight-registry"]
+
+# Enable `bevy` support.
+bevy = ["dep:bevy_reflect"]
 
 # Enable `critical-section` for `no_std` support.
 critical-section = [
