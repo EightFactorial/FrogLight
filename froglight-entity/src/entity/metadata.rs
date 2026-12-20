@@ -1,5 +1,3 @@
-#[cfg(feature = "bevy")]
-use alloc::boxed::Box;
 use core::{
     any::TypeId,
     fmt::{self, Debug},
@@ -28,7 +26,7 @@ pub struct EntityMetadata {
 
     #[cfg(feature = "bevy")]
     #[allow(clippy::type_complexity, reason = "Function pointers")]
-    inspect_reflect: fn(&EntityDataSet, &mut dyn FnMut(Box<dyn Reflect>)),
+    inspect_reflect: fn(&EntityDataSet, &mut dyn FnMut(&dyn Reflect)),
 
     component_tys: &'static [TypeId],
     entity_ty: TypeId,
@@ -45,7 +43,7 @@ impl EntityMetadata {
     #[must_use]
     #[allow(clippy::too_many_arguments, reason = "Yes")]
     #[allow(clippy::type_complexity, reason = "Function pointers")]
-    pub const unsafe fn new<E: EntityType<V>, V: EntityVersion>(
+    pub const fn new<E: EntityType<V>, V: EntityVersion>(
         identifier: Identifier<'static>,
         global_id: GlobalEntityId,
         size: [f32; 2],
@@ -98,7 +96,7 @@ impl EntityMetadata {
     /// Inspect the entity's component data using [`Reflect`].
     #[inline]
     #[cfg(feature = "bevy")]
-    pub fn inspect_reflect(&self, dataset: &EntityDataSet, mut f: impl FnMut(Box<dyn Reflect>)) {
+    pub fn inspect_reflect<T: FnMut(&dyn Reflect)>(&self, dataset: &EntityDataSet, mut f: T) {
         (self.inspect_reflect)(dataset, &mut f);
     }
 

@@ -1,29 +1,22 @@
 //! TODO
 
 use froglight_common::prelude::*;
-pub use froglight_platform::types::*;
 
-use crate::storage::EntityStorage;
+use crate::{entity::EntityMetadata, storage::EntityStorage};
 
 /// A [`Version`]'s associated entity data.
 pub trait EntityVersion: Version {
     /// The [`EntityStorage`] for this [`Version`].
-    const ENTITY: &'static OnceLock<EntityStorage>;
+    const ENTITIES: &'static EntityStorage;
 
     /// Get the [`EntityStorage`] for this [`Version`].
     #[inline]
-    fn entities() -> &'static EntityStorage { Self::ENTITY.get_or_init(Self::new_entity) }
-
-    /// Create a new [`EntityStorage`] for this [`Version`].
-    ///
-    /// # Warning
-    ///
-    /// This will create a new [`EntityStorage`] each time it is called!
-    ///
-    /// Unless you are modifying the global, you should probably be using
-    /// [`EntityVersion::entities`]!
     #[must_use]
-    fn new_entity() -> EntityStorage;
+    fn entities() -> &'static EntityStorage { Self::ENTITIES }
+
+    /// Resolve a [`EntityMetadata`] from it's [`Identifier`].
+    #[must_use]
+    fn resolve_entity_identifier(ident: &str) -> Option<&'static EntityMetadata>;
 
     // /// This [`Version`]'s deserializer for [`EntityDataType`]s
     // ///

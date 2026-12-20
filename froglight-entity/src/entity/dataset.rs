@@ -1,6 +1,6 @@
 use alloc::{borrow::Cow, vec::Vec};
 
-use crate::generated::datatype::EntityDataType;
+type EntityDataType = ();
 
 /// A collection of [`EntityDataType`]s that used to create an entity.
 #[derive(Debug, Clone, PartialEq)]

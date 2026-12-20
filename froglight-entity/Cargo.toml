@@ -26,7 +26,6 @@ froglight-registry-template = { workspace = true }
 glam = { features = ["i32"], workspace = true }
 
 # Optional dependencies
-bevy_app = { features = ["bevy_reflect"], workspace = true, optional = true }
 bevy_ecs = { features = ["bevy_reflect"], workspace = true, optional = true }
 bevy_reflect = { features = ["uuid"], workspace = true, optional = true }
 serde = { features = ["alloc", "derive"], workspace = true, optional = true }
@@ -39,7 +38,6 @@ default = ["std"]
 
 # Enable `bevy` support.
 bevy = [
-  "dep:bevy_app",
   "dep:bevy_ecs",
   "dep:bevy_reflect",
   "froglight-common/bevy",

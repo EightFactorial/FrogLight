@@ -19,6 +19,7 @@ pub mod prelude {
     pub use crate::{
         biome::biome,
         block::{attribute as block_attribute, block, shape as block_shape},
+        entity::{component as entity_component, datatype as entity_datatype, entity},
         item::{component as item_component, item},
         types::*,
     };

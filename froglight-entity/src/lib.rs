@@ -5,10 +5,7 @@ extern crate alloc;
 #[cfg(feature = "std")]
 extern crate std;
 
-#[cfg(feature = "bevy")]
-pub mod bevy;
 pub mod entity;
-pub mod generated;
 pub mod id;
 pub mod storage;
 pub mod types;
@@ -19,10 +16,6 @@ pub mod prelude {
 
     pub use crate::{
         entity::{EntityAabb, EntityBundle, EntityType},
-        generated::{
-            component as entity_data,
-            entity::{self, VanillaEntity},
-        },
         id::{EntityId, EntityUuid},
         version::EntityVersion,
     };

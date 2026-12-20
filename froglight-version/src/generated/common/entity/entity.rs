@@ -1,8 +1,9 @@
 //! Placeholder
-#![allow(clippy::large_stack_arrays, reason = "Triggered by Facet")]
+#![allow(clippy::unreadable_literal, clippy::wildcard_imports, reason = "Generated code")]
 
 #[cfg(feature = "bevy")]
 use bevy_ecs::reflect::ReflectComponent;
+use froglight_entity::{entity::*, prelude::*};
 
 generate! {
     @entities

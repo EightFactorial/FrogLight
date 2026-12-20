@@ -1,30 +1,21 @@
-#[cfg(feature = "bevy")]
-use alloc::{borrow::Cow, boxed::Box};
 use core::{any::TypeId, fmt};
 
 #[cfg(feature = "bevy")]
-use bevy_ecs::{
-    component::Component,
-    lifecycle::HookContext,
-    reflect::{ReflectCommandExt, ReflectComponent},
-    world::{DeferredWorld, EntityWorldMut},
-};
+use bevy_ecs::{component::Component, reflect::ReflectComponent};
 #[cfg(feature = "bevy")]
 use bevy_reflect::Reflect;
 use froglight_common::prelude::*;
 
-#[cfg(feature = "bevy")]
-use crate::bevy::EntityBundleEvent;
 use crate::{
     entity::{EntityDataSet, GlobalEntityId, metadata::EntityMetadata},
-    generated::datatype::EntityDataType,
-    prelude::EntityVersion,
+    prelude::*,
 };
 
 /// A bundle of data and metadata for an entity.
 #[derive(Clone)]
 #[cfg_attr(feature = "bevy", derive(Component, Reflect))]
-#[cfg_attr(feature = "bevy", component(on_insert = Self::insert_hook, on_discard = Self::discard_hook))]
+// #[cfg_attr(feature = "bevy", component(on_insert = Self::insert_hook, on_discard =
+// Self::discard_hook))]
 #[cfg_attr(feature = "bevy", reflect(opaque, Debug, Clone, PartialEq, Component))]
 pub struct EntityBundle {
     dataset: EntityDataSet<'static>,
@@ -79,26 +70,28 @@ impl EntityBundle {
     /// # Errors
     ///
     /// Returns the given dataset if it was not compatible with this entity.
-    pub fn with_dataset(mut self, dataset: EntityDataSet<'_>) -> Result<Self, EntityDataSet<'_>> {
-        for (other_id, other_data) in dataset.to_ref() {
-            // Find the corresponding data in this dataset.
-            if let Some((_, this_data)) =
-                self.dataset.to_mut().iter_mut().find(|(id, _)| id == other_id)
-            {
-                // If the data types match, set the data.
-                if core::mem::discriminant(this_data) == core::mem::discriminant(other_data) {
-                    *this_data = other_data.clone();
-                } else {
-                    #[cfg(feature = "tracing_ext")]
-                    tracing::error!(target: "froglight_entity", "Incompatible dataset, expected index {other_id} to be \"{}\", found \"{}\"", this_data.variant_name(), other_data.variant_name());
-                    return Err(dataset);
-                }
-            } else {
-                // Otherwise, push the new data to the dataset.
-                self.dataset.to_mut().push((*other_id, other_data.clone()));
-            }
-        }
-        Ok(self)
+    pub fn with_dataset( self, _dataset: EntityDataSet<'_>) -> Result<Self, EntityDataSet<'_>> {
+        todo!();
+
+        // for (other_id, other_data) in dataset.to_ref() {
+        //     // Find the corresponding data in this dataset.
+        //     if let Some((_, this_data)) =
+        //         self.dataset.to_mut().iter_mut().find(|(id, _)| id == other_id)
+        //     {
+        //         // If the data types match, set the data.
+        //         if core::mem::discriminant(this_data) == core::mem::discriminant(other_data) {
+        //             *this_data = other_data.clone();
+        //         } else {
+        //             #[cfg(feature = "tracing_ext")]
+        //             tracing::error!(target: "froglight_entity", "Incompatible dataset, expected index {other_id} to be \"{}\", found \"{}\"", this_data.variant_name(), other_data.variant_name());
+        //             return Err(dataset);
+        //         }
+        //     } else {
+        //         // Otherwise, push the new data to the dataset.
+        //         self.dataset.to_mut().push((*other_id, other_data.clone()));
+        //     }
+        // }
+        // Ok(self)
     }
 
     /// Get the string identifier of this entity.
@@ -119,8 +112,9 @@ impl EntityBundle {
     /// Inspect this entity's data using the given function.
     ///
     /// Requires the `bevy` feature to be enabled.
+    #[inline]
     #[cfg(feature = "bevy")]
-    pub fn inspect_reflect(&self, f: impl FnMut(Box<dyn Reflect>)) {
+    pub fn inspect_reflect<T: FnMut(&dyn Reflect)>(&self, f: T) {
         self.reference.inspect_reflect(&self.dataset, f);
     }
 
@@ -145,44 +139,46 @@ impl EntityBundle {
     pub const fn version_ty(&self) -> TypeId { self.reference.version_ty() }
 }
 
-#[cfg(feature = "bevy")]
-impl EntityBundle {
-    fn insert_hook(mut world: DeferredWorld, ctx: HookContext) {
-        let (entities, mut commands) = world.entities_and_commands();
-        let Ok(entity) = entities.get(ctx.entity) else { return };
-
-        let bundle = entity.get::<Self>().unwrap();
-
-        #[cfg(feature = "tracing")]
-        tracing::trace!(target: "froglight_entity", "Applying EntityBundle \"{}\" to Entity {}", bundle.identifier(), ctx.entity);
-
-        let mut commands = commands.entity(ctx.entity);
-        bundle.inspect_reflect(|c| {
-            commands.insert_reflect(c);
-        });
-
-        commands.trigger(EntityBundleEvent::new);
-    }
-
-    fn discard_hook(mut world: DeferredWorld, ctx: HookContext) {
-        let (entities, mut commands) = world.entities_and_commands();
-        let Ok(entity) = entities.get(ctx.entity) else { return };
-
-        let bundle = entity.get::<Self>().unwrap();
-
-        #[cfg(feature = "tracing")]
-        tracing::trace!(target: "froglight_entity", "Discarding EntityBundle \"{}\" from Entity {}", bundle.identifier(), ctx.entity);
-
-        let mut commands = commands.entity(ctx.entity);
-        bundle.inspect_reflect(|c| {
-            commands.queue_silenced(move |mut entity: EntityWorldMut<'_>| {
-                if entity.contains_type_id(c.type_id()) {
-                    entity.remove_reflect(Cow::<'static, str>::Owned(c.reflect_type_path().into()));
-                }
-            });
-        });
-    }
-}
+// #[cfg(feature = "bevy")]
+// impl EntityBundle {
+//     fn insert_hook(mut world: DeferredWorld, ctx: HookContext) {
+//         let (entities, mut commands) = world.entities_and_commands();
+//         let Ok(entity) = entities.get(ctx.entity) else { return };
+//
+//         let bundle = entity.get::<Self>().unwrap();
+//
+//         #[cfg(feature = "tracing")]
+//         tracing::trace!(target: "froglight_entity", "Applying EntityBundle
+// \"{}\" to Entity {}", bundle.identifier(), ctx.entity);
+//
+//         let mut commands = commands.entity(ctx.entity);
+//         bundle.inspect_reflect(|c| {
+//             commands.insert_reflect(c);
+//         });
+//
+//         commands.trigger(EntityBundleEvent::new);
+//     }
+//
+//     fn discard_hook(mut world: DeferredWorld, ctx: HookContext) {
+//         let (entities, mut commands) = world.entities_and_commands();
+//         let Ok(entity) = entities.get(ctx.entity) else { return };
+//
+//         let bundle = entity.get::<Self>().unwrap();
+//
+//         #[cfg(feature = "tracing")]
+//         tracing::trace!(target: "froglight_entity", "Discarding EntityBundle
+// \"{}\" from Entity {}", bundle.identifier(), ctx.entity);
+//
+//         let mut commands = commands.entity(ctx.entity);
+//         bundle.inspect_reflect(|c| {
+//             commands.queue_silenced(move |mut entity: EntityWorldMut<'_>| {
+//                 if entity.contains_type_id(c.type_id()) {
+//                     entity.remove_reflect(Cow::<'static,
+// str>::Owned(c.reflect_type_path().into()));                 }
+//             });
+//         });
+//     }
+// }
 
 impl PartialEq for EntityBundle {
     fn eq(&self, other: &Self) -> bool {
@@ -223,13 +219,13 @@ pub trait EntityType<V: EntityVersion>: 'static {
     ///
     /// Requires the `bevy` feature to be enabled.
     #[cfg(feature = "bevy")]
-    fn inspect_reflect(dataset: &EntityDataSet, f: &mut dyn FnMut(Box<dyn Reflect>));
+    fn inspect_reflect(dataset: &EntityDataSet, f: &mut dyn FnMut(&dyn Reflect));
 }
 
 /// A trait implemented by all entity component types.
 pub trait EntityComponentType: Clone + Sized + 'static {
-    /// Try to create the component from the given [`EntityDataType`].
-    fn try_from_data(data: &EntityDataType) -> Option<Self>;
-    /// Convert this component into an [`EntityDataType`].
-    fn into_data(self) -> EntityDataType;
+    // /// Try to create the component from the given [`EntityDataType`].
+    // fn try_from_data(data: &EntityDataType) -> Option<Self>;
+    // /// Convert this component into an [`EntityDataType`].
+    // fn into_data(self) -> EntityDataType;
 }

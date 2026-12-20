@@ -1,12 +1,12 @@
 //! Placeholder
+#![allow(clippy::unreadable_literal, clippy::wildcard_imports, reason = "Generated code")]
 
 use alloc::borrow::Cow;
 
 #[cfg(feature = "bevy")]
 use bevy_ecs::reflect::ReflectComponent;
-
-#[allow(clippy::wildcard_imports, reason = "Generated code")]
-use crate::types::*;
+use froglight_entity::types::*;
+use froglight_platform::crates::uuid::Uuid;
 
 generate! {
     @datatypes

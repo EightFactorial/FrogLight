@@ -23,6 +23,7 @@ froglight-platform = { workspace = true }
 hashify = { workspace = true }
 
 # Optional dependencies
+bevy_ecs = { workspace = true, optional = true }
 bevy_reflect = { workspace = true, optional = true }
 froglight-biome = { workspace = true, optional = true }
 froglight-block = { workspace = true, optional = true }
@@ -55,7 +56,7 @@ packet = ["alloc", "dep:froglight-packet"]
 registry = ["alloc", "dep:froglight-registry"]
 
 # Enable `bevy` support.
-bevy = ["dep:bevy_reflect"]
+bevy = ["dep:bevy_ecs", "dep:bevy_reflect"]
 
 # Enable `critical-section` for `no_std` support.
 critical-section = [

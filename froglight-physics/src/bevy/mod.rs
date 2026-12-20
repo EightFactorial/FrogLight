@@ -7,7 +7,7 @@ use bevy_app::{App, Plugin};
 use bevy_ecs::entity::EntityNotSpawnedError;
 use bevy_ecs::{entity::UniqueEntityArray, prelude::*, world::DeferredWorld};
 use bevy_tasks::ComputeTaskPool;
-use froglight_entity::{bevy::EntityBundleEvent, prelude::EntityBundle};
+use froglight_entity::prelude::EntityBundle;
 use froglight_instance::prelude::SessionInstance;
 use froglight_platform::types::Mutex;
 
@@ -51,52 +51,52 @@ impl Plugin for PhysicsPlugin {
         app.register_type::<EntityCollisions>().init_resource::<EntityCollisions>();
         app.register_type::<CollidingWith>();
 
-        app.add_observer(PhysicsPlugin::on_entity_bundle);
+        // app.add_observer(PhysicsPlugin::on_entity_bundle);
     }
 }
 
 impl PhysicsPlugin {
-    /// An [`Observer`] that inserts physics components when an entity with an
-    /// [`EntityBundle`] is spawned.
-    pub fn on_entity_bundle(trigger: On<EntityBundleEvent>, mut world: DeferredWorld) {
-        let (entities, mut commands) = world.entities_and_commands();
-        let entity_id = trigger.entity();
-
-        match entities.get(entity_id) {
-            Ok(entity) => {
-                if let Some(bundle) = entity.get::<EntityBundle>() {
-                    // Insert `Collider` and preserve `Position`, `Rotation`
-                    // (added if missing). Forcefully
-                    // overwrite `Velocity` and `Acceleration` to `ZERO`
-                    // and `OnGround` to `false`.
-                    let mut collider = Collider::new_entity(*bundle.metadata().aabb());
-                    if let Some(pos) = entity.get::<Position>() {
-                        collider.set_center(pos.to_vec3a());
-                    }
-
-                    commands.entity(entity_id).insert((
-                        collider,
-                        OnGround::FALSE,
-                        Velocity::ZERO,
-                        Acceleration::ZERO,
-                    ));
-                } else {
-                    #[cfg(feature = "tracing")]
-                    tracing::error!(target: "froglight_physics", "Failed to add Collider to Entity {entity_id}, missing EntityBundle component?");
-                }
-            }
-            #[cfg(feature = "tracing")]
-            Err(EntityNotSpawnedError::Invalid(..)) => {
-                tracing::error!(target: "froglight_physics", "Failed to add Collider, Entity {entity_id} is invalid?");
-            }
-            #[cfg(feature = "tracing")]
-            Err(EntityNotSpawnedError::ValidButNotSpawned(..)) => {
-                tracing::error!(target: "froglight_physics", "Failed to add Collider, Entity {entity_id} does not exist?");
-            }
-            #[cfg(not(feature = "tracing"))]
-            Err(_) => {}
-        }
-    }
+//     /// An [`Observer`] that inserts physics components when an entity with an
+//     /// [`EntityBundle`] is spawned.
+//     pub fn on_entity_bundle(trigger: On<EntityBundleEvent>, mut world: DeferredWorld) {
+//         let (entities, mut commands) = world.entities_and_commands();
+//         let entity_id = trigger.entity();
+//
+//         match entities.get(entity_id) {
+//             Ok(entity) => {
+//                 if let Some(bundle) = entity.get::<EntityBundle>() {
+//                     // Insert `Collider` and preserve `Position`, `Rotation`
+//                     // (added if missing). Forcefully
+//                     // overwrite `Velocity` and `Acceleration` to `ZERO`
+//                     // and `OnGround` to `false`.
+//                     let mut collider = Collider::new_entity(*bundle.metadata().aabb());
+//                     if let Some(pos) = entity.get::<Position>() {
+//                         collider.set_center(pos.to_vec3a());
+//                     }
+//
+//                     commands.entity(entity_id).insert((
+//                         collider,
+//                         OnGround::FALSE,
+//                         Velocity::ZERO,
+//                         Acceleration::ZERO,
+//                     ));
+//                 } else {
+//                     #[cfg(feature = "tracing")]
+//                     tracing::error!(target: "froglight_physics", "Failed to add Collider to Entity {entity_id}, missing EntityBundle component?");
+//                 }
+//             }
+//             #[cfg(feature = "tracing")]
+//             Err(EntityNotSpawnedError::Invalid(..)) => {
+//                 tracing::error!(target: "froglight_physics", "Failed to add Collider, Entity {entity_id} is invalid?");
+//             }
+//             #[cfg(feature = "tracing")]
+//             Err(EntityNotSpawnedError::ValidButNotSpawned(..)) => {
+//                 tracing::error!(target: "froglight_physics", "Failed to add Collider, Entity {entity_id} does not exist?");
+//             }
+//             #[cfg(not(feature = "tracing"))]
+//             Err(_) => {}
+//         }
+//     }
 
     /// A [`System`] that updates [`Collider`]s based on entity [`Position`]s.
     ///

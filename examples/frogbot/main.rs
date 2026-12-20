@@ -244,7 +244,7 @@ impl BotPlugin {
                 };
 
                 if let Some(entity_bundle) =
-                    instance.entities().get_entity_by_id(data.entity_type.into())
+                    instance.entities().get_entity_by_id(data.entity_type.into_inner().into())
                 {
                     let instance = entity.id();
                     let mut spawned = entity.into_world_mut().spawn_empty();
@@ -650,7 +650,8 @@ impl BotPlugin {
                     {
                         let identifier = entity_ref
                             .get::<EntityBundle>()
-                            .map_or("<unknown>", |bundle| bundle.metadata().identifier().as_str());
+                            .map(|bundle| bundle.metadata().identifier());
+                        let identifier = identifier.as_ref().map_or("<unknown>", Identifier::as_str);
                         info!("Despawning Entity {entity} ({}) as \"{identifier}\"", entity_id.into_inner());
 
                         commands.entity(entity).despawn();
@@ -683,35 +684,35 @@ impl BotPlugin {
             ClientboundPlayEvent::SetEntityData(data) => {
                 debug!("Received SetEntityData for EntityId {}", data.entity_id().into_inner());
 
-                let id = data.entity_id();
-                let Ok(dataset) = data.parse() else {
-                    error!("Failed to parse EntityData for EntityId {}!", id.into_inner());
-                    return;
-                };
-
-                let Some(instance) = entity.get::<SessionInstance>() else { return };
-
-                if let Some(target) = instance.get_id(&id) {
-                    let Ok(mut entity) = entity.into_world_mut().get_entity_mut(target) else {
-                        error!("Received SetEntityData for Entity {target} that doesn't exist!");
-                        return;
-                    };
-
-                    if let Some(bundle) = entity.get::<EntityBundle>().cloned()
-                        && let Ok(bundle) = bundle.with_dataset(dataset)
-                    {
-                        trace!("Adding to Entity {} ({}):", entity.id(), id.into_inner());
-                        bundle.inspect_reflect(|ty| {
-                            trace!("    - {}", ty.reflect_short_type_path());
-                        });
-
-                        entity.insert(bundle);
-                    } else {
-                        error!("Received SetEntityData for Entity {target} without EntityBundle!");
-                    }
-                } else {
-                    error!("Received SetEntityData for unknown EntityId {}!", id.into_inner());
-                }
+//                 let id = data.entity_id();
+//                 let Ok(dataset) = data.parse() else {
+//                     error!("Failed to parse EntityData for EntityId {}!", id.into_inner());
+//                     return;
+//                 };
+//
+//                 let Some(instance) = entity.get::<SessionInstance>() else { return };
+//
+//                 if let Some(target) = instance.get_id(&id) {
+//                     let Ok(mut entity) = entity.into_world_mut().get_entity_mut(target) else {
+//                         error!("Received SetEntityData for Entity {target} that doesn't exist!");
+//                         return;
+//                     };
+//
+//                     if let Some(bundle) = entity.get::<EntityBundle>().cloned()
+//                         && let Ok(bundle) = bundle.with_dataset(dataset)
+//                     {
+//                         trace!("Adding to Entity {} ({}):", entity.id(), id.into_inner());
+//                         bundle.inspect_reflect(|ty| {
+//                             trace!("    - {}", ty.reflect_short_type_path());
+//                         });
+//
+//                         entity.insert(bundle);
+//                     } else {
+//                         error!("Received SetEntityData for Entity {target} without EntityBundle!");
+//                     }
+//                 } else {
+//                     error!("Received SetEntityData for unknown EntityId {}!", id.into_inner());
+//                 }
             }
             // ClientboundPlayEvent::SetEntityLink() => todo!(),
             ClientboundPlayEvent::SetEntityMotion(id, delta) => {

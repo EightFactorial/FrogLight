@@ -4,11 +4,8 @@ use core::ops::{Deref, DerefMut};
 
 #[cfg(feature = "bevy")]
 use bevy_reflect::std_traits::ReflectDefault;
-pub(crate) use froglight_common::identifier::Identifier;
-pub(crate) use froglight_platform::crates::{
-    glam::{IVec3, Vec3, Vec3A},
-    uuid::Uuid,
-};
+use froglight_common::prelude::*;
+use froglight_platform::crates::glam::{IVec3, Vec3, Vec3A};
 
 /// A variable-length [`i32`].
 #[repr(transparent)]

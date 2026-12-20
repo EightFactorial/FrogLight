@@ -14,7 +14,7 @@ pub trait BiomeVersion: Version {
     #[must_use]
     fn biomes() -> &'static BiomeStorage { Self::BIOMES }
 
-    /// Resolve a [`BiomeMetadata`] it's [`Identifier`].
+    /// Resolve a [`BiomeMetadata`] from it's [`Identifier`].
     #[must_use]
     fn resolve_biome_identifier(ident: &str) -> Option<&'static BiomeMetadata>;
 }

@@ -1,15 +1,13 @@
-#![allow(clippy::unreadable_literal, reason = "Generated code")]
-#![allow(clippy::wildcard_imports, reason = "Generated code")]
+//! TODO
+#![allow(clippy::unreadable_literal, clippy::wildcard_imports, reason = "Generated code")]
 
-use froglight_common::version::V26_1;
+use froglight_common::prelude::*;
+use froglight_entity::{entity::*, prelude::*};
 
-use crate::{
-    generated::{component::*, entity::*},
-    types::*,
-};
+use crate::generated::common::entity::{component::*, entity::*};
 
-generate! {
-    @version V26_1,
+crate::generated::common::entity::generate! {
+    @version crate::generated::v26_1::V26_1,
     datatypes: {
         Byte(u8) = 0,
         Int(EntityVarInt) = 1,

@@ -10,9 +10,8 @@ pub mod plugins {
     pub use crate::{
         bevy::FroglightPlugins,
         modules::{
-            brigadier::bevy::BrigadierPlugin, entity::bevy::EntityPlugin,
-            instance::bevy::InstancePlugin, inventory::bevy::InventoryPlugin,
-            physics::bevy::PhysicsPlugin, tick::bevy::TickPlugin,
+            brigadier::bevy::BrigadierPlugin, instance::bevy::InstancePlugin,
+            inventory::bevy::InventoryPlugin, physics::bevy::PhysicsPlugin, tick::bevy::TickPlugin,
         },
     };
 }
@@ -31,7 +30,6 @@ bevy_app::plugin_group! {
         #[cfg(feature = "network")]
         :NetworkPlugin,
         :BrigadierPlugin,
-        :EntityPlugin,
         :InstancePlugin,
         :InventoryPlugin,
         :PhysicsPlugin,
