@@ -1,12 +1,13 @@
 //! Placeholder
+#![allow(clippy::unreadable_literal, clippy::wildcard_imports, reason = "Generated code")]
 
-use froglight_common::version::V26_1;
+use froglight_common::prelude::*;
+use froglight_item::{item::*, prelude::*};
 
-#[allow(clippy::wildcard_imports, reason = "Generated code")]
-use crate::{generated::item::*, item::ComponentData};
+use crate::generated::common::item::item::*;
 
-generate! {
-    @version V26_1,
+crate::generated::common::item::generate! {
+    @version crate::generated::v26_1::V26_1,
     Air => { ident: "minecraft:air", global: 0 },
     Stone => { ident: "minecraft:stone", global: 1 },
     Granite => { ident: "minecraft:granite", global: 2 },

@@ -36,3 +36,21 @@ impl<T: PartialEq<u32>> PartialEq<T> for GlobalItemId {
     #[inline]
     fn eq(&self, other: &T) -> bool { other.eq(&self.0) }
 }
+
+// -------------------------------------------------------------------------------------------------
+
+#[cfg(feature = "serde")]
+impl serde_core::Serialize for GlobalItemId {
+    #[inline]
+    fn serialize<S: serde_core::Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
+        serde_core::Serialize::serialize(&self.0, ser)
+    }
+}
+
+#[cfg(feature = "serde")]
+impl<'de> serde_core::Deserialize<'de> for GlobalItemId {
+    #[inline]
+    fn deserialize<D: serde_core::Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
+        serde_core::Deserialize::deserialize(de).map(GlobalItemId)
+    }
+}

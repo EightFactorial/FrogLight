@@ -1,11 +1,9 @@
 #![allow(unit_bindings, clippy::let_unit_value, reason = "Placeholder")]
 
 use froglight_common::prelude::Identifier;
+use froglight_nbt::{prelude::Nbt, types::structured::NbtValue};
 
 use crate::version::ItemVersion;
-
-/// Placeholder type for NBT data.
-pub type Nbt = ();
 
 /// Data about an [`Item`](crate::item::Item).
 #[repr(transparent)]
@@ -18,7 +16,7 @@ impl ComponentData {
     /// Create an empty [`ComponentData`]
     #[inline]
     #[must_use]
-    pub const fn empty() -> Self { ComponentData { raw: () } }
+    pub const fn empty() -> Self { ComponentData { raw: Nbt::EMPTY } }
 
     /// Create a new [`ComponentData`] from raw NBT data.
     #[inline]
@@ -33,14 +31,16 @@ impl ComponentData {
     ///
     /// Returns an error if the component could not be read.
     pub fn get<C: ComponentType<V>, V: ItemVersion>(&self) -> Result<Option<C>, C::Error> {
-        let component = self.raw; // .get(C::IDENTIFIER)?;
-        C::from_nbt_data(&component).map(Some)
+        match self.raw.get(C::IDENTIFIER.as_str()) {
+            Some(val) => C::from_nbt_data(val).map(Some),
+            None => Ok(None),
+        }
     }
 
     /// Set the component of the given type in this data.
     #[inline]
-    pub fn set<C: ComponentType<V>, V: ItemVersion>(&mut self, _component: &C) {
-        // self.nbt.insert(C::IDENTIFIER, component.to_nbt_data());
+    pub fn set<C: ComponentType<V>, V: ItemVersion>(&mut self, component: &C) {
+        self.raw.insert(C::IDENTIFIER.into_string(), component.to_nbt_data());
     }
 
     /// Get a reference to the raw NBT data.
@@ -68,8 +68,8 @@ pub trait ComponentType<V: ItemVersion>: Sized {
     /// # Errors
     ///
     /// Returns an error if the conversion fails.
-    fn from_nbt_data(data: &Nbt) -> Result<Self, Self::Error>;
+    fn from_nbt_data(data: &NbtValue) -> Result<Self, Self::Error>;
 
     /// Convert this type into [`Nbt`].
-    fn to_nbt_data(&self) -> Nbt;
+    fn to_nbt_data(&self) -> NbtValue;
 }

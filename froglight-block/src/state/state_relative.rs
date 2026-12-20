@@ -1,8 +1,5 @@
 //! TODO
 
-#[cfg(feature = "serde")]
-use serde::{Deserialize, Serialize};
-
 use crate::{
     block::Block,
     prelude::{BlockType, BlockVersion},
@@ -24,8 +21,6 @@ use crate::{
 /// [`GlobalStateId`]: crate::state::GlobalStateId
 #[repr(transparent)]
 #[derive(Debug, Clone, Copy, Eq, PartialOrd, Ord, Hash)]
-#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "serde", serde(transparent))]
 pub struct RelativeStateId(u16);
 
 impl RelativeStateId {
@@ -63,4 +58,22 @@ impl From<Block> for RelativeStateId {
 
 impl<T: PartialEq<u16>> PartialEq<T> for RelativeStateId {
     fn eq(&self, other: &T) -> bool { other.eq(&self.0) }
+}
+
+// -------------------------------------------------------------------------------------------------
+
+#[cfg(feature = "serde")]
+impl serde_core::Serialize for RelativeStateId {
+    #[inline]
+    fn serialize<S: serde_core::Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
+        serde_core::Serialize::serialize(&self.0, ser)
+    }
+}
+
+#[cfg(feature = "serde")]
+impl<'de> serde_core::Deserialize<'de> for RelativeStateId {
+    #[inline]
+    fn deserialize<D: serde_core::Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
+        serde_core::Deserialize::deserialize(de).map(RelativeStateId)
+    }
 }

@@ -5,7 +5,6 @@ extern crate alloc;
 #[cfg(feature = "std")]
 extern crate std;
 
-pub mod generated;
 pub mod registry;
 pub mod state;
 pub mod storage;

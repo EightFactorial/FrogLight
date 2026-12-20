@@ -3,8 +3,6 @@
 use alloc::{borrow::Cow, vec::Vec};
 use core::range::Range;
 
-#[cfg(feature = "froglight-facet")]
-use froglight_facet::facet::prelude::*;
 use froglight_mutf8::types::MStr;
 
 use crate::types::indexed::{

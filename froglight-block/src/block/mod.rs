@@ -4,7 +4,6 @@
 use core::{any::TypeId, cmp::Ordering, fmt, hash};
 
 use froglight_common::prelude::*;
-use froglight_registry_template::implement_wrapper;
 
 pub(crate) mod attribute;
 pub use attribute::{BlockAttribute, BlockAttributes};
@@ -207,7 +206,7 @@ impl Block {
     }
 }
 
-implement_wrapper! {
+froglight_registry_template::implement_wrapper! {
     impl Block {
         [ () => metadata ]: {
             /// Returns `true` if this block is of type `T`.

@@ -30,7 +30,7 @@ froglight-platform = { features = [
 froglight-registry-template = { workspace = true }
 
 # Optional dependencies
-serde = { workspace = true, optional = true }
+serde_core = { workspace = true, optional = true }
 
 # --- Tests/Benchmarks ---
 
@@ -47,12 +47,12 @@ name = "attributes"
 default = ["std"]
 
 # Enable `serde` support.
-serde = ["dep:serde", "froglight-platform/serde"]
+serde = ["dep:serde_core"]
 
 # Enable `libm` for `no_std` support.
 libm = ["froglight-platform/libm"]
 
 # Enable support for the standard library
-std = ["froglight-common/std", "froglight-platform/std", "serde?/std"]
+std = ["froglight-common/std", "froglight-platform/std", "serde_core?/std"]
 # Enable optimizations using the nightly toolchain
 nightly = ["froglight-common/nightly", "froglight-platform/nightly"]

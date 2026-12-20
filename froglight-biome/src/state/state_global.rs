@@ -1,16 +1,11 @@
 //! TODO
 
-#[cfg(feature = "serde")]
-use serde::{Deserialize, Serialize};
-
 use crate::{biome::Biome, prelude::BiomeVersion};
 
 /// A unique identifier for a biome, relative to all other biomes in the same
 /// version.
 #[repr(transparent)]
 #[derive(Debug, Clone, Copy, Eq, PartialOrd, Ord, Hash)]
-#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "serde", serde(transparent))]
 pub struct GlobalBiomeId(u32);
 
 impl GlobalBiomeId {
@@ -51,4 +46,22 @@ impl From<Biome> for GlobalBiomeId {
 impl<T: PartialEq<u32>> PartialEq<T> for GlobalBiomeId {
     #[inline]
     fn eq(&self, other: &T) -> bool { other.eq(&self.0) }
+}
+
+// -------------------------------------------------------------------------------------------------
+
+#[cfg(feature = "serde")]
+impl serde_core::Serialize for GlobalBiomeId {
+    #[inline]
+    fn serialize<S: serde_core::Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
+        serde_core::Serialize::serialize(&self.0, ser)
+    }
+}
+
+#[cfg(feature = "serde")]
+impl<'de> serde_core::Deserialize<'de> for GlobalBiomeId {
+    #[inline]
+    fn deserialize<D: serde_core::Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
+        serde_core::Deserialize::deserialize(de).map(GlobalBiomeId)
+    }
 }

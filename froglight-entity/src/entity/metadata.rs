@@ -7,8 +7,6 @@ use core::{
 
 #[cfg(feature = "bevy")]
 use bevy_reflect::Reflect;
-#[cfg(feature = "facet")]
-use facet::Peek;
 use froglight_common::prelude::*;
 
 use crate::{
@@ -31,9 +29,6 @@ pub struct EntityMetadata {
     #[cfg(feature = "bevy")]
     #[allow(clippy::type_complexity, reason = "Function pointers")]
     inspect_reflect: fn(&EntityDataSet, &mut dyn FnMut(Box<dyn Reflect>)),
-    #[cfg(feature = "facet")]
-    #[allow(clippy::type_complexity, reason = "Function pointers")]
-    inspect_peek: fn(&EntityDataSet, &mut dyn FnMut(Peek<'_, '_>)),
 
     component_tys: &'static [TypeId],
     entity_ty: TypeId,
@@ -65,8 +60,6 @@ impl EntityMetadata {
 
             #[cfg(feature = "bevy")]
             inspect_reflect: E::inspect_reflect,
-            #[cfg(feature = "facet")]
-            inspect_peek: E::inspect_peek,
 
             component_tys: E::COMPONENTS,
             entity_ty: TypeId::of::<E>(),
@@ -107,13 +100,6 @@ impl EntityMetadata {
     #[cfg(feature = "bevy")]
     pub fn inspect_reflect(&self, dataset: &EntityDataSet, mut f: impl FnMut(Box<dyn Reflect>)) {
         (self.inspect_reflect)(dataset, &mut f);
-    }
-
-    /// Inspect the entity's component data using [`Peek`].
-    #[inline]
-    #[cfg(feature = "facet")]
-    pub fn inspect_peek(&self, dataset: &EntityDataSet, mut f: impl FnMut(Peek<'_, '_>)) {
-        (self.inspect_peek)(dataset, &mut f);
     }
 
     /// Get the [`TypeId`]s of the entity's components.

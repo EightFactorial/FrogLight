@@ -11,8 +11,6 @@ use bevy_ecs::{
 };
 #[cfg(feature = "bevy")]
 use bevy_reflect::Reflect;
-#[cfg(feature = "facet")]
-use facet::Peek;
 use froglight_common::prelude::*;
 
 #[cfg(feature = "bevy")]
@@ -126,14 +124,6 @@ impl EntityBundle {
         self.reference.inspect_reflect(&self.dataset, f);
     }
 
-    /// Inspect this entity's data using the given function.
-    ///
-    /// Requires the `facet` feature to be enabled.
-    #[cfg(feature = "facet")]
-    pub fn inspect_peek(&self, f: impl FnMut(Peek<'_, '_>)) {
-        self.reference.inspect_peek(&self.dataset, f);
-    }
-
     /// Returns `true` if this entity is of type `E`.
     #[inline]
     #[must_use]
@@ -234,12 +224,6 @@ pub trait EntityType<V: EntityVersion>: 'static {
     /// Requires the `bevy` feature to be enabled.
     #[cfg(feature = "bevy")]
     fn inspect_reflect(dataset: &EntityDataSet, f: &mut dyn FnMut(Box<dyn Reflect>));
-
-    /// Inspect this entity's data using the given function.
-    ///
-    /// Requires the `facet` feature to be enabled.
-    #[cfg(feature = "facet")]
-    fn inspect_peek(dataset: &EntityDataSet, f: &mut dyn FnMut(Peek<'_, '_>));
 }
 
 /// A trait implemented by all entity component types.

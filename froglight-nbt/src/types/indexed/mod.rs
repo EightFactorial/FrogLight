@@ -2,8 +2,6 @@
 #![expect(clippy::result_unit_err, reason = "WIP")]
 
 use ::core::{borrow::Borrow, fmt};
-#[cfg(feature = "froglight-facet")]
-use froglight_facet::{self as mc, facet::WithFnAttr};
 use froglight_mutf8::prelude::MStr;
 
 pub mod compound;

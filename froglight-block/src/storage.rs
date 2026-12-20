@@ -22,7 +22,7 @@ impl BlockStorage {
     ///
     /// # Panics
     ///
-    /// Panics in if the slices are different lengths.
+    /// Panics any of the [`GlobalBlockId`]s are out of bounds.
     #[must_use]
     pub const fn build<V: BlockVersion>(
         indexes: &'static [GlobalBlockId],
@@ -47,14 +47,12 @@ impl BlockStorage {
 
     /// Get the default [`Block`] for a given [`GlobalBlockId`].
     ///
-    /// # Note
+    /// # Warning
     ///
     /// This is not the same as the [`GlobalStateId`]!
     ///
     /// This is the index of the [`BlockType`](crate::block::BlockType),
     /// determined by the order the blocks are stored in.
-    ///
-    /// This is typically used by the registry.
     #[must_use]
     pub const fn get_block_by_id(&self, id: GlobalBlockId) -> Option<Block> {
         if id.into_usize() < self.metadata.len() {
@@ -66,10 +64,6 @@ impl BlockStorage {
     }
 
     /// Get the [`Block`] for a given [`GlobalStateId`].
-    ///
-    /// # Note
-    ///
-    /// This is typically used by the world.
     #[must_use]
     pub const fn get_block_by_state(&self, id: GlobalStateId) -> Option<Block> {
         let index = id.into_usize();
@@ -84,10 +78,6 @@ impl BlockStorage {
     }
 
     /// Get the default [`Block`] for a given [`Identifier`].
-    ///
-    /// # Note
-    ///
-    /// This is typically used by the inventory and registry.
     #[must_use]
     pub fn get_block_by_identifier(&self, identifier: &str) -> Option<Block> {
         (self.ident_fn)(identifier)
@@ -97,7 +87,7 @@ impl BlockStorage {
     /// Get the [`BlockMetadata`] of this [`BlockStorage`].
     #[inline]
     #[must_use]
-    pub const fn metadata(&self) -> &[BlockMetadata] { self.metadata }
+    pub const fn metadata(&self) -> &'static [BlockMetadata] { self.metadata }
 
     /// Get the [`TypeId`] of the [`Version`] this storage is for.
     #[inline]

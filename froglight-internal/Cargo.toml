@@ -18,12 +18,12 @@ workspace = true
 # --- Dependencies ---
 
 [dependencies]
-froglight-biome = { features = ["biome-data"], workspace = true }
+froglight-biome = { workspace = true }
 froglight-block = { workspace = true }
 froglight-common = { workspace = true }
 froglight-entity = { workspace = true }
 froglight-inventory = { workspace = true }
-froglight-item = { features = ["item-data"], workspace = true }
+froglight-item = { workspace = true }
 froglight-math = { workspace = true }
 froglight-mutf8 = { workspace = true }
 froglight-nbt = { workspace = true }
@@ -37,7 +37,6 @@ froglight-snbt = { workspace = true }
 froglight-text = { workspace = true }
 froglight-version = { features = ["all"], workspace = true }
 froglight-world = { workspace = true }
-
 
 # Optional dependencies
 bevy_app = { workspace = true, optional = true }
@@ -110,11 +109,24 @@ tracing_ext = [
 ]
 
 # Enable `critical-section` for `no_std` support.
-critical-section = ["froglight-platform/critical-section"]
+critical-section = [
+  "froglight-math/critical-section",
+  "froglight-platform/critical-section",
+  "froglight-version/critical-section",
+]
 # Enable `libm` for `no_std` support.
-libm = ["froglight-platform/libm"]
+libm = [
+  "froglight-math/libm",
+  "froglight-mutf8/libm",
+  "froglight-platform/libm",
+  "froglight-version/libm",
+]
 # Enable `once_cell` for `no_std` support.
-once_cell = ["froglight-platform/once_cell"]
+once_cell = [
+  "froglight-math/once_cell",
+  "froglight-platform/once_cell",
+  "froglight-version/once_cell",
+]
 
 # Enable support for the standard library
 std = [

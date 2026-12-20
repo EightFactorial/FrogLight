@@ -10,13 +10,15 @@ mod serialize;
 
 /// An NBT structure.
 #[derive(Debug, Default, Clone, PartialEq)]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub struct Nbt {
     name: Option<MString>,
     root: NbtCompound,
 }
 
 impl Nbt {
+    /// Create a new, empty [`Nbt`] structure.
+    pub const EMPTY: Self = Self { name: None, root: NbtCompound::new() };
+
     /// Create a new [`Nbt`] structure.
     #[inline]
     #[must_use]
@@ -76,7 +78,6 @@ impl DerefMut for Nbt {
 /// An NBT compound.
 #[repr(transparent)]
 #[derive(Debug, Default, Clone, PartialEq)]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub struct NbtCompound {
     entries: Vec<(MString, NbtValue)>,
 }
@@ -207,7 +208,6 @@ macro_rules! impl_from_into {
 /// An NBT list.
 #[repr(u8)]
 #[derive(Debug, Clone, PartialEq)]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub enum NbtList {
     /// An empty list.
     Empty,
@@ -300,7 +300,6 @@ impl NbtList {
 /// An NBT value.
 #[repr(u8)]
 #[derive(Debug, Clone, PartialEq)]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub enum NbtValue {
     /// A [`u8`] value.
     Byte(u8),

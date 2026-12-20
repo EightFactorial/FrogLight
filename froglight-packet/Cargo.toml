@@ -27,7 +27,6 @@ froglight-nbt = { features = ["serde"], workspace = true }
 froglight-platform = { features = ["indexmap", "serde"], workspace = true }
 froglight-player = { features = ["serde"], workspace = true }
 froglight-protocol = { workspace = true }
-froglight-version = { features = ["all"], workspace = true }
 froglight-world = { features = ["serde"], workspace = true }
 serde = { features = ["derive"], workspace = true }
 uuid = { workspace = true }
@@ -81,5 +80,5 @@ nightly = [
 # -------------------------------------------------------------------------------------------------
 # Note: The following features are automatically @generated.
 
-v26_1 = ["froglight-version/v26_1"]
-v26_2 = ["froglight-version/v26_2"]
+v26_1 = []
+v26_2 = []

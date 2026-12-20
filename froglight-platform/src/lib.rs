@@ -120,6 +120,7 @@ pub mod types {
 
 // -------------------------------------------------------------------------------------------------
 
+#[allow(unused_imports, reason = "Triggered by features")]
 pub mod prelude {
     //! Re-exports of common types, traits, and macros.
 

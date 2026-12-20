@@ -26,7 +26,6 @@ use crate::chunk::Chunk;
 #[derive(Debug, Clone)]
 #[cfg_attr(feature = "bevy", derive(Component, Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Clone, Component))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub struct SharedChunk(Arc<Chunk>);
 
 impl SharedChunk {

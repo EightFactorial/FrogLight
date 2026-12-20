@@ -4,8 +4,6 @@ use alloc::borrow::Cow;
 
 #[cfg(feature = "bevy")]
 use bevy_ecs::reflect::ReflectComponent;
-#[cfg(feature = "facet")]
-use froglight_facet as mc;
 
 #[allow(clippy::wildcard_imports, reason = "Generated code")]
 use crate::types::*;

@@ -19,12 +19,11 @@ workspace = true
 
 [dependencies]
 froglight-common = { workspace = true }
-froglight-platform = { features = ["variadics_please"], workspace = true }
-froglight-registry-template = { workspace = true }
+froglight-platform = { workspace = true }
 
 # Optional dependencies
+froglight-nbt = { workspace = true, optional = true }
 serde_core = { workspace = true, optional = true }
-serde_json = { workspace = true, optional = true }
 
 # --- Features ---
 
@@ -32,10 +31,10 @@ serde_json = { workspace = true, optional = true }
 default = ["item-data", "std"]
 
 # Add support for item data.
-item-data = ["alloc", "froglight-platform/indexmap", "serde"]
+item-data = ["alloc", "dep:froglight-nbt"]
 
 # Enable `serde` support.
-serde = ["dep:serde_core", "dep:serde_json", "froglight-platform/serde"]
+serde = ["dep:serde_core", "froglight-nbt?/serde"]
 
 # Enable `libm` for `no_std` support.
 libm = ["froglight-platform/libm"]
@@ -48,15 +47,19 @@ alloc = [
   "froglight-platform/alloc",
   # ---
   "serde_core?/alloc",
-  "serde_json?/alloc",
 ]
 # Enable support for the standard library
 std = [
   "froglight-common/std",
   "froglight-platform/std",
   # ---
+  "froglight-nbt?/std",
   "serde_core?/std",
-  "serde_json?/std",
 ]
 # Enable optimizations using the nightly toolchain
-nightly = ["froglight-common/nightly", "froglight-platform/nightly"]
+nightly = [
+  "froglight-common/nightly",
+  "froglight-platform/nightly",
+  # ---
+  "froglight-nbt?/nightly",
+]

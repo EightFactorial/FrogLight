@@ -8,6 +8,12 @@ use froglight_common::prelude::*;
 pub mod biome;
 #[cfg(feature = "block")]
 pub mod block;
+#[cfg(feature = "item")]
+pub mod item;
+#[cfg(feature = "packet")]
+pub mod packet;
+#[cfg(feature = "registry")]
+pub mod registry;
 
 /// Minecraft 26.2
 ///

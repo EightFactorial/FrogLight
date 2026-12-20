@@ -80,7 +80,7 @@ impl NaiveChunk {
     /// Returns `true` if the chunk contains a biome of the same type.
     #[must_use]
     pub fn contains_biome_type(&self, biome_type: TypeId, storage: &BiomeStorage) -> bool {
-        let Some(biome_id) = storage.metadata().iter().find_map(|(_, meta)| {
+        let Some(biome_id) = storage.metadata().iter().find_map(|meta| {
             if meta.biome_ty() == biome_type { Some(meta.global_id().into_inner()) } else { None }
         }) else {
             return false;

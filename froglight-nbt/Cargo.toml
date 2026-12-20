@@ -23,11 +23,11 @@ rand = { workspace = true }
 simdnbt = "0.11"
 
 [dependencies]
-froglight-mutf8 = { workspace = true }
+froglight-mutf8 = { features = ["alloc"], workspace = true }
 uuid = { workspace = true }
 
 # Optional dependencies
-serde_core = { workspace = true, optional = true }
+serde_core = { features = ["alloc"], workspace = true, optional = true }
 tracing = { workspace = true, optional = true }
 
 # --- Tests/Benchmarks ---
@@ -53,15 +53,10 @@ tracing = ["dep:tracing"]
 # Enable extended `tracing` support.
 tracing_ext = ["tracing"]
 
-# Enable support for a global allocator
-alloc = ["froglight-mutf8/alloc", "serde_core?/alloc"]
+# Enable `libm` for `no_std` support.
+libm = ["froglight-mutf8/libm"]
+
 # Enable support for the standard library
-std = [
-  "alloc",
-  "froglight-mutf8/std",
-  "serde_core?/std",
-  "tracing?/std",
-  "uuid/std",
-]
+std = ["froglight-mutf8/std", "serde_core?/std", "tracing?/std", "uuid/std"]
 # Enable optimizations using the nightly toolchain
 nightly = ["froglight-mutf8/nightly"]

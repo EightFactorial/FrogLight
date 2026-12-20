@@ -4,12 +4,12 @@ use core::{
 };
 
 use froglight_common::prelude::*;
+#[cfg(feature = "item-data")]
+use froglight_platform::prelude::LazyLock;
 
-use crate::{
-    item::{ComponentData, ItemType},
-    state::GlobalItemId,
-    version::ItemVersion,
-};
+#[cfg(feature = "item-data")]
+use crate::item::ComponentData;
+use crate::{item::ItemType, state::GlobalItemId, version::ItemVersion};
 
 /// Metadata about an item type.
 pub struct ItemMetadata {
@@ -19,7 +19,8 @@ pub struct ItemMetadata {
     global_id: GlobalItemId,
 
     /// The default [`ComponentData`] for this item.
-    default_data: ComponentData,
+    #[cfg(feature = "item-data")]
+    default_data: LazyLock<ComponentData>,
 
     /// The [`TypeId`] of the item type.
     item_ty: TypeId,
@@ -29,20 +30,16 @@ pub struct ItemMetadata {
 
 impl ItemMetadata {
     /// Create a new [`ItemMetadata`].
-    ///
-    /// # Safety
-    ///
-    /// The caller must ensure that the `global_id` value is correct for the
-    /// [`ItemStorage`](crate::storage::ItemStorage) it will be used in.
     #[must_use]
-    pub const unsafe fn new<I: ItemType<V>, V: ItemVersion>(
+    pub const fn new<I: ItemType<V>, V: ItemVersion>(
         identifier: Identifier<'static>,
         global_id: GlobalItemId,
-        default_data: ComponentData,
+        #[cfg(feature = "item-data")] default_data: LazyLock<ComponentData>,
     ) -> Self {
         Self {
             identifier,
             global_id,
+            #[cfg(feature = "item-data")]
             default_data,
             item_ty: TypeId::of::<I>(),
             version_ty: TypeId::of::<V>(),
@@ -62,7 +59,8 @@ impl ItemMetadata {
     /// Get the default [`ComponentData`] for this item.
     #[inline]
     #[must_use]
-    pub const fn default_data(&self) -> &ComponentData { &self.default_data }
+    #[cfg(feature = "item-data")]
+    pub fn default_data(&self) -> &ComponentData { &self.default_data }
 
     /// Returns `true` if this item is of type `B`.
     #[inline]

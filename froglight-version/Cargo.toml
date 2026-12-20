@@ -28,15 +28,18 @@ froglight-biome = { workspace = true, optional = true }
 froglight-block = { workspace = true, optional = true }
 froglight-entity = { workspace = true, optional = true }
 froglight-item = { workspace = true, optional = true }
+froglight-packet = { workspace = true, optional = true }
 froglight-registry = { workspace = true, optional = true }
 
 # --- Features ---
 
 [features]
-default = ["all", "std"]
+default = ["all", "all-data", "std"]
 
 # Enable all froglight features.
-all = ["biome", "block", "entity", "item", "registry"]
+all = ["biome", "block", "entity", "item", "packet", "registry"]
+# Enable all froglight data features.
+all-data = ["alloc", "froglight-biome?/biome-data", "froglight-item?/item-data"]
 
 # Enable `froglight-biome` support.
 biome = ["dep:froglight-biome"]
@@ -46,6 +49,8 @@ block = ["dep:froglight-block"]
 entity = ["dep:froglight-entity"]
 # Enable `froglight-item` support.
 item = ["dep:froglight-item"]
+# Enable `froglight-packet` support.
+packet = ["alloc", "dep:froglight-packet"]
 # Enable `froglight-registry` support.
 registry = ["alloc", "dep:froglight-registry"]
 
@@ -57,6 +62,7 @@ critical-section = [
   "froglight-platform/critical-section",
   # ---
   "froglight-biome?/critical-section",
+  "froglight-packet?/critical-section",
 ]
 # Enable `libm` for `no_std` support.
 libm = [
@@ -65,6 +71,7 @@ libm = [
   "froglight-block?/libm",
   "froglight-entity?/libm",
   "froglight-item?/libm",
+  "froglight-packet?/libm",
 ]
 # Enable `once_cell` for `no_std` support.
 once_cell = [
@@ -73,6 +80,7 @@ once_cell = [
   "froglight-biome?/once_cell",
   "froglight-entity?/once_cell",
   "froglight-item?/once_cell",
+  "froglight-packet?/once_cell",
   "froglight-registry?/once_cell",
 ]
 
@@ -81,6 +89,8 @@ alloc = [
   "froglight-common/alloc",
   "froglight-platform/alloc",
   # ---
+  "froglight-biome?/alloc",
+  "froglight-item?/alloc",
 ]
 # Enable support for the standard library
 std = [
@@ -88,6 +98,7 @@ std = [
   "froglight-common/std",
   "froglight-platform/std",
   # ---
+  "froglight-biome?/std",
   "froglight-block?/std",
   "froglight-entity?/std",
   "froglight-item?/std",
@@ -98,6 +109,7 @@ nightly = [
   "froglight-common/nightly",
   "froglight-platform/nightly",
   # ---
+  "froglight-biome?/nightly",
   "froglight-block?/nightly",
   "froglight-entity?/nightly",
   "froglight-item?/nightly",
@@ -107,5 +119,5 @@ nightly = [
 # -------------------------------------------------------------------------------------------------
 # Note: The following features are automatically @generated.
 
-v26_1 = []
-v26_2 = []
+v26_1 = ["froglight-packet/v26_2"]
+v26_2 = ["froglight-packet/v26_2"]

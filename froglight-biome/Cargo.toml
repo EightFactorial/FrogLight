@@ -23,10 +23,9 @@ froglight-platform = { workspace = true }
 froglight-registry-template = { workspace = true }
 
 # Optional dependencies
-serde = { features = ["derive"], workspace = true, optional = true }
-serde_json = { features = [
-  "preserve_order",
-], workspace = true, optional = true }
+froglight-nbt = { workspace = true, optional = true }
+serde_core = { workspace = true, optional = true }
+
 
 # --- Features ---
 
@@ -34,10 +33,10 @@ serde_json = { features = [
 default = ["biome-data", "std"]
 
 # Add support for biome data.
-biome-data = ["alloc", "froglight-platform/indexmap", "serde"]
+biome-data = ["alloc", "dep:froglight-nbt"]
 
 # Enable `serde` support.
-serde = ["dep:serde", "dep:serde_json", "froglight-platform/serde"]
+serde = ["dep:serde_core", "froglight-nbt?/serde"]
 
 # Enable `critical-section` for `no_std` support.
 critical-section = ["froglight-platform/critical-section"]
@@ -49,16 +48,20 @@ alloc = [
   "froglight-common/alloc",
   "froglight-platform/alloc",
   # ---
-  "serde?/alloc",
-  "serde_json?/alloc",
+  "serde_core?/alloc",
 ]
 # Enable support for the standard library
 std = [
   "froglight-common/std",
   "froglight-platform/std",
   # ---
-  "serde?/std",
-  "serde_json?/std",
+  "froglight-nbt?/std",
+  "serde_core?/std",
 ]
 # Enable optimizations using the nightly toolchain
-nightly = ["froglight-common/nightly", "froglight-platform/nightly"]
+nightly = [
+  "froglight-common/nightly",
+  "froglight-platform/nightly",
+  # ---
+  "froglight-nbt?/nightly",
+]

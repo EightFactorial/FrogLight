@@ -142,7 +142,8 @@ macro_rules! generate {
             }
         )*
 
-        static META_SLICE: &'static [BlockMetadata] = &[
+        const META_LENGTH: usize = $(($global - $global) + 1 +)* 0;
+        static META_SLICE: [BlockMetadata; META_LENGTH] = [
             $(
                 BlockMetadata::new::<$ident, $version>(
                     GlobalBlockId::new($block),
@@ -168,7 +169,7 @@ macro_rules! generate {
                     $(<$ident as BlockType<$version>>::METADATA.block_id()),*
                 ];
 
-                static STATIC: ::froglight_block::storage::BlockStorage = ::froglight_block::storage::BlockStorage::build::<$version>(INDEX_SLICE, META_SLICE);
+                static STATIC: ::froglight_block::storage::BlockStorage = ::froglight_block::storage::BlockStorage::build::<$version>(INDEX_SLICE, &META_SLICE);
 
                 &STATIC
             };

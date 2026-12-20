@@ -1,29 +1,20 @@
 //! TODO
 
-use froglight_common::version::Version;
-pub use froglight_platform::types::*;
-pub use froglight_registry_template::version_implement;
+use froglight_common::prelude::*;
 
-use crate::storage::BiomeStorage;
+use crate::{biome::BiomeMetadata, storage::BiomeStorage};
 
 /// A [`BiomeStorage`] for a [`Version`].
 pub trait BiomeVersion: Version {
     /// The [`BiomeStorage`] for this [`Version`].
-    const BIOMES: &'static ::froglight_platform::types::OnceLock<BiomeStorage>;
+    const BIOMES: &'static BiomeStorage;
 
     /// Get the [`BiomeStorage`] for this [`Version`].
     #[inline]
     #[must_use]
-    fn biomes() -> &'static BiomeStorage {
-        <Self as BiomeVersion>::BIOMES.get_or_init(<Self as BiomeVersion>::new_biomes)
-    }
+    fn biomes() -> &'static BiomeStorage { Self::BIOMES }
 
-    /// Create a new [`BiomeStorage`] for this [`Version`].
-    /// # Warning
-    /// This will create a new [`BiomeStorage`] each time it is called!
-    ///
-    /// Unless you are modifying the global, you should probably be using
-    /// [`BiomeVersion::biomes`]!
+    /// Resolve a [`BiomeMetadata`] it's [`Identifier`].
     #[must_use]
-    fn new_biomes() -> BiomeStorage;
+    fn resolve_biome_identifier(ident: &str) -> Option<&'static BiomeMetadata>;
 }

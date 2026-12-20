@@ -1,7 +1,6 @@
 //! TODO
 
 use froglight_common::prelude::*;
-pub use froglight_registry_template::version_implement;
 
 use crate::{block::BlockMetadata, storage::BlockStorage};
 
@@ -15,7 +14,7 @@ pub trait BlockVersion: Version {
     #[must_use]
     fn blocks() -> &'static BlockStorage { Self::BLOCKS }
 
-    /// Resolve a [`BlockMetadata`] it's [`Ident`].
+    /// Resolve a [`BlockMetadata`] it's [`Identifier`].
     #[must_use]
     fn resolve_block_identifier(ident: &str) -> Option<&'static BlockMetadata>;
 }

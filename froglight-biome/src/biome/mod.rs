@@ -11,11 +11,6 @@ use froglight_common::prelude::*;
 
 use crate::{state::GlobalBiomeId, storage::BiomeStorage, version::BiomeVersion};
 
-#[cfg(feature = "biome-data")]
-mod attribute;
-#[cfg(feature = "biome-data")]
-pub use attribute::{AttributeType, BiomeAttributeSet};
-
 mod metadata;
 pub use metadata::BiomeMetadata;
 
@@ -82,12 +77,8 @@ impl Biome {
         }
 
         // Otherwise, iterate over all biomes for a matching type.
-        biomes.metadata().iter().find_map(|(ident, meta)| {
-            if self.biome_ty() == meta.biome_ty() {
-                biomes.get_biome_by_identifier(ident)
-            } else {
-                None
-            }
+        biomes.metadata().iter().find_map(|meta| {
+            if self.biome_ty() == meta.biome_ty() { Some(Biome::new_from(meta)) } else { None }
         })
     }
 }

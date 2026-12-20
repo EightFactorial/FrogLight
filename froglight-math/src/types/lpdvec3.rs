@@ -8,7 +8,7 @@
 
 use glam::{DVec3, Vec3, Vec3A};
 
-/// A variable-length [`DVec3`]
+/// A low-precision, variable-length [`DVec3`]
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct LpDVec3(LpDVec3Inner);
 

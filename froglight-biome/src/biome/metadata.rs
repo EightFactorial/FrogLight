@@ -1,8 +1,12 @@
 use core::{any::TypeId, fmt::Debug};
 
 use froglight_common::prelude::*;
+#[cfg(feature = "biome-data")]
+use froglight_nbt::prelude::Nbt;
+#[cfg(feature = "biome-data")]
+use froglight_platform::prelude::RwLock;
 
-use crate::{biome::BiomeType, state::GlobalBiomeId, version::BiomeVersion};
+use crate::{biome::BiomeType, state::GlobalBiomeId, storage::BiomeStorage, version::BiomeVersion};
 
 /// Metadata about a biome type.
 pub struct BiomeMetadata {
@@ -26,10 +30,13 @@ pub struct BiomeMetadata {
     /// The downfall of this biome.
     downfall: f32,
 
+    #[cfg(feature = "biome-data")]
+    biome_data: RwLock<Nbt>,
+
     /// The [`TypeId`] of the biome type.
     biome_ty: TypeId,
-    /// The [`TypeId`] of the version type.
-    version_ty: TypeId,
+    /// The [`BiomeStorage`] containing this block.
+    parent: fn() -> &'static BiomeStorage,
 }
 
 impl BiomeMetadata {
@@ -41,7 +48,7 @@ impl BiomeMetadata {
     /// [`BiomeStorage`](crate::storage::BiomeStorage) it will be used in.
     #[must_use]
     #[expect(clippy::too_many_arguments, reason = "Yes")]
-    pub const unsafe fn new<B: BiomeType<V>, V: BiomeVersion>(
+    pub const fn new<B: BiomeType<V>, V: BiomeVersion>(
         identifier: Identifier<'static>,
         global_id: GlobalBiomeId,
         foliage_color: u32,
@@ -64,8 +71,11 @@ impl BiomeMetadata {
             temperature,
             downfall,
 
+            #[cfg(feature = "biome-data")]
+            biome_data: RwLock::new(Nbt::EMPTY),
+
             biome_ty: TypeId::of::<B>(),
-            version_ty: TypeId::of::<V>(),
+            parent: V::biomes,
         }
     }
 
@@ -114,6 +124,17 @@ impl BiomeMetadata {
     #[must_use]
     pub const fn downfall(&self) -> f32 { self.downfall }
 
+    /// Get the [`Nbt`] data of this biome.
+    #[inline]
+    #[must_use]
+    #[cfg(feature = "biome-data")]
+    pub const fn biome_data(&self) -> &RwLock<Nbt> { &self.biome_data }
+
+    /// Get the [`BiomeStorage`] containing this biome.
+    #[inline]
+    #[must_use]
+    pub fn parent(&self) -> &'static BiomeStorage { (self.parent)() }
+
     /// Returns `true` if this biome is of type `B`.
     #[inline]
     #[must_use]
@@ -122,7 +143,7 @@ impl BiomeMetadata {
     /// Returns `true` if this biome is of version `V`.
     #[inline]
     #[must_use]
-    pub fn is_version<V: 'static>(&self) -> bool { self.version_ty == TypeId::of::<V>() }
+    pub fn is_version<V: 'static>(&self) -> bool { self.version_ty() == TypeId::of::<V>() }
 
     /// Get the [`TypeId`] of the biome type.
     #[inline]
@@ -132,7 +153,7 @@ impl BiomeMetadata {
     /// Get the [`TypeId`] of the version type.
     #[inline]
     #[must_use]
-    pub const fn version_ty(&self) -> TypeId { self.version_ty }
+    pub fn version_ty(&self) -> TypeId { (self.parent)().version_ty() }
 }
 
 impl Debug for BiomeMetadata {

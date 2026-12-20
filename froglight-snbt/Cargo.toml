@@ -33,9 +33,9 @@ lexical = { features = [
 uuid = { workspace = true }
 
 # Optional dependencies
-froglight-mutf8 = { workspace = true, optional = true }
+froglight-mutf8 = { features = ["alloc"], workspace = true, optional = true }
 froglight-nbt = { workspace = true, optional = true }
-serde_core = { workspace = true, optional = true }
+serde_core = { features = ["alloc"], workspace = true, optional = true }
 tracing = { workspace = true, optional = true }
 
 # --- Tests/Benchmarks ---
@@ -58,8 +58,6 @@ tracing = ["dep:tracing", "froglight-mutf8?/tracing", "froglight-nbt?/tracing"]
 # Enable extended `tracing` support.
 tracing_ext = ["tracing"]
 
-# Enable support for a global allocator
-alloc = ["froglight-mutf8?/alloc", "froglight-nbt?/alloc", "serde_core?/alloc"]
 # Enable support for the standard library
 std = [
   "bitflags/std",

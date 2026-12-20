@@ -212,32 +212,36 @@ macro_rules! generate {
     }),*) => {
         $(
             impl BiomeType<$version> for $ident {
-                const METADATA: &'static BiomeMetadata = {
-                    static STATIC: BiomeMetadata = unsafe { BiomeMetadata::new::<$ident, $version>(
-                        Identifier::new_static($string),
-                        GlobalBiomeId::new($global),
-
-                        $foliage, $dry_foliage, $grass, $water, $precip, $temp, $downfall,
-
-                    ) };
-
-                    &STATIC
-                };
+                const METADATA: &'static BiomeMetadata = &META_SLICE[$global];
             }
         )*
 
+        const META_LENGTH: usize = $(($global - $global) + 1 +)* 0;
+        static META_SLICE:  [BiomeMetadata; META_LENGTH] = [
+            $(
+                BiomeMetadata::new::<$ident, $version>(
+                    Identifier::new_static($string),
+                    GlobalBiomeId::new($global),
+
+                    $foliage, $dry_foliage, $grass, $water, $precip, $temp, $downfall,
+                )
+            ),*
+        ];
+
         impl BiomeVersion for $version {
-            const BIOMES: &'static ::froglight_platform::types::OnceLock<::froglight_biome::storage::BiomeStorage> = {
-                static STATIC: ::froglight_platform::types::OnceLock<::froglight_biome::storage::BiomeStorage> = ::froglight_platform::types::OnceLock::new();
+            const BIOMES: &'static ::froglight_biome::storage::BiomeStorage = {
+                static STATIC: ::froglight_biome::storage::BiomeStorage = ::froglight_biome::storage::BiomeStorage::build::<$version>(&META_SLICE);
                 &STATIC
             };
 
-            fn new_biomes() -> ::froglight_biome::storage::BiomeStorage {
-                static SLICE: &'static [&'static BiomeMetadata] = &[
-                    $(<$ident as BiomeType<$version>>::METADATA),*
-                ];
-
-                unsafe { ::froglight_biome::storage::BiomeStorage::build::<Self>(SLICE) }
+            fn resolve_biome_identifier(ident: &str) -> Option<&'static BiomeMetadata> {
+                hashify::map! {
+                    ident.as_bytes(),
+                    &'static BiomeMetadata,
+                    $(
+                        $string => <$ident as BiomeType<$version>>::METADATA,
+                    )*
+                }.map(|meta| &**meta)
             }
         }
     };

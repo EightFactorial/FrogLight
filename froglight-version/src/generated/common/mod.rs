@@ -8,3 +8,5 @@ pub mod block;
 pub mod entity;
 #[cfg(feature = "item")]
 pub mod item;
+#[cfg(feature = "registry")]
+pub mod registry;

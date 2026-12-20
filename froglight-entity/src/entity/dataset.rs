@@ -6,7 +6,6 @@ use crate::generated::datatype::EntityDataType;
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub struct EntityDataSet<'a>(Cow<'a, [(u8, EntityDataType)]>);
 
 impl<'a> EntityDataSet<'a> {

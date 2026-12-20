@@ -7,10 +7,6 @@ use core::fmt;
 
 #[cfg(feature = "bevy")]
 use bevy_reflect::Reflect;
-#[cfg(feature = "facet")]
-use froglight_facet::facet::WithFnAttr;
-#[cfg(feature = "facet")]
-use froglight_facet::facet::prelude::*;
 use froglight_platform::crates::glam::U8Vec2;
 
 use crate::{
@@ -22,9 +18,8 @@ use crate::{
 /// This position is absolute, and does not take into account the chunk's
 /// vertical offset.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "bevy", derive(Reflect))]
+#[cfg_attr(feature = "bevy", derive(Reflect), reflect(opaque))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq, Hash))]
-#[cfg_attr(feature = "facet", derive(facet::Facet), facet(opaque))]
 pub struct ChunkBlockPos(U8Vec2, u16);
 
 impl ChunkBlockPos {

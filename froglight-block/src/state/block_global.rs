@@ -1,8 +1,5 @@
 //! TODO
 
-#[cfg(feature = "serde")]
-use serde::{Deserialize, Serialize};
-
 use crate::{block::Block, prelude::BlockVersion};
 
 /// A unique identifier for a block type id,
@@ -12,8 +9,6 @@ use crate::{block::Block, prelude::BlockVersion};
 /// like stair orientation, *will* equal each other.
 #[repr(transparent)]
 #[derive(Debug, Clone, Copy, Eq, PartialOrd, Ord, Hash)]
-#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "serde", serde(transparent))]
 pub struct GlobalBlockId(u16);
 
 impl GlobalBlockId {
@@ -51,4 +46,22 @@ impl From<Block> for GlobalBlockId {
 
 impl<T: PartialEq<u16>> PartialEq<T> for GlobalBlockId {
     fn eq(&self, other: &T) -> bool { other.eq(&self.0) }
+}
+
+// -------------------------------------------------------------------------------------------------
+
+#[cfg(feature = "serde")]
+impl serde_core::Serialize for GlobalBlockId {
+    #[inline]
+    fn serialize<S: serde_core::Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
+        serde_core::Serialize::serialize(&self.0, ser)
+    }
+}
+
+#[cfg(feature = "serde")]
+impl<'de> serde_core::Deserialize<'de> for GlobalBlockId {
+    #[inline]
+    fn deserialize<D: serde_core::Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
+        serde_core::Deserialize::deserialize(de).map(GlobalBlockId)
+    }
 }

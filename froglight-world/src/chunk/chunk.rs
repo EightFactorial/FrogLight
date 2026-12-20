@@ -21,7 +21,6 @@ use crate::{
 #[derive(Clone)]
 #[cfg_attr(feature = "bevy", derive(Component, Reflect))]
 #[cfg_attr(feature = "bevy", reflect(opaque, Clone, Component))]
-#[cfg_attr(feature = "facet", derive(facet::Facet), facet(opaque))]
 pub struct Chunk {
     biomes: &'static BiomeStorage,
     blocks: &'static BlockStorage,

@@ -5,8 +5,6 @@ use core::ops::{Deref, DerefMut};
 #[cfg(feature = "bevy")]
 use bevy_reflect::std_traits::ReflectDefault;
 pub(crate) use froglight_common::identifier::Identifier;
-#[cfg(feature = "facet")]
-use froglight_facet::facet::prelude::*;
 pub(crate) use froglight_platform::crates::{
     glam::{IVec3, Vec3, Vec3A},
     uuid::Uuid,
@@ -17,7 +15,6 @@ pub(crate) use froglight_platform::crates::{
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq, Hash))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub struct EntityVarInt(#[cfg_attr(feature = "facet", facet(mc::variable))] pub i32);
 
 impl Deref for EntityVarInt {
@@ -41,7 +38,6 @@ impl From<EntityVarInt> for i32 {
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq, Hash))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub struct EntityVarLong(#[cfg_attr(feature = "facet", facet(mc::variable))] pub i64);
 
 impl Deref for EntityVarLong {
@@ -65,7 +61,6 @@ impl From<EntityVarLong> for i64 {
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq, Hash))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 #[cfg_attr(feature = "facet", facet(mc::with = EntityOptionalVarInt::WITH))]
 pub struct EntityOptionalVarInt(pub Option<i32>);
 
@@ -115,7 +110,6 @@ impl From<EntityOptionalVarInt> for Option<i32> {
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub struct EntityVec3 {
     /// The `X` coordinate.
     pub x: f32,
@@ -159,7 +153,6 @@ impl EntityVec3 {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq, Hash))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub struct EntityGlobalPosition {
     /// The entity's dimension.
     pub dimension: Identifier<'static>,
@@ -172,7 +165,6 @@ pub struct EntityGlobalPosition {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq, Hash))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub struct EntityPosition(u64);
 
 impl EntityPosition {
@@ -239,7 +231,6 @@ impl EntityPosition {
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub struct EntityRotation {
     /// Rotation on `X`
     pub x: f32,
@@ -253,7 +244,6 @@ pub struct EntityRotation {
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub struct EntityQuaternion {
     /// Rotation on `X`
     pub x: f32,
@@ -270,7 +260,6 @@ pub struct EntityQuaternion {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq, Hash))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub enum EntityDirection {
     /// Down
     Down = 0,
@@ -292,7 +281,6 @@ pub enum EntityDirection {
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Default, Clone, PartialEq, Hash))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub struct EntityVillagerData {
     /// The villager's type.
     #[cfg_attr(feature = "facet", facet(mc::variable))]
@@ -312,7 +300,6 @@ pub struct EntityVillagerData {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
 #[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq, Hash))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub struct EntityBlockState(#[cfg_attr(feature = "facet", facet(mc::variable))] pub u32);
 
 impl Deref for EntityBlockState {
@@ -338,5 +325,4 @@ impl From<EntityBlockState> for u32 {
 /// An entity's item slot.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
 pub struct EntityItemSlot {}

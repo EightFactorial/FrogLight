@@ -21,7 +21,6 @@ macro_rules! generate {
             #[cfg_attr(feature = "bevy", derive(bevy_ecs::component::Component, bevy_reflect::Reflect))]
             #[cfg_attr(feature = "bevy", component(immutable, on_insert = super::insert_hook::<$ident>))]
             #[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq, Component))]
-            #[cfg_attr(feature = "facet", derive(facet::Facet))]
             pub struct $ident(pub $ty);
 
             impl $crate::entity::EntityComponentType for $ident {
@@ -81,7 +80,6 @@ macro_rules! generate {
         #[derive(Debug, Clone, PartialEq)]
         #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
         #[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq))]
-        #[cfg_attr(feature = "facet", derive(facet::Facet))]
         pub enum EntityDataType {
             $(
                 #[doc = concat!("The `", stringify!($ty), "` data type.")]
@@ -119,7 +117,6 @@ macro_rules! generate {
             #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
             #[cfg_attr(feature = "bevy", derive(bevy_ecs::component::Component, bevy_reflect::Reflect))]
             #[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq, Hash, Component))]
-            #[cfg_attr(feature = "facet", derive(facet::Facet))]
             pub struct $ident;
         )*
 
@@ -129,7 +126,6 @@ macro_rules! generate {
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
         #[cfg_attr(feature = "bevy", derive(bevy_ecs::component::Component, bevy_reflect::Reflect))]
         #[cfg_attr(feature = "bevy", reflect(Debug, Clone, PartialEq, Hash, Component))]
-        #[cfg_attr(feature = "facet", derive(facet::Facet))]
         pub enum VanillaEntity {
             $(
                 #[doc = concat!("The [`", stringify!($ident), "`] entity type.")]
@@ -399,11 +395,3 @@ fn insert_hook<T: Component + EntityComponentType>(mut world: DeferredWorld, ctx
         }
     }
 }
-
-// -------------------------------------------------------------------------------------------------
-// Note: The following modules are automatically @generated.
-
-#[cfg(feature = "v26_1")]
-mod v26_1;
-#[cfg(feature = "v26_2")]
-mod v26_2;

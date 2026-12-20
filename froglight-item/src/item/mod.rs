@@ -1,7 +1,9 @@
 //! TODO
 
+#[cfg(feature = "item-data")]
 mod component;
-pub use component::{ComponentData, ComponentType, Nbt};
+#[cfg(feature = "item-data")]
+pub use component::{ComponentData, ComponentType};
 
 mod item;
 pub use item::{Item, ItemType};

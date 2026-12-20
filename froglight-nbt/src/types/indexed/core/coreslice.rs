@@ -3,9 +3,6 @@
 use alloc::vec::Vec;
 use core::range::Range;
 
-#[cfg(feature = "froglight-facet")]
-use froglight_facet::facet::prelude::*;
-
 use crate::types::indexed::{
     core::{IndexCore, IndexCored, Mut, NbtAccess, Ref},
     index::EntryIndex,
