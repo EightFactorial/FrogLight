@@ -11,5 +11,8 @@ pub mod yansi;
 pub mod prelude {
     //! Re-exports of common types, traits, and macros.
 
-    pub use crate::yansi::{Color, Paint};
+    pub use crate::{
+        text::{Text, TextColor, TextStyle},
+        yansi::{Color, Paint, Painted, Style},
+    };
 }

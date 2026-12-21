@@ -13,67 +13,67 @@ use crate::yansi::{Attribute, Style};
 pub enum Color {
     /// Minecraft's standard "black" color.
     ///
-    /// Formatting code `§0` - Hexadecimal `#000000`
+    /// Formatting code `§0` - Hexadecimal `#000000`/`#000000`
     Black,
     /// Minecraft's standard "dark_blue" color.
     ///
-    /// Formatting code `§1` - Hexadecimal `#0000AA`
+    /// Formatting code `§1` - Hexadecimal `#0000AA`/`#00002A`
     DarkBlue,
     /// Minecraft's standard "dark_green" color.
     ///
-    /// Formatting code `§2` - Hexadecimal `#00AA00`
+    /// Formatting code `§2` - Hexadecimal `#00AA00`/`#002A00`
     DarkGreen,
     /// Minecraft's standard "dark_aqua" color.
     ///
-    /// Formatting code `§3` - Hexadecimal `#00AAAA`
+    /// Formatting code `§3` - Hexadecimal `#00AAAA`/`#002A2A`
     DarkAqua,
     /// Minecraft's standard "dark_red" color.
     ///
-    /// Formatting code `§4` - Hexadecimal `#AA0000`
+    /// Formatting code `§4` - Hexadecimal `#AA0000`/`#2A0000`
     DarkRed,
     /// Minecraft's standard "dark_purple" color.
     ///
-    /// Formatting code `§5` - Hexadecimal `#AA00AA`
+    /// Formatting code `§5` - Hexadecimal `#AA00AA`/`#2A002A`
     DarkPurple,
     /// Minecraft's standard "gold" color.
     ///
-    /// Formatting code `§6` - Hexadecimal `#FFAA00`
+    /// Formatting code `§6` - Hexadecimal `#FFAA00`/`#3F2A00`
     Gold,
     /// Minecraft's standard "gray" color.
     ///
-    /// Formatting code `§7` - Hexadecimal `#AAAAAA`
+    /// Formatting code `§7` - Hexadecimal `#AAAAAA`/`#2A2A2A`
     Gray,
     /// Minecraft's standard "dark_gray" color.
     ///
-    /// Formatting code `§8` - Hexadecimal `#555555`
+    /// Formatting code `§8` - Hexadecimal `#555555`/`#151515`
     DarkGray,
     /// Minecraft's standard "blue" color.
     ///
-    /// Formatting code `§9` - Hexadecimal `#5555FF`
+    /// Formatting code `§9` - Hexadecimal `#5555FF`/`#15153F`
     Blue,
     /// Minecraft's standard "green" color.
     ///
-    /// Formatting code `§a` - Hexadecimal `#55FF55`
+    /// Formatting code `§a` - Hexadecimal `#55FF55`/`#153F15`
     Green,
     /// Minecraft's standard "aqua" color.
     ///
-    /// Formatting code `§b` - Hexadecimal `#55FFFF`
+    /// Formatting code `§b` - Hexadecimal `#55FFFF`/`#153F3F`
     Aqua,
     /// Minecraft's standard "red" color.
     ///
-    /// Formatting code `§c` - Hexadecimal `#FF5555`
+    /// Formatting code `§c` - Hexadecimal `#FF5555`/`#3F1515`
     Red,
     /// Minecraft's standard "light_purple" color.
     ///
-    /// Formatting code `§d` - Hexadecimal `#FF55FF`
+    /// Formatting code `§d` - Hexadecimal `#FF55FF`/`#3F153F`
     LightPurple,
     /// Minecraft's standard "yellow" color.
     ///
-    /// Formatting code `§e` - Hexadecimal `#FFFF55`
+    /// Formatting code `§e` - Hexadecimal `#FFFF55`/`#3F3F15`
     Yellow,
     /// Minecraft's standard "white" color.
     ///
-    /// Formatting code `§f` - Hexadecimal `#FFFFFF`
+    /// Formatting code `§f` - Hexadecimal `#FFFFFF`/`#3F3F3F`
     White,
 }
 
@@ -82,13 +82,13 @@ impl Color {
     ///
     /// See [`yansi::Color::foreground()`] for more details.
     #[must_use]
-    pub const fn foreground(self) -> Style { Style(self.into_yansi().foreground()) }
+    pub const fn foreground(self) -> Style { Style(self.into_yansi_fg().foreground()) }
 
     /// Returns a [`Style`] with a background color of `self`.
     ///
     /// See [`yansi::Color::background()`] for more details.
     #[must_use]
-    pub const fn background(self) -> Style { Style(self.into_yansi().background()) }
+    pub const fn background(self) -> Style { Style(self.into_yansi_bg().background()) }
 
     /// Returns a styled value derived from self with the background set to
     /// value.
@@ -97,11 +97,13 @@ impl Color {
     /// builder methods like `on_red()` and `on_green()`, which have the same
     /// functionality but are pithier.
     #[must_use]
-    pub const fn bg(self, value: Color) -> Style { Style(self.into_yansi().bg(value.into_yansi())) }
+    pub const fn bg(self, value: Color) -> Style {
+        Style(self.into_yansi_fg().bg(value.into_yansi_bg()))
+    }
 
-    /// Convert this [`Color`] into a [`yansi::Color`].
+    /// Convert this [`Color`] into a foreground [`yansi::Color`].
     #[must_use]
-    pub const fn into_yansi(self) -> YansiColor {
+    pub const fn into_yansi_fg(self) -> YansiColor {
         match self {
             Self::Black => YansiColor::Rgb(0x00, 0x00, 0x00),
             Self::DarkBlue => YansiColor::Rgb(0x00, 0x00, 0xAA),
@@ -119,6 +121,29 @@ impl Color {
             Self::LightPurple => YansiColor::Rgb(0xFF, 0x55, 0xFF),
             Self::Yellow => YansiColor::Rgb(0xFF, 0xFF, 0x55),
             Self::White => YansiColor::Rgb(0xFF, 0xFF, 0xFF),
+        }
+    }
+
+    /// Convert this [`Color`] into a background [`yansi::Color`].
+    #[must_use]
+    pub const fn into_yansi_bg(self) -> YansiColor {
+        match self {
+            Self::Black => YansiColor::Rgb(0x00, 0x00, 0x00),
+            Self::DarkBlue => YansiColor::Rgb(0x00, 0x00, 0x2A),
+            Self::DarkGreen => YansiColor::Rgb(0x00, 0x2A, 0x00),
+            Self::DarkAqua => YansiColor::Rgb(0x00, 0x2A, 0x2A),
+            Self::DarkRed => YansiColor::Rgb(0x2A, 0x00, 0x00),
+            Self::DarkPurple => YansiColor::Rgb(0x2A, 0x00, 0x2A),
+            Self::Gold => YansiColor::Rgb(0x3F, 0x2A, 0x00),
+            Self::Gray => YansiColor::Rgb(0x2A, 0x2A, 0x2A),
+            Self::DarkGray => YansiColor::Rgb(0x15, 0x15, 0x15),
+            Self::Blue => YansiColor::Rgb(0x15, 0x15, 0x3F),
+            Self::Green => YansiColor::Rgb(0x15, 0x3F, 0x15),
+            Self::Aqua => YansiColor::Rgb(0x15, 0x3F, 0x3F),
+            Self::Red => YansiColor::Rgb(0x3F, 0x15, 0x15),
+            Self::LightPurple => YansiColor::Rgb(0x3F, 0x15, 0x3F),
+            Self::Yellow => YansiColor::Rgb(0x3F, 0x3F, 0x15),
+            Self::White => YansiColor::Rgb(0x3F, 0x3F, 0x3F),
         }
     }
 }
@@ -142,18 +167,18 @@ impl Color {
     /// Returns `self` with the [`bg()`](Self::bg) set to
     /// [`Color::Primary`](YansiColor::Primary).
     #[must_use]
-    pub const fn on_primary(self) -> Style { Style(self.into_yansi().on_primary()) }
+    pub const fn on_primary(self) -> Style { Style(self.into_yansi_fg().on_primary()) }
 
     /// Returns `self` with the [`bg()`](Self::bg) set to
     /// [`Color::Fixed`](YansiColor::Fixed).
     #[must_use]
-    pub const fn on_fixed(self, color: u8) -> Style { Style(self.into_yansi().on_fixed(color)) }
+    pub const fn on_fixed(self, color: u8) -> Style { Style(self.into_yansi_fg().on_fixed(color)) }
 
     /// Returns `self` with the [`bg()`](Self::bg) set to
     /// [`Color::Rgb`](YansiColor::Rgb).
     #[must_use]
     pub const fn on_rgb(self, r: u8, g: u8, b: u8) -> Style {
-        Style(self.into_yansi().on_rgb(r, g, b))
+        Style(self.into_yansi_fg().on_rgb(r, g, b))
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -231,7 +256,7 @@ impl Color {
     /// attribute-specific builder methods like `bold()` and `underline()`,
     /// which have the same functionality but are pithier.
     #[must_use]
-    pub const fn attr(self, value: Attribute) -> Style { Style(self.into_yansi().attr(value)) }
+    pub const fn attr(self, value: Attribute) -> Style { Style(self.into_yansi_fg().attr(value)) }
 
     /// Makes text <b>bold</b>.
     ///
@@ -262,7 +287,7 @@ impl Color {
 
 impl From<Color> for YansiColor {
     #[inline]
-    fn from(value: Color) -> Self { value.into_yansi() }
+    fn from(value: Color) -> Self { value.into_yansi_fg() }
 }
 
 impl From<Color> for Style {

@@ -23,12 +23,12 @@ impl Style {
     /// Returns a new [`Style`] with the foreground color set to `color`.
     #[inline]
     #[must_use]
-    pub const fn fg(self, color: Color) -> Self { self.fg_yansi(color.into_yansi()) }
+    pub const fn fg(self, color: Color) -> Self { self.fg_yansi(color.into_yansi_fg()) }
 
     /// Returns a new [`Style`] with the background color set to `color`.
     #[inline]
     #[must_use]
-    pub const fn bg(self, color: Color) -> Self { self.bg_yansi(color.into_yansi()) }
+    pub const fn bg(self, color: Color) -> Self { self.bg_yansi(color.into_yansi_bg()) }
 
     /// Returns a new [`Style`] with the foreground color set to `color`.
     #[inline]
@@ -53,7 +53,7 @@ impl Style {
     /// Convert this [`Style`] into a [`yansi::Style`].
     #[inline]
     #[must_use]
-    pub fn into_yansi(self) -> YansiStyle { self.0 }
+    pub const fn into_yansi(self) -> YansiStyle { self.0 }
 }
 
 impl Style {

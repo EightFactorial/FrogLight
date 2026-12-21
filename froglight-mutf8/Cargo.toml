@@ -67,9 +67,6 @@ serde = ["dep:serde_core"]
 # Enable `tracing` support.
 tracing = ["dep:tracing"]
 
-# Enable `libm` for `no_std` support.
-libm = ["fearless_simd/libm"]
-
 # Enable support for a global allocator
 alloc = ["serde_core?/alloc"]
 # Enable support for the standard library
