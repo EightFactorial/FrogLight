@@ -16,21 +16,27 @@ fn api() -> (ClientApi, HttpClient) {
         bevy_tasks::TaskPoolBuilder::new().num_threads(2).build()
     });
 
-    (
-        ClientApi::new(Mojang),
-        HttpClient::new(Agent::with_parts(
-            Config::default(),
-            DefaultConnector::default(),
-            DnsResolver::default(),
-        )),
-    )
+    let resolver = DnsResolver::default();
+    #[cfg(feature = "tracing")]
+    tracing::info!("Using resolver: {:?}", resolver.resolver_identifier());
+
+    let client = HttpClient::new(Agent::with_parts(
+        Config::default(),
+        DefaultConnector::default(),
+        resolver.clone(),
+    ));
+    #[cfg(feature = "tracing")]
+    tracing::info!("Using client: {:?}", client.client_identifier());
+
+    (ClientApi::new(Mojang), client)
 }
 
 #[cfg(feature = "tracing")]
 fn trace() -> tracing::subscriber::DefaultGuard {
-    use tracing_subscriber::prelude::*;
-    let subscriber =
-        tracing_subscriber::registry().with(tracing_subscriber::fmt::layer().with_test_writer());
+    use tracing_subscriber::{EnvFilter, prelude::*};
+    let subscriber = tracing_subscriber::registry()
+        .with(EnvFilter::from_default_env())
+        .with(tracing_subscriber::fmt::layer().with_test_writer());
     tracing::subscriber::set_default(subscriber)
 }
 

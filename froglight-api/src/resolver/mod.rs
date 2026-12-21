@@ -1,5 +1,6 @@
 //! TODO
 
+use core::any::{Any, TypeId};
 use std::{
     error::Error,
     fmt::Debug,
@@ -12,6 +13,7 @@ use async_trait::async_trait;
 use bevy_ecs::{reflect::ReflectResource, resource::Resource};
 #[cfg(feature = "bevy")]
 use bevy_reflect::{Reflect, std_traits::ReflectDefault};
+use froglight_common::prelude::*;
 
 #[cfg(feature = "resolver")]
 pub mod hickory;
@@ -146,6 +148,18 @@ impl DnsResolver {
         tracing::debug!(target: "froglight_api::resolver", "Resolving SRV for \"{name}\"");
         self.0.lookup_srv(name).await
     }
+
+    /// Returns the identifier of the inner [`NetworkResolver`].
+    #[inline]
+    #[must_use]
+    pub fn resolver_identifier(&self) -> Identifier<'static> { self.0.identifier() }
+
+    /// Get the [`TypeId`] of the inner [`NetworkResolver`].
+    ///
+    /// Potentially useful for caching responses based on the resolver type.
+    #[inline]
+    #[must_use]
+    pub fn resolver_type_id(&self) -> TypeId { <dyn Any as Any>::type_id(&*self.0) }
 }
 
 impl Debug for DnsResolver {
@@ -159,7 +173,10 @@ impl Debug for DnsResolver {
 /// A trait for types that can act as network agents.
 #[async_trait]
 #[allow(clippy::double_must_use, reason = "Caused by `async_trait`")]
-pub trait NetworkResolver: Send + Sync + 'static {
+pub trait NetworkResolver: Any + Send + Sync + 'static {
+    /// Returns an identifier for the network resolver.
+    fn identifier(&self) -> Identifier<'static>;
+
     /// Resolves the given name to an iterator of [`IpAddr`]s.
     ///
     /// # Errors
@@ -215,6 +232,8 @@ pub trait NetworkResolver: Send + Sync + 'static {
 #[async_trait]
 #[cfg(feature = "resolver")]
 impl NetworkResolver for hickory::Resolver {
+    fn identifier(&self) -> Identifier<'static> { Identifier::new_static("froglight:hickory") }
+
     async fn lookup_ip(
         &self,
         name: &str,

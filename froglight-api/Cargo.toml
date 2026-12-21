@@ -25,7 +25,7 @@ bevy_tasks = { features = [
   "futures-lite",
   "multi_threaded",
 ], workspace = true }
-tracing-subscriber = { workspace = true }
+tracing-subscriber = { features = ["env-filter", "fmt"], workspace = true }
 
 [dependencies]
 async-trait = { workspace = true }
@@ -59,7 +59,9 @@ futures-lite = { features = [
   "futures-io",
   "std",
 ], workspace = true, optional = true }
-hickory-resolver = { workspace = true, optional = true }
+hickory-resolver = { features = [
+  "system-config",
+], workspace = true, optional = true }
 reqwest = { features = [
   "cookies",
   "gzip",
@@ -97,7 +99,7 @@ default = ["resolver", "ureq"]
 # Enable `reqwest` support.
 reqwest = ["dep:reqwest"]
 # Enable `ureq` support.
-ureq = ["dep:async-io", "dep:ureq"]
+ureq = ["dep:async-io", "dep:blocking", "dep:ureq"]
 
 # Enable `bevy` support.
 bevy = [

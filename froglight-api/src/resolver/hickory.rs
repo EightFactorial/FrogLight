@@ -16,6 +16,7 @@ use futures_lite::{AsyncRead, AsyncWrite, future::or, ready};
 pub use hickory_resolver::{
     Resolver as HickoryResolver,
     config::{ResolverConfig as HickoryConfig, ResolverOpts as HickoryOpts},
+    system_conf::read_system_conf,
 };
 use hickory_resolver::{
     config::{CLOUDFLARE, GOOGLE, QUAD9},
@@ -32,11 +33,37 @@ use socket2::{Domain, Protocol, SockAddr, Socket, Type};
 pub struct Resolver(HickoryResolver<DnsExecutor>);
 
 impl Default for Resolver {
-    fn default() -> Self { Self::new_cloudflare() }
+    #[inline]
+    fn default() -> Self { Self::new_system_or_cloudflare() }
 }
 
 impl Resolver {
-    /// Creates a new [`Resolver`] using the default configuration.
+    /// Creates a new [`Resolver`] using the system configuration.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the system configuration cannot be read or parsed.
+    pub fn new_system() -> Result<Self, NetError> {
+        let (config, opts) = read_system_conf()?;
+        Self::new_with_config(config, Some(opts))
+    }
+
+    /// Creates a new [`Resolver`] using the system configuration,
+    /// or fallback to Cloudflare's public DNS servers.
+    ///
+    /// Uses Cloudflare's public DNS servers, see [`CLOUDFLARE`] for more
+    /// details.
+    #[must_use]
+    #[allow(clippy::used_underscore_binding, reason = "Used conditionally")]
+    pub fn new_system_or_cloudflare() -> Self {
+        Self::new_system().unwrap_or_else(|_err| {
+            #[cfg(feature = "tracing")]
+            tracing::warn!(target: "froglight_api::resolver", "Failed to read system configuration: {_err}. Falling back to Cloudflare's public DNS servers.");
+            Self::new_cloudflare()
+        })
+    }
+
+    /// Creates a new [`Resolver`].
     ///
     /// Uses Cloudflare's public DNS servers, see [`CLOUDFLARE`] for more
     /// details.
@@ -86,10 +113,14 @@ impl Resolver {
         config: HickoryConfig,
         opts: Option<HickoryOpts>,
     ) -> Result<Self, NetError> {
+        #[cfg(feature = "tracing")]
+        tracing::debug!(target: "froglight_api::resolver", "Building resolver using: {:?}", config.name_servers.iter().map(|ns| ns.ip).collect::<Vec<_>>());
+
         let mut builder = HickoryResolver::builder_with_config(config, DnsExecutor);
         if let Some(opts) = opts {
             builder = builder.with_options(opts);
         }
+
         builder.build().map(Self::new_from_resolver)
     }
 

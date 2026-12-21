@@ -17,6 +17,7 @@ use bevy_reflect::Reflect;
 mod ureq;
 #[cfg(feature = "ureq")]
 pub use ::ureq::Agent as UreqAgent;
+use froglight_common::identifier::Identifier;
 use froglight_platform::crates::serde::Deserialize;
 
 #[cfg(feature = "reqwest")]
@@ -56,13 +57,6 @@ impl HttpClient {
     #[must_use]
     pub const fn as_arc(&self) -> &Arc<dyn NetworkClient> { &self.0 }
 
-    /// Get the [`TypeId`] of the inner [`NetworkClient`].
-    ///
-    /// Potentially useful for caching responses based on the client type.
-    #[inline]
-    #[must_use]
-    pub fn inner_type_id(&self) -> TypeId { <dyn NetworkClient as Any>::type_id(&*self.0) }
-
     /// Performs a `GET` request to the specified URL.
     ///
     /// # Errors
@@ -89,6 +83,18 @@ impl HttpClient {
         tracing::debug!(target: "froglight_api::client", "PUT \"{url}\"");
         self.0.put(url, data, opts).await
     }
+
+    /// Returns the identifier of the inner [`NetworkClient`].
+    #[inline]
+    #[must_use]
+    pub fn client_identifier(&self) -> Identifier<'static> { self.0.identifier() }
+
+    /// Get the [`TypeId`] of the inner [`NetworkClient`].
+    ///
+    /// Potentially useful for caching responses based on the client type.
+    #[inline]
+    #[must_use]
+    pub fn client_type_id(&self) -> TypeId { <dyn Any as Any>::type_id(&*self.0) }
 }
 
 impl Debug for HttpClient {
@@ -103,6 +109,9 @@ impl Debug for HttpClient {
 #[async_trait]
 #[allow(clippy::double_must_use, reason = "Caused by `async_trait`")]
 pub trait NetworkClient: Any + Send + Sync + 'static {
+    /// Returns an identifier for the network client.
+    fn identifier(&self) -> Identifier<'static>;
+
     /// Performs a `GET` request to the specified URL.
     ///
     /// # Errors

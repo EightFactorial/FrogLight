@@ -1,16 +1,27 @@
 use async_trait::async_trait;
+use froglight_common::prelude::*;
 use ureq::Agent;
 
 use crate::client::{GetOptions, GetResponse, HttpError, NetworkClient, PutOptions, PutResponse};
 
 #[async_trait]
 impl NetworkClient for Agent {
+    fn identifier(&self) -> Identifier<'static> { Identifier::new_static("froglight:ureq") }
+
     async fn get(&self, url: &str, _opts: GetOptions) -> Result<GetResponse, HttpError> {
-        #[cfg(feature = "tracing")]
+        #[cfg(feature = "tracing_ext")]
         tracing::trace!(target: "froglight_api::client::ureq", "GET \"{url}\", OPTS {_opts:?}");
 
-        let mut response = self.get(url).call().map_err(|err| HttpError::Other(Box::new(err)))?;
-        #[cfg(feature = "tracing")]
+        let mut response = {
+            let agent = self.clone();
+            let url = url.to_string();
+            blocking::unblock(move || {
+                agent.get(url).call().map_err(|err| HttpError::Other(Box::new(err)))
+            })
+            .await
+        }?;
+
+        #[cfg(feature = "tracing_ext")]
         tracing::trace!(target: "froglight_api::client::ureq", "Response from GET \"{url}\": {response:#?}");
 
         if response.status().is_success() {
@@ -34,11 +45,11 @@ impl NetworkClient for Agent {
         data: Vec<u8>,
         _opts: PutOptions,
     ) -> Result<PutResponse, HttpError> {
-        #[cfg(feature = "tracing")]
+        #[cfg(feature = "tracing_ext")]
         tracing::trace!(target: "froglight_api::client::ureq", "PUT {url}, OPTS {_opts:?}");
 
         let response = self.put(url).send(data).map_err(|err| HttpError::Other(Box::new(err)))?;
-        #[cfg(feature = "tracing")]
+        #[cfg(feature = "tracing_ext")]
         tracing::trace!(target: "froglight_api::client::ureq", "Response from PUT \"{url}\": {response:#?}");
 
         if response.status().is_success() {

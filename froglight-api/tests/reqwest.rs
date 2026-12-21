@@ -11,14 +11,23 @@ fn client() -> HttpClient {
         bevy_tasks::TaskPoolBuilder::new().num_threads(2).build()
     });
 
-    HttpClient::new(Client::builder().dns_resolver(DnsResolver::default()).build().unwrap())
+    let resolver = DnsResolver::default();
+    #[cfg(feature = "tracing")]
+    tracing::info!("Using resolver: {:?}", resolver.resolver_identifier());
+
+    let client = HttpClient::new(Client::builder().dns_resolver(resolver).build().unwrap());
+    #[cfg(feature = "tracing")]
+    tracing::info!("Using client: {:?}", client.client_identifier());
+
+    client
 }
 
 #[cfg(feature = "tracing")]
 fn trace() -> tracing::subscriber::DefaultGuard {
-    use tracing_subscriber::prelude::*;
-    let subscriber =
-        tracing_subscriber::registry().with(tracing_subscriber::fmt::layer().with_test_writer());
+    use tracing_subscriber::{EnvFilter, prelude::*};
+    let subscriber = tracing_subscriber::registry()
+        .with(EnvFilter::from_default_env())
+        .with(tracing_subscriber::fmt::layer().with_test_writer());
     tracing::subscriber::set_default(subscriber)
 }
 

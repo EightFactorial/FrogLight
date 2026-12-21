@@ -1,16 +1,19 @@
 use async_trait::async_trait;
+use froglight_common::prelude::*;
 use reqwest::Client;
 
 use crate::client::{GetOptions, GetResponse, HttpError, NetworkClient, PutOptions, PutResponse};
 
 #[async_trait]
 impl NetworkClient for Client {
+    fn identifier(&self) -> Identifier<'static> { Identifier::new_static("froglight:reqwest") }
+
     async fn get(&self, url: &str, _opts: GetOptions) -> Result<GetResponse, HttpError> {
-        #[cfg(feature = "tracing")]
+        #[cfg(feature = "tracing_ext")]
         tracing::trace!(target: "froglight_api::client::reqwest", "GET \"{url}\", OPTS {_opts:?}");
 
         let response = self.get(url).send().await.map_err(|err| HttpError::Other(Box::new(err)))?;
-        #[cfg(feature = "tracing")]
+        #[cfg(feature = "tracing_ext")]
         tracing::trace!(target: "froglight_api::client::reqwest", "Response from GET \"{url}\": {response:#?}");
 
         if response.status().is_success() {
@@ -33,12 +36,12 @@ impl NetworkClient for Client {
         data: Vec<u8>,
         _opts: PutOptions,
     ) -> Result<PutResponse, HttpError> {
-        #[cfg(feature = "tracing")]
+        #[cfg(feature = "tracing_ext")]
         tracing::trace!(target: "froglight_api::client::reqwest", "PUT {url}, OPTS {_opts:?}");
 
         let response =
             self.put(url).body(data).send().await.map_err(|err| HttpError::Other(Box::new(err)))?;
-        #[cfg(feature = "tracing")]
+        #[cfg(feature = "tracing_ext")]
         tracing::trace!(target: "froglight_api::client::reqwest", "Response from PUT \"{url}\": {response:#?}");
 
         if response.status().is_success() {
