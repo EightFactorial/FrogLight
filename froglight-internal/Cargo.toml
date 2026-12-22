@@ -117,7 +117,6 @@ critical-section = [
 # Enable `libm` for `no_std` support.
 libm = [
   "froglight-math/libm",
-  "froglight-mutf8/libm",
   "froglight-platform/libm",
   "froglight-version/libm",
 ]

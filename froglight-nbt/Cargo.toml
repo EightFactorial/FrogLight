@@ -53,9 +53,6 @@ tracing = ["dep:tracing"]
 # Enable extended `tracing` support.
 tracing_ext = ["tracing"]
 
-# Enable `libm` for `no_std` support.
-libm = ["froglight-mutf8/libm"]
-
 # Enable support for the standard library
 std = ["froglight-mutf8/std", "serde_core?/std", "tracing?/std", "uuid/std"]
 # Enable optimizations using the nightly toolchain
