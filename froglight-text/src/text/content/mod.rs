@@ -1,13 +1,11 @@
-#[cfg(feature = "serde")]
-use core::marker::PhantomData;
-
 use hipstr::SmallStr;
 #[cfg(feature = "serde")]
-use serde_core::{
-    Serialize, Serializer,
-    de::{EnumAccess, MapAccess, Visitor},
-    ser::SerializeStruct,
-};
+use serde_core::{Serialize, Serializer, ser::SerializeStruct};
+
+#[cfg(feature = "serde")]
+mod builder;
+#[cfg(feature = "serde")]
+pub use builder::ContentBuilder;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TextContent<'a> {
@@ -31,6 +29,24 @@ impl<'a> TextContent<'a> {
     #[inline]
     #[must_use]
     pub const fn new(value: TextContentValue<'a>) -> Self { Self { tagged: true, value } }
+
+    /// Take ownership of the data in this [`TextContent`],
+    /// returning a new [`TextContent`] with `'static` lifetime.
+    #[must_use]
+    pub fn into_owned(self) -> TextContent<'static> {
+        TextContent {
+            tagged: self.tagged,
+            value: match self.value {
+                TextContentValue::Text(s) => TextContentValue::Text(s.into_owned()),
+                TextContentValue::Translate() => TextContentValue::Translate(),
+                TextContentValue::Scoreboard() => TextContentValue::Scoreboard(),
+                TextContentValue::EntityName() => TextContentValue::EntityName(),
+                TextContentValue::Keybind() => TextContentValue::Keybind(),
+                TextContentValue::Nbt() => TextContentValue::Nbt(),
+                TextContentValue::Object() => TextContentValue::Object(),
+            },
+        }
+    }
 
     /// Returns `true` if this [`TextContent`] is tagged.
     #[inline]
@@ -180,7 +196,11 @@ impl<'a> From<TextContentValue<'a>> for TextContent<'a> {
 impl TextContent<'_> {
     /// Serialize the fields of this [`TextContent`] into the given
     /// [`SerializeStruct`].
-    pub(super) fn serialize_inline<S: Serializer>(
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if field serialization fails.
+    pub fn serialize_inline<S: Serializer>(
         &self,
         ser: &mut S::SerializeStruct,
     ) -> Result<(), S::Error> {
@@ -190,7 +210,9 @@ impl TextContent<'_> {
 
         #[expect(clippy::match_same_arms, reason = "WIP")]
         match &self.value {
-            TextContentValue::Text(..) => {}
+            TextContentValue::Text(text) => {
+                ser.serialize_field("text", text)?;
+            }
             TextContentValue::Translate(..) => {}
             TextContentValue::Scoreboard(..) => {}
             TextContentValue::EntityName(..) => {}
@@ -204,13 +226,12 @@ impl TextContent<'_> {
 
     /// Count the number of fields that will be serialized.
     #[must_use]
-    #[expect(unused_mut, reason = "WIP")]
-    pub(super) fn serialize_fields(&self) -> usize {
-        let mut count = usize::from(self.tagged);
+    pub const fn serialize_fields(&self) -> usize {
+        let mut count = self.tagged as usize;
 
         #[expect(clippy::match_same_arms, reason = "WIP")]
         match &self.value {
-            TextContentValue::Text(..) => {}
+            TextContentValue::Text(..) => count += 1,
             TextContentValue::Translate(..) => {}
             TextContentValue::Scoreboard(..) => {}
             TextContentValue::EntityName(..) => {}
@@ -230,23 +251,4 @@ impl Serialize for TextContent<'_> {
         self.serialize_inline::<S>(&mut ser)?;
         ser.end()
     }
-}
-
-// -------------------------------------------------------------------------------------------------
-
-#[cfg(feature = "serde")]
-#[expect(unused, reason = "WIP")]
-pub(super) struct ContentVisitor<'de, V: Visitor<'de>>(V, PhantomData<&'de ()>);
-
-#[cfg(feature = "serde")]
-impl<'de, V: Visitor<'de>> Visitor<'de> for ContentVisitor<'de, V> {
-    type Value = TextContent<'de>;
-
-    fn expecting(&self, formatter: &mut core::fmt::Formatter) -> core::fmt::Result {
-        formatter.write_str("a text content value")
-    }
-
-    fn visit_map<A: MapAccess<'de>>(self, _map: A) -> Result<Self::Value, A::Error> { todo!() }
-
-    fn visit_enum<A: EnumAccess<'de>>(self, _data: A) -> Result<Self::Value, A::Error> { todo!() }
 }

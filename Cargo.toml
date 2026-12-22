@@ -48,7 +48,7 @@ bevy_ui = { default-features = false, version = "0.20.1" }
 aes = { default-features = false, version = "0.9.4" }
 base64 = { default-features = false, version = "0.23.1" }
 cfb8 = { default-features = false, version = "0.9.1" }
-cipher = { default-features = false, version = "0.5.2" }
+cipher = { default-features = false, version = "0.5.3" }
 # crc32c = { default-features = false, version = "0.6.9" }
 foldhash = { default-features = false, version = "0.2.0" }
 md-5 = { default-features = false, version = "0.11.0" }
@@ -69,7 +69,7 @@ bit-vec = { default-features = false, version = "0.10" }
 bitflags = { default-features = false, version = "2.13" }
 blocking = { default-features = false, version = "1.6" }
 critical-section = { default-features = false, version = "1.2.0" }
-fearless_simd = { default-features = false, version = "1.0" }
+fearless_simd = { default-features = false, version = "1.4" }
 fearless_simd_macros = { default-features = false, version = "0.1" }
 futures-lite = { default-features = false, version = "^2.0" }
 glam = { default-features = false, version = "0.33" }

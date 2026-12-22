@@ -18,11 +18,13 @@ pub mod content;
 pub use content::TextContent;
 
 pub mod display;
+#[cfg(feature = "serde")]
+pub mod serde;
 
 pub mod style;
 pub use style::{TextColor, TextStyle};
 
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Text<'a> {
     content: TextContent<'a>,
     style: TextStyle<'a>,
@@ -32,30 +34,62 @@ pub struct Text<'a> {
 
 impl<'a> Text<'a> {
     /// An empty [`Text`] instance with no content or style.
-    pub const EMPTY: Self = Self::new_from(TextContent::new_text_borrowed(""), TextStyle::new());
+    pub const EMPTY: Self = Self::new_with(TextContent::new_text_borrowed(""), TextStyle::new());
 
     /// Create a new [`Text`] instance from the given content.
     #[inline]
     #[must_use]
-    pub const fn new(content: TextContent<'a>) -> Self { Self::new_from(content, TextStyle::new()) }
+    pub const fn new(content: TextContent<'a>) -> Self { Self::new_with(content, TextStyle::new()) }
 
     /// Create a new [`Text`] instance from the given content and style.
     #[inline]
     #[must_use]
-    pub const fn new_from(content: TextContent<'a>, style: TextStyle<'a>) -> Self {
-        Self::new_from_components(content, style, TextAction::new(), Cow::Borrowed(&[]))
+    pub const fn new_with(content: TextContent<'a>, style: TextStyle<'a>) -> Self {
+        Self::new_from_parts(content, style, TextAction::new(), Cow::Borrowed(&[]))
     }
 
     /// Create a new [`Text`] instance from the given components.
     #[inline]
     #[must_use]
-    pub const fn new_from_components(
+    pub const fn new_from_parts(
         content: TextContent<'a>,
         style: TextStyle<'a>,
         action: TextAction<'a>,
         children: Cow<'a, [Text<'a>]>,
     ) -> Self {
         Self { content, style, action, children }
+    }
+
+    /// Take ownership of the data in this [`Text`],
+    /// returning a new [`Text`] with `'static` lifetime.
+    #[must_use]
+    pub fn into_owned<'b>(self) -> Text<'b> {
+        Text {
+            content: self.content.into_owned(),
+            style: self.style.into_owned(),
+            action: self.action.into_owned(),
+            children: Cow::Owned(
+                self.children.into_owned().into_iter().map(Text::into_owned).collect(),
+            ),
+        }
+    }
+
+    /// Get a reference to the text's [`TextContent`].
+    #[inline]
+    #[must_use]
+    pub const fn content(&self) -> &TextContent<'a> { &self.content }
+
+    /// Get a mutable reference to the text's [`TextContent`].
+    #[inline]
+    #[must_use]
+    pub const fn content_mut(&mut self) -> &mut TextContent<'a> { &mut self.content }
+
+    /// Set whether the content is tagged.
+    #[inline]
+    #[must_use]
+    pub const fn with_content_tag(mut self, tagged: bool) -> Self {
+        self.content.set_tagged(tagged);
+        self
     }
 
     /// Get a reference to the text's [`TextStyle`].
@@ -123,12 +157,6 @@ impl<'a> Text<'a> {
     #[must_use]
     pub fn to_string_raw(&self) -> String { alloc::format!("{}", self.display_raw()) }
 
-    /// Convert the text content into a [`String`] with formatting and styling
-    /// applied.
-    #[inline]
-    #[must_use]
-    pub fn to_string_pretty(&self) -> String { alloc::format!("{}", self.display_pretty()) }
-
     /// Display the raw text content without any formatting or styling.
     #[inline]
     #[must_use]
@@ -136,17 +164,17 @@ impl<'a> Text<'a> {
         display::TextDisplayer::new(self)
     }
 
+    /// Convert the text content into a [`String`] with formatting and styling
+    /// applied.
+    #[inline]
+    #[must_use]
+    pub fn to_string_pretty(&self) -> String { alloc::format!("{}", self.display_pretty()) }
+
     /// Display the text content with formatting and styling applied.
     #[inline]
     #[must_use]
     pub const fn display_pretty(&self) -> display::TextDisplayer<'_, 'a, display::Pretty> {
         display::TextDisplayer::new(self)
-    }
-}
-
-impl fmt::Debug for Text<'_> {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        fmt::Display::fmt(&self.display_raw(), f)
     }
 }
 
@@ -160,21 +188,20 @@ impl fmt::Display for Text<'_> {
 // -------------------------------------------------------------------------------------------------
 
 #[cfg(feature = "serde")]
-impl Text<'_> {
-    /// Count the number of fields that will be serialized.
-    #[must_use]
-    fn serialize_fields(&self) -> usize {
-        self.content.serialize_fields()
-            + self.style.serialize_fields()
-            // + self.action.serialize_fields()
-            + usize::from(!self.children.is_empty())
-    }
-}
-
-#[cfg(feature = "serde")]
 impl Serialize for Text<'_> {
     fn serialize<S: Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
-        let mut ser = ser.serialize_struct("Text", self.serialize_fields())?;
+        #[must_use]
+        const fn serialize_fields(text: &Text<'_>) -> usize {
+            text.content.serialize_fields()
+                + text.style.serialize_fields()
+                // + text.action.serialize_fields()
+                + (match text.children {
+                    Cow::Borrowed(children) => !children.is_empty() as usize,
+                    Cow::Owned(ref children) => !children.is_empty() as usize,
+                })
+        }
+
+        let mut ser = ser.serialize_struct("Text", serialize_fields(self))?;
 
         self.content.serialize_inline::<S>(&mut ser)?;
         self.style.serialize_inline::<S>(&mut ser)?;
@@ -189,14 +216,14 @@ impl Serialize for Text<'_> {
 }
 
 #[cfg(feature = "serde")]
-impl<'de> Deserialize<'de> for Text<'_> {
+impl<'de> Deserialize<'de> for Text<'de> {
     fn deserialize<D: Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
         use core::marker::PhantomData;
 
         struct TextVisitor<'a>(PhantomData<&'a ()>);
 
-        impl<'a, 'de> Visitor<'de> for TextVisitor<'a> {
-            type Value = Text<'a>;
+        impl<'de> Visitor<'de> for TextVisitor<'de> {
+            type Value = Text<'de>;
 
             fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
                 f.write_str("a text object")
@@ -204,7 +231,7 @@ impl<'de> Deserialize<'de> for Text<'_> {
 
             #[expect(unused, reason = "WIP")]
             fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
-                // let mut content = content::ContentBuilder::new();
+                let mut content = content::ContentBuilder::new();
                 // let mut action = action::ActionBuilder::new();
                 let mut style = TextStyle::new();
 
@@ -212,9 +239,9 @@ impl<'de> Deserialize<'de> for Text<'_> {
                 let mut children = Cow::<[Text<'de>]>::Borrowed(&[]);
 
                 while let Some(key) = map.next_key()? {
-                    // if let Some(()) = content.deserialize_field(key, &mut
-                    // map)? {     continue;
-                    // }
+                    if let Some(()) = content.deserialize_field(key, &mut map)? {
+                        continue;
+                    }
                     if let Some(()) = style.deserialize_field(key, &mut map)? {
                         continue;
                     }
@@ -236,7 +263,12 @@ impl<'de> Deserialize<'de> for Text<'_> {
                     map.next_value::<IgnoredAny>()?;
                 }
 
-                Ok(Text { content: todo!(), style, action: todo!(), children })
+                Ok(Text {
+                    style,
+                    children,
+                    action: TextAction::new(),
+                    content: content.end::<A>()?,
+                })
             }
         }
 

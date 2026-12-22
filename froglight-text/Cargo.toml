@@ -20,10 +20,12 @@ workspace = true
 [dev-dependencies]
 criterion = { features = ["default", "html_reports"], workspace = true }
 rand = { workspace = true }
+serde = { features = ["alloc", "derive"], workspace = true }
 serde_json = { features = ["alloc"], workspace = true }
 
 [dependencies]
 bitflags = { workspace = true }
+froglight-platform = { features = ["alloc", "indexmap"], workspace = true }
 froglight-snbt = { workspace = true }
 hipstr = { features = ["small", "str"], workspace = true }
 uuid = { workspace = true }
@@ -58,7 +60,12 @@ bevy_ui = ["bevy", "dep:bevy_ui", "std"]
 # Enable `bevy_sprite` (Text2d) support.
 bevy_sprite = ["bevy", "dep:bevy_sprite", "std"]
 # Enable `serde` support.
-serde = ["dep:serde_core", "hipstr/serde", "uuid/serde"]
+serde = [
+  "dep:serde_core",
+  "froglight-platform/serde",
+  "hipstr/serde",
+  "uuid/serde",
+]
 
 # Enable support for the standard library
 std = [

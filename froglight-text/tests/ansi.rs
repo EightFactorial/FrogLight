@@ -50,6 +50,7 @@ fn colors_bold() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn text_display() {
     const YELLOW_BOLD: TextStyle = TextStyle::new()
         .with_color(Some(TextColor::Yellow))
@@ -58,16 +59,16 @@ fn text_display() {
         .with_color(Some(TextColor::Blue))
         .with_options(TextOptions::new().with_underline(true));
 
-    let text = Text::new(TextContent::new_text_borrowed("!!")).with_children(vec![
-        Text::new_from(TextContent::new_text_borrowed("Hello, World!"), YELLOW_BOLD).with_children(
-            vec![
-                Text::new_from(TextContent::new_text_borrowed("Hello Again!"), BLUE_UNDERLINE),
-                Text::new(TextContent::new_text_borrowed("Goodbye!")),
-            ],
-        ),
-        Text::new(TextContent::new_text_borrowed("!!")),
+    const BORDER: Text = Text::new(TextContent::new_text_borrowed("!!"));
+    const HELLO_WORLD: Text = Text::new_with(TextContent::new_text_borrowed("Hello, World!"), YELLOW_BOLD);
+    const HELLO_AGAIN: Text = Text::new_with(TextContent::new_text_borrowed("Hello Again!"), BLUE_UNDERLINE);
+    const GOODBYE: Text = Text::new(TextContent::new_text_borrowed("Goodbye!"));
+
+    let text = BORDER.with_children(vec![
+        HELLO_WORLD.with_children(vec![HELLO_AGAIN, GOODBYE]),
+        BORDER,
     ]);
 
-    println!("     DEBUG/RAW: {text:?}");
+    println!("     DEBUG/RAW: {}", text.display_raw());
     println!("DISPLAY/PRETTY: {text}");
 }

@@ -24,6 +24,44 @@ pub enum TextColor {
 }
 
 impl TextColor {
+    /// Create a new [`TextColor`] from it's name or hexadecimal color code.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use froglight_text::text::style::TextColor;
+    ///
+    /// assert_eq!(TextColor::from_hex_or_name("black"), Some(TextColor::Black));
+    /// assert_eq!(TextColor::from_hex_or_name("red"), Some(TextColor::Red));
+    /// assert_eq!(TextColor::from_hex_or_name("green"), Some(TextColor::Green));
+    /// assert_eq!(TextColor::from_hex_or_name("blue"), Some(TextColor::Blue));
+    ///
+    /// assert_eq!(TextColor::from_hex_or_name("#123456"), Some(TextColor::Other(0x12, 0x34, 0x56)));
+    /// assert_eq!(TextColor::from_hex_or_name("#abcdef"), Some(TextColor::Other(0xAB, 0xCD, 0xEF)));
+    /// ```
+    #[must_use]
+    pub const fn from_hex_or_name(s: &str) -> Option<Self> {
+        match s.as_bytes() {
+            b"black" => Some(Self::Black),
+            b"dark_blue" => Some(Self::DarkBlue),
+            b"dark_green" => Some(Self::DarkGreen),
+            b"dark_aqua" => Some(Self::DarkAqua),
+            b"dark_red" => Some(Self::DarkRed),
+            b"dark_purple" => Some(Self::DarkPurple),
+            b"gold" => Some(Self::Gold),
+            b"gray" => Some(Self::Gray),
+            b"dark_gray" => Some(Self::DarkGray),
+            b"blue" => Some(Self::Blue),
+            b"green" => Some(Self::Green),
+            b"aqua" => Some(Self::Aqua),
+            b"red" => Some(Self::Red),
+            b"light_purple" => Some(Self::LightPurple),
+            b"yellow" => Some(Self::Yellow),
+            b"white" => Some(Self::White),
+            _ => Self::from_hex(s),
+        }
+    }
+
     /// Get the name or hexadecimal color code as a string slice.
     ///
     /// # Examples
@@ -31,12 +69,13 @@ impl TextColor {
     /// ```rust
     /// use froglight_text::text::style::TextColor;
     ///
-    /// assert_eq!(TextColor::Black.as_hex_or_name(|s| assert_eq!(s, "black")), ());
-    /// assert_eq!(TextColor::Red.as_hex_or_name(|s| assert_eq!(s, "red")), ());
-    /// assert_eq!(TextColor::Green.as_hex_or_name(|s| assert_eq!(s, "green")), ());
-    /// assert_eq!(TextColor::Blue.as_hex_or_name(|s| assert_eq!(s, "blue")), ());
-    /// assert_eq!(TextColor::Other(0x12, 0x34, 0x56).as_hex_or_name(|s| assert_eq!(s, "#123456")), ());
-    /// assert_eq!(TextColor::Other(0xAB, 0xCD, 0xEF).as_hex_or_name(|s| assert_eq!(s, "#ABCDEF")), ());
+    /// TextColor::Black.as_hex_or_name(|s| assert_eq!(s, "black"));
+    /// TextColor::Red.as_hex_or_name(|s| assert_eq!(s, "red"));
+    /// TextColor::Green.as_hex_or_name(|s| assert_eq!(s, "green"));
+    /// TextColor::Blue.as_hex_or_name(|s| assert_eq!(s, "blue"));
+    ///
+    /// TextColor::Other(0x12, 0x34, 0x56).as_hex_or_name(|s| assert_eq!(s, "#123456"));
+    /// TextColor::Other(0xAB, 0xCD, 0xEF).as_hex_or_name(|s| assert_eq!(s, "#ABCDEF"));
     /// ```
     pub fn as_hex_or_name<R>(self, f: impl FnOnce(&str) -> R) -> R {
         match self {
@@ -396,8 +435,9 @@ impl<'de> serde_core::Deserialize<'de> for TextColor {
         use serde_core::de::Error;
 
         let hex = <&str>::deserialize(de)?;
-        Self::from_hex(hex)
-            .ok_or_else(|| Error::custom(alloc::format!("invalid hex color code: {hex:?}")))
+        Self::from_hex_or_name(hex).ok_or_else(|| {
+            Error::custom(alloc::format!("invalid name or hexadecimal color: {hex:?}"))
+        })
     }
 }
 

@@ -4,34 +4,59 @@ use froglight_text::{
     prelude::*,
     text::{TextContent, style::TextOptions},
 };
-use serde_json::to_string;
+use serde_json::{from_str, to_string};
+
+macro_rules! assert {
+    ($text:expr, $json:expr) => {{
+        let json = to_string(&$text).unwrap();
+        assert_eq!(json, $json, "Serialized JSON does not match expected value");
+        let parsed = from_str::<Text<'_>>($json).unwrap();
+        assert_eq!(parsed, $text, "Deserialized text does not match expected value");
+
+        std::println!("Text: {}", $text);
+        std::println!("JSON: {}", $json);
+    }};
+}
 
 #[test]
 fn text() {
-    const HELLO_WORLD: TextContent = TextContent::new_text_borrowed("Hello, World!");
-
-    const YELLOW: TextStyle = TextStyle::new().with_color(Some(TextColor::Yellow));
     const BLUE_BOLD: TextStyle = TextStyle::new()
         .with_color(Some(TextColor::Blue))
         .with_options(TextOptions::new().with_bold(true));
-    const CUSTOM: TextStyle = TextStyle::new().with_color(Some(TextColor::Other(0x12, 0x34, 0x56)));
+    const CUSTOM: TextStyle = TextStyle::new().with_color(Some(TextColor::Other(0xAB, 0xCD, 0xEF)));
+    const YELLOW: TextStyle = TextStyle::new().with_color(Some(TextColor::Yellow));
+    const RED: TextStyle = TextStyle::new().with_color(Some(TextColor::Red));
 
-    // TODO: Fix text content
-    let text = Text::new(HELLO_WORLD);
-    assert_eq!(to_string(&text).unwrap(), r#"{"type":"text"}"#);
+    const HELLO_WORLD: TextContent = TextContent::new_text_borrowed("Hello, World!");
 
-    // TODO: Fix text content
-    let text = Text::new_from(HELLO_WORLD, YELLOW)
-        .with_children(vec![Text::new_from(HELLO_WORLD.with_tag(false), BLUE_BOLD)]);
-    assert_eq!(
-        to_string(&text).unwrap(),
-        r#"{"type":"text","color":"yellow","extra":[{"color":"blue","bold":true}]}"#
+    const BORDER: Text = Text::new(TextContent::new_text_borrowed("!!"));
+    const MEOW: Text = Text::new(TextContent::new_text_borrowed("MEOW"));
+
+    assert!(
+        Text::new_with(HELLO_WORLD.with_tag(false), YELLOW),
+        r#"{"text":"Hello, World!","color":"yellow"}"#
+    );
+    assert!(
+        Text::new_with(HELLO_WORLD.with_tag(false), BLUE_BOLD),
+        r#"{"text":"Hello, World!","color":"blue","bold":true}"#
+    );
+    assert!(
+        Text::new_with(HELLO_WORLD, CUSTOM),
+        r##"{"type":"text","text":"Hello, World!","color":"#ABCDEF"}"##
     );
 
-    // TODO: Fix text content
-    let text = Text::new_from(HELLO_WORLD.with_tag(false), CUSTOM)
-        .with_children(vec![Text::new(HELLO_WORLD)]);
-    assert_eq!(to_string(&text).unwrap(), r##"{"color":"#123456","extra":[{"type":"text"}]}"##);
+    assert!(
+        BORDER.with_style(RED).with_content_tag(false).with_children(vec![
+            MEOW.with_style(
+                TextStyle::new()
+                    .with_color(Some(TextColor::White))
+                    .with_options(TextOptions::new().with_bold(true))
+            )
+            .with_content_tag(false),
+            BORDER.with_content_tag(false)
+        ]),
+        r#"{"text":"!!","color":"red","extra":[{"text":"MEOW","color":"white","bold":true},{"text":"!!"}]}"#
+    );
 }
 
 #[test]

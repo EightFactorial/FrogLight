@@ -1,7 +1,13 @@
 use core::{fmt, marker::PhantomData};
 
-use crate::{prelude::*, text::TextContent};
+use crate::{
+    prelude::*,
+    text::{TextContent, content::TextContentValue},
+};
 
+/// A simple wrapper for displaying [`Text`] instances.
+///
+/// Replaces strings that require external data with the character `�` (U+FFFD).
 #[repr(transparent)]
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct TextDisplayer<'a, 'text, T: sealed::Sealed> {
@@ -21,11 +27,17 @@ impl<'a, 'text, T: sealed::Sealed> TextDisplayer<'a, 'text, T> {
 pub struct Raw;
 
 impl fmt::Debug for TextDisplayer<'_, '_, Raw> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { fmt::Debug::fmt(self.text, f) }
+    #[inline]
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { fmt::Display::fmt(&self, f) }
 }
 impl fmt::Display for TextDisplayer<'_, '_, Raw> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("test")?;
+        f.write_str(if let TextContentValue::Text(s) = self.text.content.value() {
+            s.as_str()
+        } else {
+            "�"
+        })?;
+
         for child in self.text.children() {
             fmt::Display::fmt(&Self::new(child), f)?;
         }
@@ -40,7 +52,8 @@ impl fmt::Display for TextDisplayer<'_, '_, Raw> {
 pub struct Pretty;
 
 impl fmt::Debug for TextDisplayer<'_, '_, Pretty> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { fmt::Debug::fmt(self.text, f) }
+    #[inline]
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { fmt::Display::fmt(&self, f) }
 }
 impl fmt::Display for TextDisplayer<'_, '_, Pretty> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -50,7 +63,13 @@ impl fmt::Display for TextDisplayer<'_, '_, Pretty> {
                 let yansi = style.as_style().into_yansi();
                 if ps { yansi.fmt_prefix(f) } else { yansi.fmt_suffix(f) }
             },
-            |_, f| f.write_str("test"),
+            |content, f| {
+                f.write_str(if let TextContentValue::Text(s) = content.value() {
+                    s.as_str()
+                } else {
+                    "�"
+                })
+            },
         )
     }
 }

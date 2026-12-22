@@ -15,4 +15,9 @@ impl TextAction<'_> {
     #[inline]
     #[must_use]
     pub const fn new() -> Self { Self { phantom: core::marker::PhantomData } }
+
+    /// Take ownership of the data in this [`TextAction`],
+    /// returning a new [`TextAction`] with `'static` lifetime.
+    #[must_use]
+    pub fn into_owned(self) -> TextAction<'static> { TextAction::new() }
 }
