@@ -399,7 +399,6 @@ impl_format! {
 }
 
 impl fmt::Debug for TextOptions {
-    #[inline]
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let mut fmt = f.debug_struct("TextOptions");
 
@@ -423,7 +422,6 @@ impl fmt::Debug for TextOptions {
     }
 }
 impl fmt::Display for TextOptions {
-    #[inline]
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let mut first = true;
 
@@ -477,7 +475,7 @@ impl TextOptions {
     /// # Errors
     ///
     /// Returns an error if field serialization fails.
-    pub fn serialize_inline<S: Serializer>(
+    pub(crate) fn serialize_inline<S: Serializer>(
         self,
         ser: &mut S::SerializeStruct,
     ) -> Result<(), S::Error> {
@@ -501,7 +499,7 @@ impl TextOptions {
 
     /// Count the number of fields that will be serialized.
     #[must_use]
-    pub const fn serialize_fields(self) -> usize {
+    pub(crate) const fn serialize_fields(self) -> usize {
         self.is_bold_set() as usize
             + self.is_italic_set() as usize
             + self.is_underlined_set() as usize
@@ -517,7 +515,7 @@ impl TextOptions {
     /// # Errors
     ///
     /// Returns an error if the field is a duplicate or deserialization fails.
-    pub fn deserialize_field<'de, A: MapAccess<'de>>(
+    pub(crate) fn deserialize_field<'de, A: MapAccess<'de>>(
         &mut self,
         field: &str,
         map: &mut A,

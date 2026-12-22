@@ -34,7 +34,7 @@ pub struct Text<'a> {
 
 impl<'a> Text<'a> {
     /// An empty [`Text`] instance with no content or style.
-    pub const EMPTY: Self = Self::new_with(TextContent::new_text_borrowed(""), TextStyle::new());
+    pub const EMPTY: Self = Self::new(TextContent::new_text_borrowed(""));
 
     /// Create a new [`Text`] instance from the given content.
     #[inline]
@@ -194,7 +194,7 @@ impl Serialize for Text<'_> {
         const fn serialize_fields(text: &Text<'_>) -> usize {
             text.content.serialize_fields()
                 + text.style.serialize_fields()
-                // + text.action.serialize_fields()
+                + text.action.serialize_fields()
                 + (match text.children {
                     Cow::Borrowed(children) => !children.is_empty() as usize,
                     Cow::Owned(ref children) => !children.is_empty() as usize,
@@ -205,7 +205,7 @@ impl Serialize for Text<'_> {
 
         self.content.serialize_inline::<S>(&mut ser)?;
         self.style.serialize_inline::<S>(&mut ser)?;
-        // self.action.serialize_inline::<S>(&mut ser)?;
+        self.action.serialize_inline::<S>(&mut ser)?;
 
         if !self.children.is_empty() {
             ser.serialize_field("extra", &self.children)?;
@@ -232,7 +232,7 @@ impl<'de> Deserialize<'de> for Text<'de> {
             #[expect(unused, reason = "WIP")]
             fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
                 let mut content = content::ContentBuilder::new();
-                // let mut action = action::ActionBuilder::new();
+                let mut action = action::ActionBuilder::new();
                 let mut style = TextStyle::new();
 
                 let mut children_set = false;
@@ -245,9 +245,9 @@ impl<'de> Deserialize<'de> for Text<'de> {
                     if let Some(()) = style.deserialize_field(key, &mut map)? {
                         continue;
                     }
-                    // if let Some(()) = action.deserialize_field(key, &mut
-                    // map)? {     continue;
-                    // }
+                    if let Some(()) = action.deserialize_field(key, &mut map)? {
+                        continue;
+                    }
 
                     if key == "extra" {
                         if children_set {
@@ -260,13 +260,13 @@ impl<'de> Deserialize<'de> for Text<'de> {
 
                     #[cfg(feature = "tracing")]
                     tracing::warn!("Unrecognized Text field: {key:?}");
-                    map.next_value::<IgnoredAny>()?;
+                    let IgnoredAny = map.next_value::<IgnoredAny>()?;
                 }
 
                 Ok(Text {
                     style,
                     children,
-                    action: TextAction::new(),
+                    action: action.end::<A>()?,
                     content: content.end::<A>()?,
                 })
             }

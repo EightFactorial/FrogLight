@@ -26,9 +26,7 @@ serde_json = { features = ["alloc"], workspace = true }
 [dependencies]
 bitflags = { workspace = true }
 froglight-platform = { features = ["alloc", "indexmap"], workspace = true }
-froglight-snbt = { workspace = true }
 hipstr = { features = ["small", "str"], workspace = true }
-uuid = { workspace = true }
 yansi = { features = ["alloc"], workspace = true }
 
 # Optional dependencies
@@ -60,22 +58,16 @@ bevy_ui = ["bevy", "dep:bevy_ui", "std"]
 # Enable `bevy_sprite` (Text2d) support.
 bevy_sprite = ["bevy", "dep:bevy_sprite", "std"]
 # Enable `serde` support.
-serde = [
-  "dep:serde_core",
-  "froglight-platform/serde",
-  "hipstr/serde",
-  "uuid/serde",
-]
+serde = ["dep:serde_core", "froglight-platform/serde", "hipstr/serde"]
 
 # Enable support for the standard library
 std = [
   "bevy_reflect?/std",
-  "froglight-snbt/std",
   "hipstr/std",
+  "serde/std",
   "serde_json/std",
-  "uuid/std",
   "yansi/hyperlink",
   "yansi/std",
 ]
 # Enable optimizations using the nightly toolchain
-nightly = ["froglight-snbt/nightly"]
+nightly = ["froglight-platform/nightly"]

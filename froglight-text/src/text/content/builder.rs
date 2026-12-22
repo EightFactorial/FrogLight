@@ -11,7 +11,7 @@ use serde_core::{
 use crate::text::{TextContent, content::TextContentValue};
 
 /// A builder for [`TextContent`] instances during deserialization.
-pub struct ContentBuilder<'a> {
+pub(crate) struct ContentBuilder<'a> {
     type_tag: Option<SmallStr<'a>>,
     contents: IndexMap<SmallStr<'a>, TextTreeValue<'a>>,
 }
@@ -19,8 +19,7 @@ pub struct ContentBuilder<'a> {
 impl<'a> ContentBuilder<'a> {
     /// Create a new [`ContentBuilder`].
     #[must_use]
-    #[expect(clippy::new_without_default, reason = "Ignored")]
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self { type_tag: None, contents: IndexMap::with_hasher(<_>::default()) }
     }
 
@@ -32,7 +31,7 @@ impl<'a> ContentBuilder<'a> {
     /// # Errors
     ///
     /// Returns an error if the field is a duplicate or deserialization fails.
-    pub fn deserialize_field<A: MapAccess<'a>>(
+    pub(crate) fn deserialize_field<A: MapAccess<'a>>(
         &mut self,
         field: &'a str,
         map: &mut A,
@@ -66,7 +65,7 @@ impl<'a> ContentBuilder<'a> {
     /// # Errors
     ///
     /// Returns an error if the content type cannot be determined.
-    pub fn end<A: MapAccess<'a>>(mut self) -> Result<TextContent<'a>, A::Error> {
+    pub(crate) fn end<A: MapAccess<'a>>(mut self) -> Result<TextContent<'a>, A::Error> {
         // Prioritize `type` tag, then whichever of
         // `text`, `translate`, `score`, `selector`, `keybind`, or `nbt`
         // are present first.
@@ -75,7 +74,7 @@ impl<'a> ContentBuilder<'a> {
             self.contents.keys().find(|k| {
                 matches!(
                     k.as_str(),
-                    "text" | "translate" | "score" | "selector" | "keybind" | "nbt"
+                    "text" | "translate" | "score" | "selector" | "keybind" | "nbt" | "object"
                 )
             })
         });

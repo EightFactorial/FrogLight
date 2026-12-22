@@ -2,7 +2,7 @@
 
 use serde_core::{Deserialize, Deserializer, Serialize, Serializer};
 
-use crate::text::Text;
+use crate::prelude::*;
 
 /// A module for serializing and deserializing owned [`Text<'static>`]s.
 ///

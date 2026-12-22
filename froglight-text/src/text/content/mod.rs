@@ -5,7 +5,7 @@ use serde_core::{Serialize, Serializer, ser::SerializeStruct};
 #[cfg(feature = "serde")]
 mod builder;
 #[cfg(feature = "serde")]
-pub use builder::ContentBuilder;
+pub(crate) use builder::ContentBuilder;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TextContent<'a> {
@@ -169,20 +169,6 @@ impl<'a> TextContentValue<'a> {
     #[inline]
     #[must_use]
     pub const fn new_object() -> Self { todo!() }
-
-    // ---
-
-    const fn value_tag(&self) -> &'static str {
-        match self {
-            TextContentValue::Text(..) => "text",
-            TextContentValue::Translate(..) => "translatable",
-            TextContentValue::Scoreboard(..) => "score",
-            TextContentValue::EntityName(..) => "selector",
-            TextContentValue::Keybind(..) => "keybind",
-            TextContentValue::Nbt(..) => "nbt",
-            TextContentValue::Object(..) => "object",
-        }
-    }
 }
 
 impl<'a> From<TextContentValue<'a>> for TextContent<'a> {
@@ -200,12 +186,23 @@ impl TextContent<'_> {
     /// # Errors
     ///
     /// Returns an error if field serialization fails.
-    pub fn serialize_inline<S: Serializer>(
+    pub(crate) fn serialize_inline<S: Serializer>(
         &self,
         ser: &mut S::SerializeStruct,
     ) -> Result<(), S::Error> {
         if self.tagged {
-            ser.serialize_field("type", self.value.value_tag())?;
+            ser.serialize_field(
+                "type",
+                match self.value() {
+                    TextContentValue::Text(..) => "text",
+                    TextContentValue::Translate(..) => "translatable",
+                    TextContentValue::Scoreboard(..) => "score",
+                    TextContentValue::EntityName(..) => "selector",
+                    TextContentValue::Keybind(..) => "keybind",
+                    TextContentValue::Nbt(..) => "nbt",
+                    TextContentValue::Object(..) => "object",
+                },
+            )?;
         }
 
         #[expect(clippy::match_same_arms, reason = "WIP")]
@@ -226,7 +223,7 @@ impl TextContent<'_> {
 
     /// Count the number of fields that will be serialized.
     #[must_use]
-    pub const fn serialize_fields(&self) -> usize {
+    pub(crate) const fn serialize_fields(&self) -> usize {
         let mut count = self.tagged as usize;
 
         #[expect(clippy::match_same_arms, reason = "WIP")]

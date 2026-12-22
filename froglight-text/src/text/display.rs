@@ -57,7 +57,7 @@ impl fmt::Debug for TextDisplayer<'_, '_, Pretty> {
 }
 impl fmt::Display for TextDisplayer<'_, '_, Pretty> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        self.fmt_using_callback_result(
+        self.fmt_using_result(
             f,
             |style, ps, f| {
                 let yansi = style.as_style().into_yansi();
@@ -77,17 +77,13 @@ impl fmt::Display for TextDisplayer<'_, '_, Pretty> {
 impl TextDisplayer<'_, '_, Pretty> {
     /// Formats the text using the provided callbacks for style and content.
     #[inline]
-    pub fn fmt_using_callback<
-        T,
-        F1: FnMut(&TextStyle, bool, &mut T),
-        F2: FnMut(&TextContent, &mut T),
-    >(
+    pub fn fmt_using<T, F1: FnMut(&TextStyle, bool, &mut T), F2: FnMut(&TextContent, &mut T)>(
         &self,
         f: &mut T,
         mut cb_style: F1,
         mut cb_content: F2,
     ) {
-        let Ok(()) = Self::fmt_using_callback_result::<T, !, _, _>(
+        let Ok(()) = Self::fmt_using_result::<T, !, _, _>(
             self,
             f,
             move |style: &TextStyle, ps: bool, f: &mut T| -> Result<(), !> {
@@ -106,7 +102,7 @@ impl TextDisplayer<'_, '_, Pretty> {
     /// # Errors
     ///
     /// Returns an error if either of the provided callbacks returns an error.
-    pub fn fmt_using_callback_result<
+    pub fn fmt_using_result<
         T,
         Err,
         F1: FnMut(&TextStyle, bool, &mut T) -> Result<(), Err>,
@@ -120,13 +116,12 @@ impl TextDisplayer<'_, '_, Pretty> {
         const BASE: TextStyle = TextStyle::new().with_color(Some(TextColor::White));
 
         style(&BASE, true, f)?;
-        let last =
-            self.fmt_callback_nested::<T, Err, F1, F2>(&BASE, &mut style, &mut content, f)?;
+        let last = self.fmt_using_inner::<T, Err, F1, F2>(&BASE, &mut style, &mut content, f)?;
         style(&BASE.difference_nested(&last), false, f)
     }
 
     // TODO: Use Vec to prevent stack overflows
-    fn fmt_callback_nested<
+    fn fmt_using_inner<
         T,
         Err,
         F1: FnMut(&TextStyle, bool, &mut T) -> Result<(), Err>,
@@ -150,7 +145,7 @@ impl TextDisplayer<'_, '_, Pretty> {
         // keeping track of the last style applied.
         let mut last = current.reborrow();
         for disp in self.text.children().iter().map(TextDisplayer::new) {
-            last = disp.fmt_callback_nested(&current, style, content, f)?;
+            last = disp.fmt_using_inner(&current, style, content, f)?;
         }
 
         // Apply the difference between the last and current styles' suffix.

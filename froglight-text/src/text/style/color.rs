@@ -408,13 +408,13 @@ impl TextColor {
     }
 }
 
-impl fmt::Display for TextColor {
+impl fmt::Debug for TextColor {
     #[inline]
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         self.as_hex_or_name(|s| f.write_str(s))
     }
 }
-impl fmt::Debug for TextColor {
+impl fmt::Display for TextColor {
     #[inline]
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         self.as_hex_or_name(|s| f.write_str(s))

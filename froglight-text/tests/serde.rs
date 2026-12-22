@@ -2,7 +2,7 @@
 
 use froglight_text::{
     prelude::*,
-    text::{TextContent, style::TextOptions},
+    text::{TextAction, TextContent, action::HoverAction, style::TextOptions},
 };
 use serde_json::{from_str, to_string};
 
@@ -26,8 +26,12 @@ fn text() {
     const CUSTOM: TextStyle = TextStyle::new().with_color(Some(TextColor::Other(0xAB, 0xCD, 0xEF)));
     const YELLOW: TextStyle = TextStyle::new().with_color(Some(TextColor::Yellow));
     const RED: TextStyle = TextStyle::new().with_color(Some(TextColor::Red));
+    const WHITE_BOLD: TextStyle = TextStyle::new()
+        .with_color(Some(TextColor::White))
+        .with_options(TextOptions::new().with_bold(true));
 
     const HELLO_WORLD: TextContent = TextContent::new_text_borrowed("Hello, World!");
+    const HELLO_HOVER: TextContent = TextContent::new_text_borrowed("Hover over me!");
 
     const BORDER: Text = Text::new(TextContent::new_text_borrowed("!!"));
     const MEOW: Text = Text::new(TextContent::new_text_borrowed("MEOW"));
@@ -47,35 +51,38 @@ fn text() {
 
     assert!(
         BORDER.with_style(RED).with_content_tag(false).with_children(vec![
-            MEOW.with_style(
-                TextStyle::new()
-                    .with_color(Some(TextColor::White))
-                    .with_options(TextOptions::new().with_bold(true))
-            )
-            .with_content_tag(false),
+            MEOW.with_style(WHITE_BOLD).with_content_tag(false),
             BORDER.with_content_tag(false)
         ]),
         r#"{"text":"!!","color":"red","extra":[{"text":"MEOW","color":"white","bold":true},{"text":"!!"}]}"#
+    );
+
+    // r#"{"text":"Hover over me!","hover_event":{"action":"show_text","contents":{"text":"MEOW"}}}"#
+    assert!(
+        Text::new(HELLO_HOVER.with_tag(false)).with_action(TextAction::new_from_parts(
+            None,
+            None,
+            Some(HoverAction::ShowText(Box::new(Text::new(TextContent::new_text_borrowed(
+                "TODO"
+            ))))),
+        )),
+        r#"{"text":"Hover over me!","hover_event":"TODO"}"#
     );
 }
 
 #[test]
 fn text_style() {
     let mut style = TextStyle::new();
-    assert_eq!(style.serialize_fields(), 0);
     assert_eq!(style.to_string(), "{}");
 
     style.set_color(Some(TextColor::White));
-    assert_eq!(style.serialize_fields(), 1);
     assert_eq!(style.to_string(), "{ color=white }");
 
     style.set_font("froglight:test");
-    assert_eq!(style.serialize_fields(), 2);
     assert_eq!(style.to_string(), "{ color=white, font=froglight:test }");
 
     style.options_mut().set_bold(true);
     style.options_mut().set_italic(true);
-    assert_eq!(style.serialize_fields(), 4);
     assert_eq!(
         style.to_string(),
         "{ color=white, font=froglight:test, options={ bold=true, italic=true } }"
@@ -83,7 +90,6 @@ fn text_style() {
 
     style.options_mut().set_bold(false);
     style.options_mut().set_italic(false);
-    assert_eq!(style.serialize_fields(), 4);
     assert_eq!(
         style.to_string(),
         "{ color=white, font=froglight:test, options={ bold=false, italic=false } }"
@@ -91,11 +97,9 @@ fn text_style() {
 
     style.options_mut().clear_bold();
     style.options_mut().clear_italic();
-    assert_eq!(style.serialize_fields(), 2);
     assert_eq!(style.to_string(), "{ color=white, font=froglight:test }");
 
     style.clear_font();
     style.set_color(None);
-    assert_eq!(style.serialize_fields(), 0);
     assert_eq!(style.to_string(), "{}");
 }
