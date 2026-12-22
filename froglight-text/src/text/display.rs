@@ -57,6 +57,7 @@ impl fmt::Display for TextDisplayer<'_, '_, Pretty> {
 
 impl TextDisplayer<'_, '_, Pretty> {
     /// Formats the text using the provided callbacks for style and content.
+    #[inline]
     pub fn fmt_using_callback<
         T,
         F1: FnMut(&TextStyle, bool, &mut T),
@@ -67,25 +68,18 @@ impl TextDisplayer<'_, '_, Pretty> {
         mut cb_style: F1,
         mut cb_content: F2,
     ) {
-        const BASE: TextStyle = TextStyle::new().with_color(Some(TextColor::White));
-
-        cb_style(&BASE, true, f);
-
-        let Ok(last) = Self::fmt_callback_nested::<T, !, _, _>(
-            BASE,
-            *self,
-            &mut |style: &TextStyle, prefix_suffix: bool, f: &mut T| -> Result<(), !> {
-                cb_style(style, prefix_suffix, f);
+        let Ok(()) = Self::fmt_using_callback_result::<T, !, _, _>(
+            self,
+            f,
+            move |style: &TextStyle, ps: bool, f: &mut T| -> Result<(), !> {
+                cb_style(style, ps, f);
                 Ok(())
             },
-            &mut |content: &TextContent, f: &mut T| -> Result<(), !> {
+            move |content: &TextContent, f: &mut T| -> Result<(), !> {
                 cb_content(content, f);
                 Ok(())
             },
-            f,
         );
-
-        cb_style(&BASE.difference_nested(&last), false, f);
     }
 
     /// Formats the text using the provided callbacks for style and content.
@@ -108,7 +102,7 @@ impl TextDisplayer<'_, '_, Pretty> {
 
         style(&BASE, true, f)?;
         let last =
-            Self::fmt_callback_nested::<T, Err, F1, F2>(BASE, *self, &mut style, &mut content, f)?;
+            self.fmt_callback_nested::<T, Err, F1, F2>(&BASE, &mut style, &mut content, f)?;
         style(&BASE.difference_nested(&last), false, f)
     }
 
@@ -119,28 +113,28 @@ impl TextDisplayer<'_, '_, Pretty> {
         F1: FnMut(&TextStyle, bool, &mut T) -> Result<(), Err>,
         F2: FnMut(&TextContent, &mut T) -> Result<(), Err>,
     >(
-        current: TextStyle<'_>,
-        disp: TextDisplayer<'_, '_, Pretty>,
+        self,
+        current: &TextStyle<'_>,
         style: &mut F1,
         content: &mut F2,
         f: &mut T,
     ) -> Result<TextStyle<'static>, Err> {
         // Merge the current style with the text's style.
-        let current = current.merge_nested(disp.text.style());
+        let current = current.merge_nested(self.text.style());
 
         // Apply the current style's prefix.
         style(&current, true, f)?;
         // Display the current content
-        content(&disp.text.content, f)?;
+        content(&self.text.content, f)?;
 
         // Recursively display the children,
         // keeping track of the last style applied.
         let mut last = current.reborrow();
-        for disp in disp.text.children().iter().map(TextDisplayer::new) {
-            last = TextDisplayer::fmt_callback_nested(current.reborrow(), disp, style, content, f)?;
+        for disp in self.text.children().iter().map(TextDisplayer::new) {
+            last = disp.fmt_callback_nested(&current, style, content, f)?;
         }
 
-        // Apply the difference between the last and current styles' suffixes.
+        // Apply the difference between the last and current styles' suffix.
         let diff = current.difference_nested(&last);
         style(&diff, false, f)?;
 

@@ -68,6 +68,6 @@ fn text_display() {
         Text::new(TextContent::new_text_borrowed("!!")),
     ]);
 
-    println!("RAW: {text:?}");
-    println!("PRETTY: {text}");
+    println!("     DEBUG/RAW: {text:?}");
+    println!("DISPLAY/PRETTY: {text}");
 }
