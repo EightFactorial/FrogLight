@@ -81,7 +81,7 @@ indexmap = { default-features = false, version = "2.14" }
 lexical = { default-features = false, version = "7.0" }
 libm = { default-features = false, version = "0.2" }
 once_cell = { default-features = false, version = "1.21" }
-parking_lot = { default-features = false, version = "=0.12" }
+parking_lot = { default-features = false, version = "=0.13.0" }
 rand = { default-features = false, version = "0.10" }
 reqwest = { default-features = false, version = "0.13" }
 serde = { default-features = false, version = "1.0" }
