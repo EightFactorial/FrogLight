@@ -105,7 +105,7 @@ pretty_assertions = { default-features = false, version = "1.4" }
 tracing-subscriber = { default-features = false, features = [
   "tracing-log",
 ], version = "0.3" }
-mimalloc = { default-features = false, version = "0.1" }
+mimalloc = { default-features = false, version = "3.0" }
 
 # --- Workspace Settings ---
 
