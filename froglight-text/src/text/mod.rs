@@ -190,6 +190,7 @@ impl fmt::Display for Text<'_> {
 #[cfg(feature = "serde")]
 impl Serialize for Text<'_> {
     fn serialize<S: Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
+        #[inline]
         #[must_use]
         const fn serialize_fields(text: &Text<'_>) -> usize {
             text.content.serialize_fields()
@@ -229,7 +230,6 @@ impl<'de> Deserialize<'de> for Text<'de> {
                 f.write_str("a text object")
             }
 
-            #[expect(unused, reason = "WIP")]
             fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
                 let mut content = content::ContentBuilder::new();
                 let mut action = action::ActionBuilder::new();
@@ -266,8 +266,8 @@ impl<'de> Deserialize<'de> for Text<'de> {
                 Ok(Text {
                     style,
                     children,
-                    action: action.end::<A>()?,
                     content: content.end::<A>()?,
+                    action: action.end::<A>()?,
                 })
             }
         }

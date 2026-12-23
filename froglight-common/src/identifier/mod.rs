@@ -199,7 +199,7 @@ impl<'a> Identifier<'a> {
     #[inline]
     #[must_use]
     #[cfg(feature = "alloc")]
-    pub fn into_string(self) -> String { self.0.into_string() }
+    pub fn into_string(self) -> String { String::from(self.0) }
 
     /// Convert the [`Identifier`] into a boxed [`str`].
     ///
@@ -208,7 +208,7 @@ impl<'a> Identifier<'a> {
     #[inline]
     #[must_use]
     #[cfg(feature = "alloc")]
-    pub fn into_boxed_string(self) -> Box<str> { self.0.into_boxed_str() }
+    pub fn into_boxed_string(self) -> Box<str> { Box::from(self.0) }
 
     /// Validates the given string as an [`Identifier`].
     ///

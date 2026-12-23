@@ -75,6 +75,7 @@ impl<'a> ActionBuilder<'a> {
     #[expect(clippy::unnecessary_wraps, reason = "WIP")]
     pub(crate) fn end<A: MapAccess<'a>>(self) -> Result<TextAction<'a>, A::Error> {
         #[inline]
+        #[must_use]
         const fn bool_str(b: bool) -> Option<SmallStr<'static>> {
             if b { Some(SmallStr::borrowed("TODO")) } else { None }
         }
@@ -83,7 +84,7 @@ impl<'a> ActionBuilder<'a> {
             insert: self.insert,
             click: bool_str(self.click.is_some()).map(ClickAction::OpenUrl),
             hover: bool_str(self.hover.is_some())
-                .map(|s| HoverAction::ShowText(Box::new(Text::new(TextContent::new_text(s))))),
+                .map(|str| HoverAction::ShowText(Box::new(Text::new(TextContent::new_text(str))))),
         })
     }
 }
