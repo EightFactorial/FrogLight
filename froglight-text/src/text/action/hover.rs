@@ -7,7 +7,7 @@ use hipstr::SmallStr;
 #[cfg(feature = "serde")]
 use serde_core::{
     Deserialize, Serialize, Serializer,
-    de::{Error, IntoDeserializer, MapAccess},
+    de::{Error, IntoDeserializer},
     ser::SerializeStruct,
 };
 
@@ -119,18 +119,17 @@ impl Serialize for HoverAction<'_> {
 
 #[cfg(feature = "serde")]
 impl<'a> HoverAction<'a> {
-    pub(super) fn deserialize_from_tree<A: MapAccess<'a>>(
+    pub(super) fn deserialize_from_tree<Err: Error>(
         mut tree: IndexMap<Cow<'a, str>, ActionTreeValue<'a>>,
-    ) -> Result<Self, A::Error> {
-        let tag = tree.swap_remove("action").ok_or_else(|| A::Error::missing_field("action"))?;
+    ) -> Result<Self, Err> {
+        let tag = tree.swap_remove("action").ok_or_else(|| Err::missing_field("action"))?;
         let ActionTreeValue::String(tag) = tag else {
-            return Err(A::Error::custom("`action` field must be a string"));
+            return Err(Err::custom("`action` field must be a string"));
         };
 
         match tag.as_ref() {
             "show_text" => {
-                let value =
-                    tree.swap_remove("value").ok_or_else(|| A::Error::missing_field("value"))?;
+                let value = tree.swap_remove("value").ok_or_else(|| Err::missing_field("value"))?;
                 let text = Text::deserialize(value.into_deserializer())?;
 
                 Ok(HoverAction::ShowText(IndirectText::new(text)))
@@ -139,7 +138,7 @@ impl<'a> HoverAction<'a> {
             "show_item" => todo!(),
             "show_entity" => todo!(),
 
-            unk => Err(A::Error::unknown_variant(unk, &["show_text", "show_item", "show_entity"])),
+            unk => Err(Err::unknown_variant(unk, &["show_text", "show_item", "show_entity"])),
         }
     }
 }

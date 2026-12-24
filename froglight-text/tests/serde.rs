@@ -2,9 +2,9 @@
 
 use froglight_text::{
     prelude::*,
-    text::{TextAction, action::HoverAction, style::TextOptions},
+    text::{TextAction, action::HoverAction, serde::borrowed, style::TextOptions},
 };
-use serde_json::{from_str, to_string};
+use serde_json::{Deserializer, from_str, to_string};
 
 macro_rules! assert {
     ($text:expr, $json:expr) => {{
@@ -17,6 +17,9 @@ macro_rules! assert {
         let parsed = from_str::<Text<'_>>($json).unwrap();
         assert_eq!(parsed, $text, "Deserialized text does not match expected value");
         std::println!("Parsed: {}\n", parsed.display_pretty());
+
+        let borrowed = borrowed::deserialize(&mut Deserializer::from_str($json)).unwrap();
+        assert_eq!(borrowed, parsed, "Deserialized borrowed text does not match expected value");
     }};
 }
 

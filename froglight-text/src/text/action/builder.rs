@@ -75,11 +75,11 @@ impl<'a> ActionBuilder<'a> {
     /// # Errors
     ///
     /// Returns an error if the content type cannot be determined.
-    pub(crate) fn end<A: MapAccess<'a>>(self) -> Result<TextAction<'a>, A::Error> {
+    pub(crate) fn end<Err: Error>(self) -> Result<TextAction<'a>, Err> {
         Ok(TextAction {
             insert: self.insert,
-            click: self.click.map(ClickAction::deserialize_from_tree::<A>).transpose()?,
-            hover: self.hover.map(HoverAction::deserialize_from_tree::<A>).transpose()?,
+            click: self.click.map(ClickAction::deserialize_from_tree::<Err>).transpose()?,
+            hover: self.hover.map(HoverAction::deserialize_from_tree::<Err>).transpose()?,
         })
     }
 }

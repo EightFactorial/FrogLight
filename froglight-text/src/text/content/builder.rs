@@ -74,12 +74,12 @@ impl<'a> ContentBuilder<'a> {
     /// # Errors
     ///
     /// Returns an error if the content type cannot be determined.
-    pub(crate) fn end<A: MapAccess<'a>>(mut self) -> Result<TextContent<'a>, A::Error> {
+    pub(crate) fn end<Err: Error>(mut self) -> Result<TextContent<'a>, Err> {
         // Get the "type" field, if present.
         let tag = self.contents.get("type");
         let tag = match tag {
             Some(TextTreeValue::String(s)) => Ok(Some(s)),
-            Some(_) => Err(A::Error::custom("`type` field must be a string")),
+            Some(_) => Err(Err::custom("`type` field must be a string")),
             None => Ok(None),
         }?;
 

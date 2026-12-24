@@ -90,8 +90,8 @@ pub mod borrowed {
 
             fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
                 let mut content = crate::text::content::ContentBuilder::new();
+                let mut style = crate::text::style::TextStyle::new();
                 let mut action = crate::text::action::ActionBuilder::new();
-                let mut style = TextStyle::new();
 
                 let mut children_set = false;
                 let mut children = Cow::<'de, [_]>::Borrowed(&[]);
@@ -121,12 +121,7 @@ pub mod borrowed {
                     let IgnoredAny = map.next_value::<IgnoredAny>()?;
                 }
 
-                Ok(Text {
-                    style,
-                    children,
-                    content: content.end::<A>()?,
-                    action: action.end::<A>()?,
-                })
+                Ok(Text { content: content.end()?, style, action: action.end()?, children })
             }
         }
 

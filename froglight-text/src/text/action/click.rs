@@ -5,11 +5,7 @@ use alloc::borrow::Cow;
 use froglight_platform::types::IndexMap;
 use hipstr::SmallStr;
 #[cfg(feature = "serde")]
-use serde_core::{
-    Serialize, Serializer,
-    de::{Error, MapAccess},
-    ser::SerializeStruct,
-};
+use serde_core::{Serialize, Serializer, de::Error, ser::SerializeStruct};
 
 #[cfg(feature = "serde")]
 use super::builder::ActionTreeValue;
@@ -138,66 +134,61 @@ impl Serialize for ClickAction<'_> {
 
 #[cfg(feature = "serde")]
 impl<'a> ClickAction<'a> {
-    pub(super) fn deserialize_from_tree<A: MapAccess<'a>>(
+    pub(super) fn deserialize_from_tree<Err: Error>(
         mut tree: IndexMap<Cow<'a, str>, ActionTreeValue<'a>>,
-    ) -> Result<Self, A::Error> {
-        let tag = tree.swap_remove("action").ok_or_else(|| A::Error::missing_field("action"))?;
+    ) -> Result<Self, Err> {
+        let tag = tree.swap_remove("action").ok_or_else(|| Err::missing_field("action"))?;
         let ActionTreeValue::String(tag) = tag else {
-            return Err(A::Error::custom("`action` field must be a string"));
+            return Err(Err::custom("`action` field must be a string"));
         };
 
         match tag.as_ref() {
             "open_url" => {
-                let url = tree.swap_remove("url").ok_or_else(|| A::Error::missing_field("url"))?;
+                let url = tree.swap_remove("url").ok_or_else(|| Err::missing_field("url"))?;
                 let ActionTreeValue::String(url) = url else {
-                    return Err(A::Error::custom("`url` field must be a string"));
+                    return Err(Err::custom("`url` field must be a string"));
                 };
 
                 Ok(ClickAction::OpenUrl(SmallStr::from(url)))
             }
             "open_file" => {
-                let path =
-                    tree.swap_remove("path").ok_or_else(|| A::Error::missing_field("path"))?;
+                let path = tree.swap_remove("path").ok_or_else(|| Err::missing_field("path"))?;
                 let ActionTreeValue::String(path) = path else {
-                    return Err(A::Error::custom("`path` field must be a string"));
+                    return Err(Err::custom("`path` field must be a string"));
                 };
 
                 Ok(ClickAction::OpenFile(SmallStr::from(path)))
             }
             "run_command" => {
-                let command = tree
-                    .swap_remove("command")
-                    .ok_or_else(|| A::Error::missing_field("command"))?;
+                let command =
+                    tree.swap_remove("command").ok_or_else(|| Err::missing_field("command"))?;
                 let ActionTreeValue::String(command) = command else {
-                    return Err(A::Error::custom("`command` field must be a string"));
+                    return Err(Err::custom("`command` field must be a string"));
                 };
 
                 Ok(ClickAction::RunCommand(SmallStr::from(command)))
             }
             "suggest_command" => {
-                let command = tree
-                    .swap_remove("command")
-                    .ok_or_else(|| A::Error::missing_field("command"))?;
+                let command =
+                    tree.swap_remove("command").ok_or_else(|| Err::missing_field("command"))?;
                 let ActionTreeValue::String(command) = command else {
-                    return Err(A::Error::custom("`command` field must be a string"));
+                    return Err(Err::custom("`command` field must be a string"));
                 };
 
                 Ok(ClickAction::SuggestCommand(SmallStr::from(command)))
             }
             "change_page" => {
-                let page =
-                    tree.swap_remove("page").ok_or_else(|| A::Error::missing_field("page"))?;
+                let page = tree.swap_remove("page").ok_or_else(|| Err::missing_field("page"))?;
                 let ActionTreeValue::Int(page) = page else {
-                    return Err(A::Error::custom("`page` field must be an integer"));
+                    return Err(Err::custom("`page` field must be an integer"));
                 };
 
                 Ok(ClickAction::ChangePage(page))
             }
             "copy_to_clipboard" => {
-                let value =
-                    tree.swap_remove("value").ok_or_else(|| A::Error::missing_field("value"))?;
+                let value = tree.swap_remove("value").ok_or_else(|| Err::missing_field("value"))?;
                 let ActionTreeValue::String(value) = value else {
-                    return Err(A::Error::custom("`value` field must be a string"));
+                    return Err(Err::custom("`value` field must be a string"));
                 };
 
                 Ok(ClickAction::CopyToClipboard(SmallStr::from(value)))
@@ -206,7 +197,7 @@ impl<'a> ClickAction<'a> {
             "show_dialog" => todo!(),
             "custom" => todo!(),
 
-            unk => Err(A::Error::unknown_variant(
+            unk => Err(Err::unknown_variant(
                 unk,
                 &[
                     "open_url",
