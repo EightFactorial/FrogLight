@@ -203,10 +203,8 @@ impl<'de, Err: Error> Deserializer<'de> for ActionTreeDeserializer<'de, Err> {
     fn deserialize_any<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Self::Error> {
         match self.0 {
             ActionTreeValue::Int(v) => visitor.visit_i32(v),
-            ActionTreeValue::String(v) => match v {
-                Cow::Borrowed(s) => visitor.visit_borrowed_str(s),
-                Cow::Owned(s) => visitor.visit_string(s),
-            },
+            ActionTreeValue::String(Cow::Borrowed(s)) => visitor.visit_borrowed_str(s),
+            ActionTreeValue::String(Cow::Owned(s)) => visitor.visit_string(s),
             ActionTreeValue::List(v) => visitor.visit_seq(SeqDeserializer::new(v.into_iter())),
             ActionTreeValue::Map(v) => visitor.visit_map(MapDeserializer::new(v.into_iter())),
         }

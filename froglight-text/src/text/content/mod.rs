@@ -1,6 +1,8 @@
+#![allow(clippy::enum_glob_use, reason = "Ignored")]
+
 use hipstr::SmallStr;
 #[cfg(feature = "serde")]
-use serde_core::{Serialize, Serializer, ser::SerializeStruct};
+use serde_core::{Serializer, ser::SerializeStruct};
 
 #[cfg(feature = "serde")]
 mod builder;
@@ -109,16 +111,18 @@ impl<'a> TextContent<'a> {
     /// returning a new [`TextContent`] with `'static` lifetime.
     #[must_use]
     pub fn into_owned(self) -> TextContent<'static> {
+        use TextContentValue::*;
+
         TextContent {
             tagged: self.tagged,
             value: match self.value {
-                TextContentValue::Text(s) => TextContentValue::Text(s.into_owned()),
-                TextContentValue::Translate() => TextContentValue::Translate(),
-                TextContentValue::Scoreboard() => TextContentValue::Scoreboard(),
-                TextContentValue::EntityName() => TextContentValue::EntityName(),
-                TextContentValue::Keybind() => TextContentValue::Keybind(),
-                TextContentValue::Nbt() => TextContentValue::Nbt(),
-                TextContentValue::Object() => TextContentValue::Object(),
+                Text(s) => Text(s.into_owned()),
+                Translate() => Translate(),
+                Scoreboard() => Scoreboard(),
+                EntityName() => EntityName(),
+                Keybind() => Keybind(),
+                Nbt() => Nbt(),
+                Object() => Object(),
             },
         }
     }
@@ -129,16 +133,18 @@ impl<'a> TextContent<'a> {
     where
         'a: 'b,
     {
+        use TextContentValue::*;
+
         TextContent {
             tagged: self.tagged,
             value: match self.value {
-                TextContentValue::Text(ref s) => TextContentValue::Text(SmallStr::borrowed(s)),
-                TextContentValue::Translate() => TextContentValue::Translate(),
-                TextContentValue::Scoreboard() => TextContentValue::Scoreboard(),
-                TextContentValue::EntityName() => TextContentValue::EntityName(),
-                TextContentValue::Keybind() => TextContentValue::Keybind(),
-                TextContentValue::Nbt() => TextContentValue::Nbt(),
-                TextContentValue::Object() => TextContentValue::Object(),
+                Text(ref s) => Text(SmallStr::borrowed(s)),
+                Translate() => Translate(),
+                Scoreboard() => Scoreboard(),
+                EntityName() => EntityName(),
+                Keybind() => Keybind(),
+                Nbt() => Nbt(),
+                Object() => Object(),
             },
         }
     }
@@ -149,16 +155,18 @@ impl<'a> TextContent<'a> {
     where
         'a: 'b,
     {
+        use TextContentValue::*;
+
         TextContent {
             tagged: self.tagged,
             value: match self.value {
-                TextContentValue::Text(s) => TextContentValue::Text(s),
-                TextContentValue::Translate() => TextContentValue::Translate(),
-                TextContentValue::Scoreboard() => TextContentValue::Scoreboard(),
-                TextContentValue::EntityName() => TextContentValue::EntityName(),
-                TextContentValue::Keybind() => TextContentValue::Keybind(),
-                TextContentValue::Nbt() => TextContentValue::Nbt(),
-                TextContentValue::Object() => TextContentValue::Object(),
+                Text(s) => Text(s),
+                Translate() => Translate(),
+                Scoreboard() => Scoreboard(),
+                EntityName() => EntityName(),
+                Keybind() => Keybind(),
+                Nbt() => Nbt(),
+                Object() => Object(),
             },
         }
     }
@@ -232,35 +240,50 @@ impl TextContent<'_> {
         &self,
         ser: &mut S::SerializeStruct,
     ) -> Result<(), S::Error> {
-        if self.tagged {
-            ser.serialize_field(
-                "type",
-                match self.value() {
-                    TextContentValue::Text(..) => "text",
-                    TextContentValue::Translate(..) => "translatable",
-                    TextContentValue::Scoreboard(..) => "score",
-                    TextContentValue::EntityName(..) => "selector",
-                    TextContentValue::Keybind(..) => "keybind",
-                    TextContentValue::Nbt(..) => "nbt",
-                    TextContentValue::Object(..) => "object",
-                },
-            )?;
-        }
-
-        #[expect(clippy::match_same_arms, reason = "WIP")]
         match &self.value {
-            TextContentValue::Text(text) => {
-                ser.serialize_field("text", text)?;
+            TextContentValue::Text(s) => {
+                if self.tagged {
+                    ser.serialize_field("type", "text")?;
+                }
+                ser.serialize_field("text", s)
             }
-            TextContentValue::Translate(..) => {}
-            TextContentValue::Scoreboard(..) => {}
-            TextContentValue::EntityName(..) => {}
-            TextContentValue::Keybind(..) => {}
-            TextContentValue::Nbt(..) => {}
-            TextContentValue::Object(..) => {}
+            TextContentValue::Translate() => {
+                if self.tagged {
+                    ser.serialize_field("type", "translatable")?;
+                }
+                todo!()
+            }
+            TextContentValue::Scoreboard() => {
+                if self.tagged {
+                    ser.serialize_field("type", "score")?;
+                }
+                todo!()
+            }
+            TextContentValue::EntityName() => {
+                if self.tagged {
+                    ser.serialize_field("type", "selector")?;
+                }
+                todo!()
+            }
+            TextContentValue::Keybind() => {
+                if self.tagged {
+                    ser.serialize_field("type", "keybind")?;
+                }
+                todo!()
+            }
+            TextContentValue::Nbt() => {
+                if self.tagged {
+                    ser.serialize_field("type", "nbt")?;
+                }
+                todo!()
+            }
+            TextContentValue::Object() => {
+                if self.tagged {
+                    ser.serialize_field("type", "object")?;
+                }
+                todo!()
+            }
         }
-
-        Ok(())
     }
 
     /// Count the number of fields that will be serialized.
@@ -280,14 +303,5 @@ impl TextContent<'_> {
         }
 
         count
-    }
-}
-
-#[cfg(feature = "serde")]
-impl Serialize for TextContent<'_> {
-    fn serialize<S: Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
-        let mut ser = ser.serialize_struct("TextContent", self.serialize_fields())?;
-        self.serialize_inline::<S>(&mut ser)?;
-        ser.end()
     }
 }

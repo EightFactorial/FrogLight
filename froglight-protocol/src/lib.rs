@@ -18,6 +18,8 @@ macro_rules! trace_ext {
 
 // -------------------------------------------------------------------------------------------------
 
+pub mod adapter;
+
 pub mod ser;
 #[cfg(feature = "alloc")]
 pub use ser::to_vec;

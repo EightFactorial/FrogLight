@@ -26,7 +26,7 @@ froglight-math = { features = ["serde"], workspace = true }
 froglight-nbt = { features = ["serde"], workspace = true }
 froglight-platform = { features = ["indexmap", "serde"], workspace = true }
 froglight-player = { features = ["serde"], workspace = true }
-froglight-protocol = { workspace = true }
+froglight-protocol = { features = ["all-formats"], workspace = true }
 froglight-world = { features = ["serde"], workspace = true }
 serde = { features = ["derive"], workspace = true }
 uuid = { workspace = true }

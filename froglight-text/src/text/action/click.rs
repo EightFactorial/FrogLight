@@ -1,3 +1,5 @@
+#![allow(clippy::enum_glob_use, reason = "Ignored")]
+
 #[cfg(feature = "serde")]
 use alloc::borrow::Cow;
 
@@ -27,17 +29,17 @@ impl<'a> ClickAction<'a> {
     /// returning a new [`ClickAction`] with `'static` lifetime.
     #[must_use]
     pub fn into_owned<'b>(self) -> ClickAction<'b> {
+        use ClickAction::*;
+
         match self {
-            ClickAction::OpenUrl(url) => ClickAction::OpenUrl(url.into_owned()),
-            ClickAction::OpenFile(path) => ClickAction::OpenFile(path.into_owned()),
-            ClickAction::RunCommand(command) => ClickAction::RunCommand(command.into_owned()),
-            ClickAction::SuggestCommand(command) => {
-                ClickAction::SuggestCommand(command.into_owned())
-            }
-            ClickAction::ChangePage(page) => ClickAction::ChangePage(page),
-            ClickAction::CopyToClipboard(value) => ClickAction::CopyToClipboard(value.into_owned()),
-            ClickAction::ShowDialog(dialog) => ClickAction::ShowDialog(dialog.into_owned()),
-            ClickAction::Custom(custom) => ClickAction::Custom(custom.into_owned()),
+            OpenUrl(url) => OpenUrl(url.into_owned()),
+            OpenFile(path) => OpenFile(path.into_owned()),
+            RunCommand(command) => RunCommand(command.into_owned()),
+            SuggestCommand(command) => SuggestCommand(command.into_owned()),
+            ChangePage(page) => ChangePage(page),
+            CopyToClipboard(value) => CopyToClipboard(value.into_owned()),
+            ShowDialog(dialog) => ShowDialog(dialog.into_owned()),
+            Custom(custom) => Custom(custom.into_owned()),
         }
     }
 
@@ -47,21 +49,17 @@ impl<'a> ClickAction<'a> {
     where
         'a: 'b,
     {
+        use ClickAction::*;
+
         match self {
-            ClickAction::OpenUrl(url) => ClickAction::OpenUrl(SmallStr::borrowed(url)),
-            ClickAction::OpenFile(path) => ClickAction::OpenFile(SmallStr::borrowed(path)),
-            ClickAction::RunCommand(command) => {
-                ClickAction::RunCommand(SmallStr::borrowed(command))
-            }
-            ClickAction::SuggestCommand(command) => {
-                ClickAction::SuggestCommand(SmallStr::borrowed(command))
-            }
-            ClickAction::ChangePage(page) => ClickAction::ChangePage(*page),
-            ClickAction::CopyToClipboard(value) => {
-                ClickAction::CopyToClipboard(SmallStr::borrowed(value))
-            }
-            ClickAction::ShowDialog(dialog) => ClickAction::ShowDialog(SmallStr::borrowed(dialog)),
-            ClickAction::Custom(custom) => ClickAction::Custom(SmallStr::borrowed(custom)),
+            OpenUrl(url) => OpenUrl(SmallStr::borrowed(url)),
+            OpenFile(path) => OpenFile(SmallStr::borrowed(path)),
+            RunCommand(command) => RunCommand(SmallStr::borrowed(command)),
+            SuggestCommand(command) => SuggestCommand(SmallStr::borrowed(command)),
+            ChangePage(page) => ChangePage(*page),
+            CopyToClipboard(value) => CopyToClipboard(SmallStr::borrowed(value)),
+            ShowDialog(dialog) => ShowDialog(SmallStr::borrowed(dialog)),
+            Custom(custom) => Custom(SmallStr::borrowed(custom)),
         }
     }
 
@@ -71,15 +69,17 @@ impl<'a> ClickAction<'a> {
     where
         'a: 'b,
     {
+        use ClickAction::*;
+
         match self {
-            ClickAction::OpenUrl(url) => ClickAction::OpenUrl(url),
-            ClickAction::OpenFile(path) => ClickAction::OpenFile(path),
-            ClickAction::RunCommand(command) => ClickAction::RunCommand(command),
-            ClickAction::SuggestCommand(command) => ClickAction::SuggestCommand(command),
-            ClickAction::ChangePage(page) => ClickAction::ChangePage(page),
-            ClickAction::CopyToClipboard(value) => ClickAction::CopyToClipboard(value),
-            ClickAction::ShowDialog(dialog) => ClickAction::ShowDialog(dialog),
-            ClickAction::Custom(custom) => ClickAction::Custom(custom),
+            OpenUrl(url) => OpenUrl(url),
+            OpenFile(path) => OpenFile(path),
+            RunCommand(command) => RunCommand(command),
+            SuggestCommand(command) => SuggestCommand(command),
+            ChangePage(page) => ChangePage(page),
+            CopyToClipboard(value) => CopyToClipboard(value),
+            ShowDialog(dialog) => ShowDialog(dialog),
+            Custom(custom) => Custom(custom),
         }
     }
 }

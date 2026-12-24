@@ -1,6 +1,6 @@
 use hipstr::SmallStr;
 #[cfg(feature = "serde")]
-use serde_core::{Serialize, Serializer, ser::SerializeStruct};
+use serde_core::{Serializer, ser::SerializeStruct};
 
 #[cfg(feature = "serde")]
 mod builder;
@@ -128,14 +128,5 @@ impl TextAction<'_> {
         self.insert.is_some() as usize
             + self.click.is_some() as usize
             + self.hover.is_some() as usize
-    }
-}
-
-#[cfg(feature = "serde")]
-impl Serialize for TextAction<'_> {
-    fn serialize<S: Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
-        let mut ser = ser.serialize_struct("TextAction", self.serialize_fields())?;
-        self.serialize_inline::<S>(&mut ser)?;
-        ser.end()
     }
 }

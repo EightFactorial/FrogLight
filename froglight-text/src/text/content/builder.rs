@@ -77,7 +77,7 @@ impl<'a> ContentBuilder<'a> {
     pub(crate) fn end<Err: Error>(mut self) -> Result<TextContent<'a>, Err> {
         // Get the "type" field, if present.
         let tag = self.contents.get("type");
-        let tag = match tag {
+        let mut tag = match tag {
             Some(TextTreeValue::String(s)) => Ok(Some(s)),
             Some(_) => Err(Err::custom("`type` field must be a string")),
             None => Ok(None),
@@ -85,9 +85,8 @@ impl<'a> ContentBuilder<'a> {
 
         // Record whether the "type" field was present.
         let tagged = tag.is_some();
-
         // If the "type" field was not present, infer the type from the fields.
-        let tag = tag.or_else(|| {
+        tag = tag.or_else(|| {
             self.contents.keys().find(|k| {
                 matches!(
                     k.as_ref(),

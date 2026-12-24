@@ -10,6 +10,8 @@ pub mod content;
 pub use content::TextContent;
 
 pub mod display;
+use display::TextDisplayer;
+
 pub mod indirect;
 #[cfg(feature = "serde")]
 pub mod serde;
@@ -191,15 +193,15 @@ impl<'a> Text<'a> {
     /// Display the raw text content without any formatting or styling.
     #[inline]
     #[must_use]
-    pub const fn display_raw(&self) -> display::TextDisplayer<'_, 'a, display::Raw> {
-        display::TextDisplayer::new(self)
+    pub const fn display_raw(&self) -> TextDisplayer<'_, 'a, display::Raw> {
+        TextDisplayer::new(self, display::Raw)
     }
 
     /// Display the text content with formatting and styling applied.
     #[inline]
     #[must_use]
-    pub const fn display_pretty(&self) -> display::TextDisplayer<'_, 'a, display::Pretty> {
-        display::TextDisplayer::new(self)
+    pub const fn display_pretty(&self) -> TextDisplayer<'_, 'a, display::Pretty> {
+        TextDisplayer::new(self, display::Pretty)
     }
 }
 

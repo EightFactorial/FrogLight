@@ -1,4 +1,9 @@
+#[cfg(feature = "serde")]
+use alloc::borrow::Cow;
 use core::fmt;
+
+#[cfg(feature = "serde")]
+use serde_core::{Deserialize, Deserializer, Serialize, Serializer, de::Error};
 
 use crate::{prelude::*, text::style::buffer::FixedStr};
 
@@ -152,33 +157,33 @@ impl TextColor {
     /// ```rust
     /// use froglight_text::text::style::TextColor;
     ///
-    /// assert_eq!(TextColor::Black.as_hex().as_str(), "#000000");
-    /// assert_eq!(TextColor::Red.as_hex().as_str(), "#FF5555");
-    /// assert_eq!(TextColor::Green.as_hex().as_str(), "#55FF55");
-    /// assert_eq!(TextColor::Blue.as_hex().as_str(), "#5555FF");
+    /// assert_eq!(TextColor::Black.as_hex(), "#000000");
+    /// assert_eq!(TextColor::Red.as_hex(), "#FF5555");
+    /// assert_eq!(TextColor::Green.as_hex(), "#55FF55");
+    /// assert_eq!(TextColor::Blue.as_hex(), "#5555FF");
     ///
-    /// assert_eq!(TextColor::Other(0x12, 0x34, 0x56).as_hex().as_str(), "#123456");
-    /// assert_eq!(TextColor::Other(0xAB, 0xCD, 0xEF).as_hex().as_str(), "#ABCDEF");
+    /// assert_eq!(TextColor::Other(0x12, 0x34, 0x56).as_hex(), "#123456");
+    /// assert_eq!(TextColor::Other(0xAB, 0xCD, 0xEF).as_hex(), "#ABCDEF");
     /// ```
     #[must_use]
     pub const fn as_hex(&self) -> FixedStr<7> {
         match self {
-            Self::Black => unsafe { FixedStr::new_unchecked(*b"#000000") },
-            Self::DarkBlue => unsafe { FixedStr::new_unchecked(*b"#0000AA") },
-            Self::DarkGreen => unsafe { FixedStr::new_unchecked(*b"#00AA00") },
-            Self::DarkAqua => unsafe { FixedStr::new_unchecked(*b"#00AAAA") },
-            Self::DarkRed => unsafe { FixedStr::new_unchecked(*b"#AA0000") },
-            Self::DarkPurple => unsafe { FixedStr::new_unchecked(*b"#AA00AA") },
-            Self::Gold => unsafe { FixedStr::new_unchecked(*b"#FFAA00") },
-            Self::Gray => unsafe { FixedStr::new_unchecked(*b"#AAAAAA") },
-            Self::DarkGray => unsafe { FixedStr::new_unchecked(*b"#555555") },
-            Self::Blue => unsafe { FixedStr::new_unchecked(*b"#5555FF") },
-            Self::Green => unsafe { FixedStr::new_unchecked(*b"#55FF55") },
-            Self::Aqua => unsafe { FixedStr::new_unchecked(*b"#55FFFF") },
-            Self::Red => unsafe { FixedStr::new_unchecked(*b"#FF5555") },
-            Self::LightPurple => unsafe { FixedStr::new_unchecked(*b"#FF55FF") },
-            Self::Yellow => unsafe { FixedStr::new_unchecked(*b"#FFFF55") },
-            Self::White => unsafe { FixedStr::new_unchecked(*b"#FFFFFF") },
+            Self::Black => const { FixedStr::try_from_str("#000000").unwrap() },
+            Self::DarkBlue => const { FixedStr::try_from_str("#0000AA").unwrap() },
+            Self::DarkGreen => const { FixedStr::try_from_str("#00AA00").unwrap() },
+            Self::DarkAqua => const { FixedStr::try_from_str("#00AAAA").unwrap() },
+            Self::DarkRed => const { FixedStr::try_from_str("#AA0000").unwrap() },
+            Self::DarkPurple => const { FixedStr::try_from_str("#AA00AA").unwrap() },
+            Self::Gold => const { FixedStr::try_from_str("#FFAA00").unwrap() },
+            Self::Gray => const { FixedStr::try_from_str("#AAAAAA").unwrap() },
+            Self::DarkGray => const { FixedStr::try_from_str("#555555").unwrap() },
+            Self::Blue => const { FixedStr::try_from_str("#5555FF").unwrap() },
+            Self::Green => const { FixedStr::try_from_str("#55FF55").unwrap() },
+            Self::Aqua => const { FixedStr::try_from_str("#55FFFF").unwrap() },
+            Self::Red => const { FixedStr::try_from_str("#FF5555").unwrap() },
+            Self::LightPurple => const { FixedStr::try_from_str("#FF55FF").unwrap() },
+            Self::Yellow => const { FixedStr::try_from_str("#FFFF55").unwrap() },
+            Self::White => const { FixedStr::try_from_str("#FFFFFF").unwrap() },
             Self::Other(r, g, b) => rgb_to_hex(*r, *g, *b),
         }
     }
@@ -422,20 +427,16 @@ impl fmt::Display for TextColor {
 }
 
 #[cfg(feature = "serde")]
-impl serde_core::Serialize for TextColor {
-    #[inline]
-    fn serialize<S: serde_core::Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
+impl Serialize for TextColor {
+    fn serialize<S: Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
         self.as_hex_or_name(|s| ser.serialize_str(s))
     }
 }
 #[cfg(feature = "serde")]
-impl<'de> serde_core::Deserialize<'de> for TextColor {
-    #[inline]
-    fn deserialize<D: serde_core::Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
-        use serde_core::de::Error;
-
-        let hex = <&str>::deserialize(de)?;
-        Self::from_hex_or_name(hex).ok_or_else(|| {
+impl<'de> Deserialize<'de> for TextColor {
+    fn deserialize<D: Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
+        let hex = Cow::<'de, str>::deserialize(de)?;
+        Self::from_hex_or_name(hex.as_ref()).ok_or_else(|| {
             Error::custom(alloc::format!("invalid name or hexadecimal color: {hex:?}"))
         })
     }
