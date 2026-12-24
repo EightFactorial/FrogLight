@@ -210,6 +210,53 @@ impl LpDVec3 {
     }
 }
 
+impl From<[f32; 3]> for LpDVec3 {
+    #[inline]
+    fn from(value: [f32; 3]) -> Self {
+        LpDVec3::new_xyz(f64::from(value[0]), f64::from(value[1]), f64::from(value[2]))
+    }
+}
+impl From<LpDVec3> for [f32; 3] {
+    #[inline]
+    fn from(value: LpDVec3) -> Self { value.as_xyz().map(|v| v as f32) }
+}
+
+impl From<[f64; 3]> for LpDVec3 {
+    #[inline]
+    fn from(value: [f64; 3]) -> Self { LpDVec3::new_xyz(value[0], value[1], value[2]) }
+}
+impl From<LpDVec3> for [f64; 3] {
+    #[inline]
+    fn from(value: LpDVec3) -> Self { value.as_xyz() }
+}
+
+impl From<Vec3> for LpDVec3 {
+    #[inline]
+    fn from(value: Vec3) -> Self { LpDVec3::new(value.as_dvec3()) }
+}
+impl From<LpDVec3> for Vec3 {
+    #[inline]
+    fn from(value: LpDVec3) -> Self { DVec3::from(value.as_xyz()).as_vec3() }
+}
+
+impl From<Vec3A> for LpDVec3 {
+    #[inline]
+    fn from(value: Vec3A) -> Self { LpDVec3::new(value.as_dvec3()) }
+}
+impl From<LpDVec3> for Vec3A {
+    #[inline]
+    fn from(value: LpDVec3) -> Self { Vec3A::from_array(value.as_xyz().map(|v| v as f32)) }
+}
+
+impl From<DVec3> for LpDVec3 {
+    #[inline]
+    fn from(value: DVec3) -> Self { LpDVec3::new(value) }
+}
+impl From<LpDVec3> for DVec3 {
+    #[inline]
+    fn from(value: LpDVec3) -> Self { DVec3::from(value.as_xyz()) }
+}
+
 // -------------------------------------------------------------------------------------------------
 
 #[cfg(feature = "serde")]
@@ -286,53 +333,4 @@ impl<'de> serde_core::Deserialize<'de> for LpDVec3 {
             de.deserialize_tuple_struct("LpDVec3", 4, LpVisitor)
         }
     }
-}
-
-// -------------------------------------------------------------------------------------------------
-
-impl From<[f32; 3]> for LpDVec3 {
-    #[inline]
-    fn from(value: [f32; 3]) -> Self {
-        LpDVec3::new_xyz(f64::from(value[0]), f64::from(value[1]), f64::from(value[2]))
-    }
-}
-impl From<LpDVec3> for [f32; 3] {
-    #[inline]
-    fn from(value: LpDVec3) -> Self { value.as_xyz().map(|v| v as f32) }
-}
-
-impl From<[f64; 3]> for LpDVec3 {
-    #[inline]
-    fn from(value: [f64; 3]) -> Self { LpDVec3::new_xyz(value[0], value[1], value[2]) }
-}
-impl From<LpDVec3> for [f64; 3] {
-    #[inline]
-    fn from(value: LpDVec3) -> Self { value.as_xyz() }
-}
-
-impl From<Vec3> for LpDVec3 {
-    #[inline]
-    fn from(value: Vec3) -> Self { LpDVec3::new(value.as_dvec3()) }
-}
-impl From<LpDVec3> for Vec3 {
-    #[inline]
-    fn from(value: LpDVec3) -> Self { DVec3::from(value.as_xyz()).as_vec3() }
-}
-
-impl From<Vec3A> for LpDVec3 {
-    #[inline]
-    fn from(value: Vec3A) -> Self { LpDVec3::new(value.as_dvec3()) }
-}
-impl From<LpDVec3> for Vec3A {
-    #[inline]
-    fn from(value: LpDVec3) -> Self { Vec3A::from_array(value.as_xyz().map(|v| v as f32)) }
-}
-
-impl From<DVec3> for LpDVec3 {
-    #[inline]
-    fn from(value: DVec3) -> Self { LpDVec3::new(value) }
-}
-impl From<LpDVec3> for DVec3 {
-    #[inline]
-    fn from(value: LpDVec3) -> Self { DVec3::from(value.as_xyz()) }
 }

@@ -1,23 +1,26 @@
-use alloc::{boxed::Box, string::String, vec::Vec};
+use alloc::{borrow::Cow, string::String, vec::Vec};
 use core::marker::PhantomData;
 
 use froglight_platform::types::IndexMap;
 use hipstr::SmallStr;
 use serde_core::{
     Deserialize, Deserializer,
-    de::{Error, MapAccess, SeqAccess, Visitor},
+    de::{
+        Error, IntoDeserializer, MapAccess, SeqAccess, Visitor,
+        value::{MapDeserializer, SeqDeserializer},
+    },
 };
 
 use crate::text::{
-    Text, TextAction, TextContent,
+    TextAction,
     action::{ClickAction, HoverAction},
 };
 
 /// A builder for [`TextAction`] instances during deserialization.
 pub(crate) struct ActionBuilder<'a> {
     insert: Option<SmallStr<'a>>,
-    click: Option<ActionTreeValue<'a>>,
-    hover: Option<ActionTreeValue<'a>>,
+    click: Option<IndexMap<Cow<'a, str>, ActionTreeValue<'a>>>,
+    hover: Option<IndexMap<Cow<'a, str>, ActionTreeValue<'a>>>,
 }
 
 impl<'a> ActionBuilder<'a> {
@@ -35,7 +38,7 @@ impl<'a> ActionBuilder<'a> {
     /// Returns an error if the field is a duplicate or deserialization fails.
     pub(crate) fn deserialize_field<A: MapAccess<'a>>(
         &mut self,
-        field: &'a str,
+        field: &str,
         map: &mut A,
     ) -> Result<Option<()>, A::Error> {
         match field {
@@ -72,31 +75,23 @@ impl<'a> ActionBuilder<'a> {
     /// # Errors
     ///
     /// Returns an error if the content type cannot be determined.
-    #[expect(clippy::unnecessary_wraps, reason = "WIP")]
     pub(crate) fn end<A: MapAccess<'a>>(self) -> Result<TextAction<'a>, A::Error> {
-        #[inline]
-        #[must_use]
-        const fn bool_str(b: bool) -> Option<SmallStr<'static>> {
-            if b { Some(SmallStr::borrowed("TODO")) } else { None }
-        }
-
         Ok(TextAction {
             insert: self.insert,
-            click: bool_str(self.click.is_some()).map(ClickAction::OpenUrl),
-            hover: bool_str(self.hover.is_some())
-                .map(|str| HoverAction::ShowText(Box::new(Text::new(TextContent::new_text(str))))),
+            click: self.click.map(ClickAction::deserialize_from_tree::<A>).transpose()?,
+            hover: self.hover.map(HoverAction::deserialize_from_tree::<A>).transpose()?,
         })
     }
 }
 
 // -------------------------------------------------------------------------------------------------
 
-#[expect(dead_code, reason = "WIP")]
-enum ActionTreeValue<'a> {
+#[derive(Debug)]
+pub(super) enum ActionTreeValue<'a> {
     Int(i32),
-    String(SmallStr<'a>),
+    String(Cow<'a, str>),
     List(Vec<ActionTreeValue<'a>>),
-    Map(IndexMap<SmallStr<'a>, ActionTreeValue<'a>>),
+    Map(IndexMap<Cow<'a, str>, ActionTreeValue<'a>>),
 }
 
 impl<'de> Deserialize<'de> for ActionTreeValue<'de> {
@@ -151,15 +146,15 @@ impl<'de> Deserialize<'de> for ActionTreeValue<'de> {
             }
 
             fn visit_borrowed_str<E: Error>(self, v: &'de str) -> Result<Self::Value, E> {
-                Ok(ActionTreeValue::String(SmallStr::borrowed(v)))
+                Ok(ActionTreeValue::String(Cow::Borrowed(v)))
             }
 
             fn visit_str<E: Error>(self, v: &str) -> Result<Self::Value, E> {
-                Ok(ActionTreeValue::String(SmallStr::borrowed(v).into_owned()))
+                Ok(ActionTreeValue::String(Cow::Owned(String::from(v))))
             }
 
             fn visit_string<E: Error>(self, v: String) -> Result<Self::Value, E> {
-                Ok(ActionTreeValue::String(SmallStr::from(v)))
+                Ok(ActionTreeValue::String(Cow::Owned(v)))
             }
 
             fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
@@ -172,7 +167,7 @@ impl<'de> Deserialize<'de> for ActionTreeValue<'de> {
 
             fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
                 let mut values = IndexMap::with_hasher(<_>::default());
-                while let Some((key, value)) = map.next_entry::<SmallStr<'de>, Self::Value>()? {
+                while let Some((key, value)) = map.next_entry::<Cow<'de, str>, Self::Value>()? {
                     values.insert(key, value);
                 }
                 Ok(ActionTreeValue::Map(values))
@@ -180,5 +175,40 @@ impl<'de> Deserialize<'de> for ActionTreeValue<'de> {
         }
 
         de.deserialize_any(TreeVisitor(PhantomData))
+    }
+}
+
+// -------------------------------------------------------------------------------------------------
+
+#[repr(transparent)]
+pub(crate) struct ActionTreeDeserializer<'de, Err: Error>(ActionTreeValue<'de>, PhantomData<Err>);
+
+impl<'de, Err: Error> IntoDeserializer<'de, Err> for ActionTreeValue<'de> {
+    type Deserializer = ActionTreeDeserializer<'de, Err>;
+
+    fn into_deserializer(self) -> <Self as IntoDeserializer<'de, Err>>::Deserializer {
+        ActionTreeDeserializer(self, PhantomData)
+    }
+}
+
+impl<'de, Err: Error> Deserializer<'de> for ActionTreeDeserializer<'de, Err> {
+    type Error = Err;
+
+    serde_core::forward_to_deserialize_any! {
+        bool i8 i16 i32 i64 i128 u8 u16 u32 u64 u128 f32 f64 char str string
+        bytes byte_buf option unit unit_struct newtype_struct tuple_struct seq
+        map tuple struct enum identifier ignored_any
+    }
+
+    fn deserialize_any<V: Visitor<'de>>(self, visitor: V) -> Result<V::Value, Self::Error> {
+        match self.0 {
+            ActionTreeValue::Int(v) => visitor.visit_i32(v),
+            ActionTreeValue::String(v) => match v {
+                Cow::Borrowed(s) => visitor.visit_borrowed_str(s),
+                Cow::Owned(s) => visitor.visit_string(s),
+            },
+            ActionTreeValue::List(v) => visitor.visit_seq(SeqDeserializer::new(v.into_iter())),
+            ActionTreeValue::Map(v) => visitor.visit_map(MapDeserializer::new(v.into_iter())),
+        }
     }
 }

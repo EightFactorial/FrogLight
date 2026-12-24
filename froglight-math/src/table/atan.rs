@@ -82,9 +82,9 @@ pub fn atan2(mut x: f64, mut y: f64) -> f64 {
     let sd = y * c_phi - x * s_phi;
     let d = (6.0 + sd * sd) * sd * ONE_SIXTH;
 
-    let mut theta = phi + d;
-
     // ---
+
+    let mut theta = phi + d;
 
     if steep {
         theta = (PI / 2.0) - theta;

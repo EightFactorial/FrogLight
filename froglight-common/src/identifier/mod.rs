@@ -16,6 +16,9 @@ pub use error::IdentifierError;
 
 mod macros;
 
+#[cfg(feature = "serde")]
+pub mod serde;
+
 /// An identifier consisting of a namespace and a path, separated by a colon.
 #[repr(transparent)]
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -474,36 +477,5 @@ impl<'a> convert::TryFrom<HipStr<'a>> for Identifier<'a> {
             Ok(()) => Ok(Identifier(value)),
             Err(err) => Err(err),
         }
-    }
-}
-
-// -------------------------------------------------------------------------------------------------
-
-#[cfg(feature = "serde")]
-impl serde_core::Serialize for Identifier<'_> {
-    #[inline]
-    fn serialize<S: serde_core::Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
-        serde_core::Serialize::serialize(self.as_str(), ser)
-    }
-}
-
-#[cfg(feature = "serde")]
-#[cfg(feature = "alloc")]
-impl<'de> serde_core::Deserialize<'de> for Identifier<'_> {
-    fn deserialize<D: serde_core::Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
-        let s: &'de str = serde_core::Deserialize::deserialize(de)?;
-        match Identifier::new_borrowed(s) {
-            Ok(s) => Ok(s.into_owned()),
-            Err(err) => Err(serde_core::de::Error::custom(err)),
-        }
-    }
-}
-
-#[cfg(feature = "serde")]
-#[cfg(not(feature = "alloc"))]
-impl<'de> serde_core::Deserialize<'de> for Identifier<'de> {
-    fn deserialize<D: serde_core::Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
-        let s: &'de str = serde_core::Deserialize::deserialize(de)?;
-        Identifier::new_borrowed(s).map_err(serde_core::de::Error::custom)
     }
 }

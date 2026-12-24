@@ -1,7 +1,4 @@
 //! TODO
-#![expect(clippy::std_instead_of_alloc, reason = "Testing")]
-
-use std::borrow::Cow;
 
 use froglight_text::{
     prelude::*,
@@ -66,14 +63,14 @@ fn text_display() {
     const HELLO_WORLD: TextContent = TextContent::new_text_borrowed("Hello World!");
 
     static TEXT: Text<'static> =
-        Text::new_from_parts(BORDER, TextStyle::new(), TextAction::new(), TEXT_INNER);
-    const TEXT_INNER: Cow<'static, [Text<'static>]> = Cow::Borrowed(&[
-        Text::new_from_parts(MEOW, YELLOW_BOLD, TextAction::new(), TEXT_INNER_INNER),
+        Text::new_static_from_parts(BORDER, TextStyle::new(), TextAction::empty(), TEXT_INNER);
+    const TEXT_INNER: &[Text<'static>] = &[
+        Text::new_static_from_parts(MEOW, YELLOW_BOLD, TextAction::empty(), TEXT_INNER_INNER),
         Text::new(BORDER),
-    ]);
-    const TEXT_INNER_INNER: Cow<'static, [Text<'static>]> =
-        Cow::Borrowed(&[Text::new_with(HELLO_WORLD, BLUE_UNDERLINE), Text::new(MEOW)]);
+    ];
+    const TEXT_INNER_INNER: &[Text<'static>] =
+        &[Text::new_with(HELLO_WORLD, BLUE_UNDERLINE), Text::new(MEOW)];
 
     println!("     DEBUG/RAW: {}", TEXT.display_raw());
-    println!("DISPLAY/PRETTY: {TEXT}");
+    println!("DISPLAY/PRETTY: {}", TEXT.display_pretty());
 }

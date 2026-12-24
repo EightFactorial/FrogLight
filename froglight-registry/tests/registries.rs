@@ -56,7 +56,7 @@ fn registry() {
 
     // "test:example_a"
 
-    let registry_ref = registry.get_registry_by_identifier("test:example_a").unwrap();
+    let registry_ref = registry.get_tag_by_identifier("test:example_a").unwrap();
     assert_eq!(registry_ref.identifier(), "test:example_a");
     assert_eq!(registry_ref.len(), 3);
 
@@ -71,7 +71,7 @@ fn registry() {
 
     // "test:example_b"
 
-    let registry_ref = registry.get_registry_by_identifier("test:example_b").unwrap();
+    let registry_ref = registry.get_tag_by_identifier("test:example_b").unwrap();
     assert_eq!(registry_ref.identifier(), "test:example_b");
     assert_eq!(registry_ref.len(), 2);
 

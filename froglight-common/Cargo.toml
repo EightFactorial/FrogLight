@@ -17,6 +17,9 @@ workspace = true
 
 # --- Dependencies ---
 
+[dev-dependencies]
+serde = { features = ["derive"], workspace = true }
+
 [dependencies]
 hipstr = { features = ["hip", "str"], workspace = true, optional = true }
 bevy_reflect = { workspace = true, optional = true }

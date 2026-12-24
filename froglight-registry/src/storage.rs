@@ -31,7 +31,7 @@ impl RegistryStorage {
     pub fn get_nbt_by_id(&self, id: GlobalRegistryId) -> Option<NbtRef<'_>> {
         self.nbt_data
             .get_index(id.into_inner() as usize)
-            .map(|(identifier, values)| NbtRef::new(identifier.reborrow(), values))
+            .map(|(identifier, values)| NbtRef::new(identifier, values))
     }
 
     /// Get the [`NbtRef`] for a given [`Identifier`].
@@ -43,7 +43,7 @@ impl RegistryStorage {
     pub fn get_nbt_by_identifier<'a>(&'a self, identifier: &str) -> Option<NbtRef<'a>> {
         self.nbt_data
             .get_key_value(identifier)
-            .map(|(identifier, values)| NbtRef::new(identifier.reborrow(), values))
+            .map(|(identifier, values)| NbtRef::new(identifier, values))
     }
 
     /// Get the [`TagRef`] for a given [`GlobalRegistryId`].
@@ -55,7 +55,7 @@ impl RegistryStorage {
     pub fn get_tag_by_id(&self, id: GlobalRegistryId) -> Option<TagRef<'_>> {
         self.tag_data
             .get_index(id.into_inner() as usize)
-            .map(|(identifier, values)| TagRef::new(identifier.reborrow(), values))
+            .map(|(identifier, values)| TagRef::new(identifier, values))
     }
 
     /// Get the [`TagRef`] for a given [`Identifier`].
@@ -64,10 +64,10 @@ impl RegistryStorage {
     ///
     /// This is typically used by the registry.
     #[must_use]
-    pub fn get_registry_by_identifier<'a>(&'a self, identifier: &str) -> Option<TagRef<'a>> {
+    pub fn get_tag_by_identifier<'a>(&'a self, identifier: &str) -> Option<TagRef<'a>> {
         self.tag_data
             .get_key_value(identifier)
-            .map(|(identifier, values)| TagRef::new(identifier.reborrow(), values))
+            .map(|(identifier, values)| TagRef::new(identifier, values))
     }
 
     /// Get the [`TypeId`] of the [`Version`] this storage is for.

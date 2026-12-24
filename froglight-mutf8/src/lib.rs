@@ -16,7 +16,5 @@ mod macros;
 pub mod prelude {
     //! Re-exports of common types, traits, and macros.
 
-    #[cfg(feature = "alloc")]
-    pub use crate::types::MString;
-    pub use crate::{mutf8, types::MStr};
+    pub use crate::{mutf8, types::*};
 }

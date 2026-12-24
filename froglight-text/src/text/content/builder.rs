@@ -1,4 +1,4 @@
-use alloc::{string::String, vec::Vec};
+use alloc::{borrow::Cow, string::String, vec::Vec};
 use core::marker::PhantomData;
 
 use froglight_platform::types::IndexMap;
@@ -12,16 +12,13 @@ use crate::text::{TextContent, content::TextContentValue};
 
 /// A builder for [`TextContent`] instances during deserialization.
 pub(crate) struct ContentBuilder<'a> {
-    type_tag: Option<SmallStr<'a>>,
     contents: IndexMap<SmallStr<'a>, TextTreeValue<'a>>,
 }
 
 impl<'a> ContentBuilder<'a> {
     /// Create a new [`ContentBuilder`].
     #[must_use]
-    pub(crate) fn new() -> Self {
-        Self { type_tag: None, contents: IndexMap::with_hasher(<_>::default()) }
-    }
+    pub(crate) fn new() -> Self { Self { contents: IndexMap::with_hasher(<_>::default()) } }
 
     /// Handle a field in the deserialization process.
     ///
@@ -33,30 +30,42 @@ impl<'a> ContentBuilder<'a> {
     /// Returns an error if the field is a duplicate or deserialization fails.
     pub(crate) fn deserialize_field<A: MapAccess<'a>>(
         &mut self,
-        field: &'a str,
+        field: &str,
         map: &mut A,
     ) -> Result<Option<()>, A::Error> {
-        match field {
-            "type" => {
-                if self.type_tag.is_some() {
-                    Err(Error::duplicate_field("type"))
-                } else {
-                    self.type_tag = Some(map.next_value()?);
-                    Ok(Some(()))
-                }
+        if matches!(
+            field,
+            "type"
+                | "text"
+                | "translate"
+                | "fallback"
+                | "with"
+                | "score"
+                | "selector"
+                | "keybind"
+                | "source"
+                | "nbt"
+                | "interpret"
+                | "plain"
+                | "separator"
+                | "entity"
+                | "block"
+                | "storage"
+                | "object"
+                | "atlas"
+                | "sprite"
+                | "player"
+                | "hat"
+        ) {
+            if self.contents.get(field).is_some() {
+                Err(Error::custom(alloc::format!("duplicate field `{field}`")))
+            } else {
+                let value = map.next_value()?;
+                self.contents.insert(SmallStr::from(field), value);
+                Ok(Some(()))
             }
-            "text" | "translate" | "fallback" | "with" | "score" | "selector" | "keybind"
-            | "source" | "nbt" | "interpret" | "plain" | "separator" | "entity" | "block"
-            | "storage" | "object" | "atlas" | "sprite" | "player" | "hat" => {
-                if self.contents.get(field).is_some() {
-                    Err(Error::custom(alloc::format!("duplicate field `{field}`")))
-                } else {
-                    let value = map.next_value()?;
-                    self.contents.insert(SmallStr::borrowed(field), value);
-                    Ok(Some(()))
-                }
-            }
-            _ => Ok(None),
+        } else {
+            Ok(None)
         }
     }
 
@@ -66,23 +75,35 @@ impl<'a> ContentBuilder<'a> {
     ///
     /// Returns an error if the content type cannot be determined.
     pub(crate) fn end<A: MapAccess<'a>>(mut self) -> Result<TextContent<'a>, A::Error> {
-        // Prioritize `type` tag, then whichever of
-        // `text`, `translate`, `score`, `selector`, `keybind`, or `nbt`
-        // are present first.
-        let tagged = self.type_tag.is_some();
-        let tag = self.type_tag.as_ref().or_else(|| {
-            self.contents.keys().find(|k| {
-                matches!(
+        // Get the "type" field, if present.
+        let tag = self.contents.shift_remove("type");
+        let tag = match &tag {
+            Some(TextTreeValue::String(s)) => Ok(Some(s.as_ref())),
+            Some(_) => Err(A::Error::custom("`type` field must be a string")),
+            None => Ok(None),
+        }?;
+
+        // Record whether the "type" field was present.
+        let tagged = tag.is_some();
+
+        // If the "type" field was not present, infer the type from the fields.
+        let tag = tag.or_else(|| {
+            self.contents.keys().find_map(|k| {
+                if matches!(
                     k.as_str(),
                     "text" | "translate" | "score" | "selector" | "keybind" | "nbt" | "object"
-                )
+                ) {
+                    Some(k.as_str())
+                } else {
+                    None
+                }
             })
         });
 
-        match tag.map(SmallStr::as_str) {
+        match tag {
             Some("text") => {
                 if let Some(TextTreeValue::String(s)) = self.contents.swap_remove("text") {
-                    Ok(TextContent::new(TextContentValue::Text(s)).with_tag(tagged))
+                    Ok(TextContent::new(TextContentValue::Text(SmallStr::from(s))).with_tag(tagged))
                 } else {
                     Err(Error::missing_field("text"))
                 }
@@ -103,9 +124,9 @@ impl<'a> ContentBuilder<'a> {
 #[expect(dead_code, reason = "WIP")]
 enum TextTreeValue<'a> {
     Bool(bool),
-    String(SmallStr<'a>),
+    String(Cow<'a, str>),
     List(Vec<TextTreeValue<'a>>),
-    Map(IndexMap<SmallStr<'a>, TextTreeValue<'a>>),
+    Map(IndexMap<Cow<'a, str>, TextTreeValue<'a>>),
 }
 
 impl<'de> Deserialize<'de> for TextTreeValue<'de> {
@@ -124,15 +145,15 @@ impl<'de> Deserialize<'de> for TextTreeValue<'de> {
             }
 
             fn visit_borrowed_str<E: Error>(self, v: &'de str) -> Result<Self::Value, E> {
-                Ok(TextTreeValue::String(SmallStr::borrowed(v)))
+                Ok(TextTreeValue::String(Cow::Borrowed(v)))
             }
 
             fn visit_str<E: Error>(self, v: &str) -> Result<Self::Value, E> {
-                Ok(TextTreeValue::String(SmallStr::borrowed(v).into_owned()))
+                Ok(TextTreeValue::String(Cow::Owned(String::from(v))))
             }
 
             fn visit_string<E: Error>(self, v: String) -> Result<Self::Value, E> {
-                Ok(TextTreeValue::String(SmallStr::from(v)))
+                Ok(TextTreeValue::String(Cow::Owned(v)))
             }
 
             fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
@@ -145,7 +166,7 @@ impl<'de> Deserialize<'de> for TextTreeValue<'de> {
 
             fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
                 let mut values = IndexMap::with_hasher(<_>::default());
-                while let Some((key, value)) = map.next_entry::<SmallStr<'de>, Self::Value>()? {
+                while let Some((key, value)) = map.next_entry::<_, Self::Value>()? {
                     values.insert(key, value);
                 }
                 Ok(TextTreeValue::Map(values))

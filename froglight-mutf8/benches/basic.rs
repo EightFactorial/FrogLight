@@ -2,7 +2,7 @@
 //!
 //! Batch Size: 512000
 //!
-//! Ryzen 5800X with `nightly`:
+//! -- Ryzen 5800X with `nightly` --
 //!
 //! Encode UTF8:
 //!  - MString::from_utf8_simd : 508.133649ms
@@ -24,7 +24,7 @@
 //!  - simd_cesu8::mutf8::decode : 11.594746ms
 //!  - cesu8::from_java_cesu8 : 11.352276ms
 //!
-//! Ryzen 5800X without `nightly`:
+//! -- Ryzen 5800X without `nightly` --
 //!
 //! Encode UTF8:
 //!  - MString::from_utf8_simd : 537.819819ms
@@ -46,7 +46,9 @@
 //!  - simd_cesu8::mutf8::decode : 11.628525ms
 //!  - cesu8::from_java_cesu8 : 11.165155ms
 //!
-//! Apple M4 Max with `nightly`:
+//! ---
+//!
+//! -- Apple M4 Max with `nightly` --
 //!
 //! Encode UTF8:
 //!  - MString::from_utf8_simd : 307.983541ms
@@ -68,7 +70,7 @@
 //!  - simd_cesu8::mutf8::decode : 9.282667ms
 //!  - cesu8::from_java_cesu8 : 9.121334ms
 //!
-//! Apple M4 Max without `nightly`:
+//! -- Apple M4 Max without `nightly` --
 //!
 //! Encode UTF8:
 //!  - MString::from_utf8_simd : 322.964875ms

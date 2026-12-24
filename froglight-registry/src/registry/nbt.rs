@@ -23,8 +23,8 @@ impl<'a> NbtRef<'a> {
     /// Create a new [`NbtRef`].
     #[inline]
     #[must_use]
-    pub const fn new(identifier: Identifier<'a>, values: &'a NbtInnerMap) -> Self {
-        Self { identifier, values }
+    pub const fn new(identifier: &'a Identifier<'_>, values: &'a NbtInnerMap) -> Self {
+        Self { identifier: identifier.reborrow(), values }
     }
 
     /// Get the [`Identifier`] of this [`NbtRef`].

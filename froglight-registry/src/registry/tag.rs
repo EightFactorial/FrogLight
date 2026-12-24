@@ -19,8 +19,8 @@ impl<'a> TagRef<'a> {
     /// Create a new [`TagRef`].
     #[inline]
     #[must_use]
-    pub const fn new(identifier: Identifier<'a>, values: &'a TagInnerMap) -> Self {
-        Self { identifier, values }
+    pub const fn new(identifier: &'a Identifier<'_>, values: &'a TagInnerMap) -> Self {
+        Self { identifier: identifier.reborrow(), values }
     }
 
     /// Get the [`Identifier`] of this [`TagRef`].

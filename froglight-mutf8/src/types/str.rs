@@ -137,7 +137,7 @@ impl MStr {
     /// Returns `None` if the bytes are not valid MUTF-8.
     #[must_use]
     pub const fn const_from_utf8(str: &str) -> Option<&Self> {
-        if operations::contains::const_contains_null_or_4_byte_header(str.as_bytes()) {
+        if operations::const_contains_null_or_4_byte_header(str.as_bytes()) {
             None
         } else {
             // SAFETY: The bytes were just checked to be valid MUTF-8.
@@ -168,7 +168,7 @@ impl MStr {
     /// Returns `None` if the bytes are not valid UTF-8.
     #[must_use]
     pub const fn const_to_utf8(&self) -> Option<&str> {
-        if operations::contains::const_contains_null_or_4_byte_header(self.as_bytes()) {
+        if operations::const_contains_null_or_4_byte_header(self.as_bytes()) {
             None
         } else {
             match core::str::from_utf8(self.as_bytes()) {
@@ -293,46 +293,4 @@ impl<'a> TryFrom<&'a [u8]> for &'a MStr {
 
     #[inline]
     fn try_from(value: &'a [u8]) -> Result<Self, Self::Error> { MStr::from_mutf8(value) }
-}
-
-#[cfg(feature = "facet")]
-unsafe impl facet::Facet<'_> for MStr {
-    const SHAPE: &'static facet::Shape = &const {
-        #[allow(clippy::wildcard_imports, reason = "For this span")]
-        use facet::*;
-
-        const VTABLE: VTableIndirect = vtable_indirect!(MStr =>
-            Debug,
-            Display,
-            PartialEq,
-            PartialOrd,
-            Ord,
-            Hash,
-        );
-
-        static MSTR_TYPE_OPS: TypeOpsIndirect = TypeOpsIndirect {
-            clone_into: None,
-            default_in_place: None,
-            drop_in_place: mstr_drop,
-            is_truthy: Some(mstr_truthy),
-        };
-
-        const unsafe fn mstr_drop(_: OxPtrMut) {}
-
-        #[inline(always)]
-        #[allow(clippy::inline_always, reason = "Inline")]
-        unsafe fn mstr_truthy(value: PtrConst) -> bool {
-            !unsafe { value.get::<MStr>() }.is_empty()
-        }
-
-        ShapeBuilder::for_unsized::<MStr>("MStr")
-            .ty(Type::User(UserType::Opaque))
-            .def(Def::Undefined)
-            .vtable_indirect(&VTABLE)
-            .type_ops_indirect(&MSTR_TYPE_OPS)
-            .eq()
-            .send()
-            .sync()
-            .build()
-    };
 }

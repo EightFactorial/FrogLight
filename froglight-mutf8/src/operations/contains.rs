@@ -3,7 +3,6 @@ use fearless_simd::prelude::*;
 /// Returns `true` if the given slice contains any null bytes or 4-byte
 /// UTF-8 headers.
 #[must_use]
-#[inline(always)]
 #[fearless_simd_macros::simd]
 pub fn contains_null_or_4_byte_header<S: Simd>(simd: S, mut bytes: &[u8]) -> bool {
     macro_rules! find_simd {
@@ -34,7 +33,6 @@ pub fn contains_null_or_4_byte_header<S: Simd>(simd: S, mut bytes: &[u8]) -> boo
 
 /// Returns `true` if the given slice contains any 4-byte UTF-8 headers.
 #[must_use]
-#[inline(always)]
 #[fearless_simd_macros::simd]
 pub fn contains_4_byte_header<S: Simd>(simd: S, mut bytes: &[u8]) -> bool {
     macro_rules! find_simd {

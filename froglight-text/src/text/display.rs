@@ -151,6 +151,7 @@ impl TextDisplayer<'_, '_, Pretty> {
         // Apply the difference between the last and current styles' suffix.
         let diff = current.difference_nested(&last);
         style(&diff, false, f)?;
+        drop(diff);
 
         Ok(last.into_owned())
     }

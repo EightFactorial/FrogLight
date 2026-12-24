@@ -58,12 +58,22 @@ impl<'a> TextStyle<'a> {
 
     /// Converts this [`TextStyle`] into an owned [`TextStyle`].
     #[must_use]
-    pub fn into_owned(&self) -> TextStyle<'static> {
+    pub fn into_owned(self) -> TextStyle<'static> {
         TextStyle {
             color: self.color,
             font: self.font.clone().map(SmallStr::into_owned),
             options: self.options,
         }
+    }
+
+    /// Take a borrowed reference to the data in this [`TextStyle`],
+    /// returning an owned [`TextStyle`] with a shorter lifetime.
+    #[must_use]
+    pub fn into_borrowed<'b>(self) -> TextStyle<'b>
+    where
+        'a: 'b,
+    {
+        TextStyle { color: self.color, font: self.font, options: self.options }
     }
 
     /// Returns the color of this text style, if any.

@@ -2,19 +2,21 @@
 
 use froglight_text::{
     prelude::*,
-    text::{TextAction, TextContent, action::HoverAction, style::TextOptions},
+    text::{TextAction, action::HoverAction, style::TextOptions},
 };
 use serde_json::{from_str, to_string};
 
 macro_rules! assert {
     ($text:expr, $json:expr) => {{
+        std::println!("\n  Text: {}", $text.display_pretty());
+
         let json = to_string(&$text).unwrap();
         assert_eq!(json, $json, "Serialized JSON does not match expected value");
+        std::println!("  JSON: {json}");
+
         let parsed = from_str::<Text<'_>>($json).unwrap();
         assert_eq!(parsed, $text, "Deserialized text does not match expected value");
-
-        std::println!("Text: {}", $text);
-        std::println!("JSON: {}", $json);
+        std::println!("Parsed: {}\n", parsed.display_pretty());
     }};
 }
 
@@ -31,10 +33,18 @@ fn text() {
         .with_options(TextOptions::new().with_bold(true));
 
     const HELLO_WORLD: TextContent = TextContent::new_text_borrowed("Hello, World!");
-    const HELLO_HOVER: TextContent = TextContent::new_text_borrowed("Hover over me!");
+    const HOVER_OVER: TextContent = TextContent::new_text_borrowed("Hover over me!");
 
     const BORDER: Text = Text::new(TextContent::new_text_borrowed("!!"));
-    const MEOW: Text = Text::new(TextContent::new_text_borrowed("MEOW"));
+    const MEOW: Text = Text::new(TextContent::new_text_borrowed("MEOW").with_tag(false));
+
+    static HOVER: Text = Text::new_static_from_parts(
+        HOVER_OVER.with_tag(false),
+        TextStyle::new(),
+        TextAction::new(None, None, Some(HoverAction::show_text_static(&SMILE))),
+        &[],
+    );
+    static SMILE: Text = Text::new(TextContent::new_text_borrowed("😊").with_tag(false));
 
     assert!(
         Text::new_with(HELLO_WORLD.with_tag(false), YELLOW),
@@ -57,16 +67,9 @@ fn text() {
         r#"{"text":"!!","color":"red","extra":[{"text":"MEOW","color":"white","bold":true},{"text":"!!"}]}"#
     );
 
-    // r#"{"text":"Hover over me!","hover_event":{"action":"show_text","contents":{"text":"MEOW"}}}"#
     assert!(
-        Text::new(HELLO_HOVER.with_tag(false)).with_action(TextAction::new_from_parts(
-            None,
-            None,
-            Some(HoverAction::ShowText(Box::new(Text::new(TextContent::new_text_borrowed(
-                "TODO"
-            ))))),
-        )),
-        r#"{"text":"Hover over me!","hover_event":"TODO"}"#
+        HOVER,
+        r#"{"text":"Hover over me!","hover_event":{"action":"show_text","value":{"text":"😊"}}}"#
     );
 }
 

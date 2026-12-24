@@ -30,24 +30,6 @@ impl<'a> TextContent<'a> {
     #[must_use]
     pub const fn new(value: TextContentValue<'a>) -> Self { Self { tagged: true, value } }
 
-    /// Take ownership of the data in this [`TextContent`],
-    /// returning a new [`TextContent`] with `'static` lifetime.
-    #[must_use]
-    pub fn into_owned(self) -> TextContent<'static> {
-        TextContent {
-            tagged: self.tagged,
-            value: match self.value {
-                TextContentValue::Text(s) => TextContentValue::Text(s.into_owned()),
-                TextContentValue::Translate() => TextContentValue::Translate(),
-                TextContentValue::Scoreboard() => TextContentValue::Scoreboard(),
-                TextContentValue::EntityName() => TextContentValue::EntityName(),
-                TextContentValue::Keybind() => TextContentValue::Keybind(),
-                TextContentValue::Nbt() => TextContentValue::Nbt(),
-                TextContentValue::Object() => TextContentValue::Object(),
-            },
-        }
-    }
-
     /// Returns `true` if this [`TextContent`] is tagged.
     #[inline]
     #[must_use]
@@ -120,6 +102,66 @@ impl<'a> TextContent<'a> {
     #[inline]
     #[must_use]
     pub const fn new_object() -> Self { Self::new(TextContentValue::new_object()) }
+
+    // ---
+
+    /// Take ownership of the data in this [`TextContent`],
+    /// returning a new [`TextContent`] with `'static` lifetime.
+    #[must_use]
+    pub fn into_owned(self) -> TextContent<'static> {
+        TextContent {
+            tagged: self.tagged,
+            value: match self.value {
+                TextContentValue::Text(s) => TextContentValue::Text(s.into_owned()),
+                TextContentValue::Translate() => TextContentValue::Translate(),
+                TextContentValue::Scoreboard() => TextContentValue::Scoreboard(),
+                TextContentValue::EntityName() => TextContentValue::EntityName(),
+                TextContentValue::Keybind() => TextContentValue::Keybind(),
+                TextContentValue::Nbt() => TextContentValue::Nbt(),
+                TextContentValue::Object() => TextContentValue::Object(),
+            },
+        }
+    }
+
+    /// Reborrow this [`TextContent`] with a shorter lifetime.
+    #[must_use]
+    pub fn reborrow<'b>(&'b self) -> TextContent<'b>
+    where
+        'a: 'b,
+    {
+        TextContent {
+            tagged: self.tagged,
+            value: match self.value {
+                TextContentValue::Text(ref s) => TextContentValue::Text(SmallStr::borrowed(s)),
+                TextContentValue::Translate() => TextContentValue::Translate(),
+                TextContentValue::Scoreboard() => TextContentValue::Scoreboard(),
+                TextContentValue::EntityName() => TextContentValue::EntityName(),
+                TextContentValue::Keybind() => TextContentValue::Keybind(),
+                TextContentValue::Nbt() => TextContentValue::Nbt(),
+                TextContentValue::Object() => TextContentValue::Object(),
+            },
+        }
+    }
+
+    /// Shorten the lifetime of this [`TextContent`].
+    #[must_use]
+    pub fn into_borrowed<'b>(self) -> TextContent<'b>
+    where
+        'a: 'b,
+    {
+        TextContent {
+            tagged: self.tagged,
+            value: match self.value {
+                TextContentValue::Text(s) => TextContentValue::Text(s),
+                TextContentValue::Translate() => TextContentValue::Translate(),
+                TextContentValue::Scoreboard() => TextContentValue::Scoreboard(),
+                TextContentValue::EntityName() => TextContentValue::EntityName(),
+                TextContentValue::Keybind() => TextContentValue::Keybind(),
+                TextContentValue::Nbt() => TextContentValue::Nbt(),
+                TextContentValue::Object() => TextContentValue::Object(),
+            },
+        }
+    }
 }
 
 impl<'a> TextContentValue<'a> {

@@ -12,7 +12,7 @@ pub mod prelude {
     //! Re-exports of common types, traits, and macros.
 
     pub use crate::{
-        text::{Text, TextColor, TextStyle},
+        text::{Text, TextColor, TextContent, TextStyle},
         yansi::{Color, Paint, Painted, Style},
     };
 }

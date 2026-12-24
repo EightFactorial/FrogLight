@@ -1,17 +1,15 @@
 //! TODO
 #![expect(clippy::result_unit_err, reason = "WIP")]
 
-pub mod str;
 use fearless_simd::Level;
+
+mod str;
 pub use str::MStr;
 
-cfg_select! {
-    feature = "alloc" => {
-        pub mod string;
-        pub use string::MString;
-    }
-    _ => {}
-}
+#[cfg(feature = "alloc")]
+mod string;
+#[cfg(feature = "alloc")]
+pub use string::MString;
 
 /// Get the current [`Level`] for SIMD operations.
 ///

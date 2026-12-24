@@ -10,8 +10,6 @@ use core::{
 };
 
 use fearless_simd::{Simd, dispatch};
-#[cfg(feature = "froglight-facet")]
-use froglight_facet::facet::prelude::*;
 
 use crate::{operations, prelude::*};
 
@@ -21,8 +19,6 @@ use crate::{operations, prelude::*};
 /// but uses MUTF-8 instead of UTF-8.
 #[repr(transparent)]
 #[derive(Default, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
-#[cfg_attr(feature = "facet", derive(facet::Facet))]
-#[cfg_attr(feature = "froglight-facet", facet(opaque, mc::with = MString::WITH))]
 pub struct MString(Vec<u8>);
 
 impl fmt::Debug for MString {
@@ -502,29 +498,4 @@ impl From<&MString> for String {
 impl From<&MStr> for String {
     #[inline]
     fn from(value: &MStr) -> Self { value.to_mstring().into_utf8() }
-}
-
-// -------------------------------------------------------------------------------------------------
-
-#[cfg(feature = "froglight-facet")]
-#[expect(clippy::cast_possible_truncation, reason = "Ignored")]
-impl FacetTemplate for MString {
-    fn serialize(item: SerializeItem<'_, '_>, writer: &mut Writer<'_>) -> Result<(), WriterError> {
-        let item = item.get::<Self>()?;
-        encode_u32_into(item.as_bytes().len() as u32, writer)?;
-        writer.write_bytes(item.as_bytes())
-    }
-
-    fn deserialize<'facet, const BORROW: bool>(
-        item: DeserializeItem<'facet, BORROW>,
-        reader: &mut Reader<'_>,
-    ) -> Result<DeserializeItem<'facet, BORROW>, ReaderError> {
-        let len = decode_u32_from(reader)? as usize;
-        let content = reader.read(len)?;
-
-        let value = MString::from_mutf8(content.into())
-            .map_err(|()| ReaderError::from_string("Invalid MUTF-8 String".into()))?;
-
-        item.set(value)
-    }
 }
