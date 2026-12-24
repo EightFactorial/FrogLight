@@ -1,3 +1,5 @@
+#[cfg(feature = "serde")]
+use alloc::borrow::Cow;
 use core::fmt::{self, Write};
 
 #[cfg(feature = "serde")]
@@ -509,24 +511,24 @@ impl TextOptions {
 
     /// Handle a field in the deserialization process.
     ///
-    /// Returns `Some` if the field was handled,
-    /// or `None` if the field was not recognized.
+    /// Returns `None` if the field was handled,
+    /// or `Some` if the field was not recognized.
     ///
     /// # Errors
     ///
     /// Returns an error if the field is a duplicate or deserialization fails.
     pub(crate) fn deserialize_field<'de, A: MapAccess<'de>>(
         &mut self,
-        field: &str,
+        field: Cow<'de, str>,
         map: &mut A,
-    ) -> Result<Option<()>, A::Error> {
-        match field {
+    ) -> Result<Option<Cow<'de, str>>, A::Error> {
+        match field.as_ref() {
             "bold" => {
                 if self.is_bold_set() {
                     Err(Error::duplicate_field("bold"))
                 } else {
                     self.set_bold(map.next_value()?);
-                    Ok(Some(()))
+                    Ok(None)
                 }
             }
             "italic" => {
@@ -534,7 +536,7 @@ impl TextOptions {
                     Err(Error::duplicate_field("italic"))
                 } else {
                     self.set_italic(map.next_value()?);
-                    Ok(Some(()))
+                    Ok(None)
                 }
             }
             "underlined" => {
@@ -542,7 +544,7 @@ impl TextOptions {
                     Err(Error::duplicate_field("underlined"))
                 } else {
                     self.set_underlined(map.next_value()?);
-                    Ok(Some(()))
+                    Ok(None)
                 }
             }
             "strikethrough" => {
@@ -550,7 +552,7 @@ impl TextOptions {
                     Err(Error::duplicate_field("strikethrough"))
                 } else {
                     self.set_strikethrough(map.next_value()?);
-                    Ok(Some(()))
+                    Ok(None)
                 }
             }
             "obfuscated" => {
@@ -558,10 +560,10 @@ impl TextOptions {
                     Err(Error::duplicate_field("obfuscated"))
                 } else {
                     self.set_obfuscated(map.next_value()?);
-                    Ok(Some(()))
+                    Ok(None)
                 }
             }
-            _ => Ok(None),
+            _ => Ok(Some(field)),
         }
     }
 }

@@ -30,24 +30,24 @@ impl<'a> ActionBuilder<'a> {
 
     /// Handle a field in the deserialization process.
     ///
-    /// Returns `Some` if the field was handled,
-    /// or `None` if the field was not recognized.
+    /// Returns `None` if the field was handled,
+    /// or `Some` if the field was not recognized.
     ///
     /// # Errors
     ///
     /// Returns an error if the field is a duplicate or deserialization fails.
     pub(crate) fn deserialize_field<A: MapAccess<'a>>(
         &mut self,
-        field: &str,
+        field: Cow<'a, str>,
         map: &mut A,
-    ) -> Result<Option<()>, A::Error> {
-        match field {
+    ) -> Result<Option<Cow<'a, str>>, A::Error> {
+        match field.as_ref() {
             "insert" => {
                 if self.insert.is_some() {
                     Err(Error::duplicate_field("insert"))
                 } else {
                     self.insert = Some(map.next_value()?);
-                    Ok(Some(()))
+                    Ok(None)
                 }
             }
             "click_event" => {
@@ -55,7 +55,7 @@ impl<'a> ActionBuilder<'a> {
                     Err(Error::duplicate_field("click_event"))
                 } else {
                     self.click = Some(map.next_value()?);
-                    Ok(Some(()))
+                    Ok(None)
                 }
             }
             "hover_event" => {
@@ -63,10 +63,10 @@ impl<'a> ActionBuilder<'a> {
                     Err(Error::duplicate_field("hover_event"))
                 } else {
                     self.hover = Some(map.next_value()?);
-                    Ok(Some(()))
+                    Ok(None)
                 }
             }
-            _ => Ok(None),
+            _ => Ok(Some(field)),
         }
     }
 

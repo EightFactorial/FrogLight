@@ -211,6 +211,6 @@ impl PartialEq<Text<'_>> for Text<'_> {
         self.content == other.content
             && self.style == other.style
             && self.action == other.action
-            && self.children == other.children
+            && self.children.as_ref() == other.children.as_ref()
     }
 }

@@ -97,17 +97,15 @@ pub mod borrowed {
                 let mut children = Cow::<'de, [_]>::Borrowed(&[]);
 
                 while let Some(key) = map.next_key::<Cow<'de, str>>()? {
-                    let key = key.as_ref();
-
-                    if let Some(()) = content.deserialize_field(key, &mut map)? {
+                    let Some(key) = content.deserialize_field(key, &mut map)? else {
                         continue;
-                    }
-                    if let Some(()) = style.deserialize_field(key, &mut map)? {
+                    };
+                    let Some(key) = style.deserialize_field(key, &mut map)? else {
                         continue;
-                    }
-                    if let Some(()) = action.deserialize_field(key, &mut map)? {
+                    };
+                    let Some(key) = action.deserialize_field(key, &mut map)? else {
                         continue;
-                    }
+                    };
 
                     if key == "extra" {
                         if children_set {

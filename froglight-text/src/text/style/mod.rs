@@ -1,3 +1,5 @@
+#[cfg(feature = "serde")]
+use alloc::borrow::Cow;
 use core::fmt::{self, Write};
 
 use hipstr::SmallStr;
@@ -316,24 +318,24 @@ impl TextStyle<'_> {
 
     /// Handle a field in the deserialization process.
     ///
-    /// Returns `Some` if the field was handled,
-    /// or `None` if the field was not recognized.
+    /// Returns `None` if the field was handled,
+    /// or `Some` if the field was not recognized.
     ///
     /// # Errors
     ///
     /// Returns an error if the field is a duplicate or deserialization fails.
     pub(crate) fn deserialize_field<'de, A: MapAccess<'de>>(
         &mut self,
-        field: &str,
+        field: Cow<'de, str>,
         map: &mut A,
-    ) -> Result<Option<()>, A::Error> {
-        match field {
+    ) -> Result<Option<Cow<'de, str>>, A::Error> {
+        match field.as_ref() {
             "color" => {
                 if self.color.is_some() {
                     Err(Error::duplicate_field("color"))
                 } else {
                     self.color = Some(map.next_value()?);
-                    Ok(Some(()))
+                    Ok(None)
                 }
             }
             "font" => {
@@ -341,7 +343,7 @@ impl TextStyle<'_> {
                     Err(Error::duplicate_field("font"))
                 } else {
                     self.font = Some(map.next_value()?);
-                    Ok(Some(()))
+                    Ok(None)
                 }
             }
             _ => self.options.deserialize_field(field, map),

@@ -12,7 +12,7 @@ use crate::text::{TextContent, content::TextContentValue};
 
 /// A builder for [`TextContent`] instances during deserialization.
 pub(crate) struct ContentBuilder<'a> {
-    contents: IndexMap<SmallStr<'a>, TextTreeValue<'a>>,
+    contents: IndexMap<Cow<'a, str>, TextTreeValue<'a>>,
 }
 
 impl<'a> ContentBuilder<'a> {
@@ -22,19 +22,19 @@ impl<'a> ContentBuilder<'a> {
 
     /// Handle a field in the deserialization process.
     ///
-    /// Returns `Some` if the field was handled,
-    /// or `None` if the field was not recognized.
+    /// Returns `None` if the field was handled,
+    /// or `Some` if the field was not recognized.
     ///
     /// # Errors
     ///
     /// Returns an error if the field is a duplicate or deserialization fails.
     pub(crate) fn deserialize_field<A: MapAccess<'a>>(
         &mut self,
-        field: &str,
+        field: Cow<'a, str>,
         map: &mut A,
-    ) -> Result<Option<()>, A::Error> {
+    ) -> Result<Option<Cow<'a, str>>, A::Error> {
         if matches!(
-            field,
+            field.as_ref(),
             "type"
                 | "text"
                 | "translate"
@@ -57,15 +57,15 @@ impl<'a> ContentBuilder<'a> {
                 | "player"
                 | "hat"
         ) {
-            if self.contents.get(field).is_some() {
+            if self.contents.get(field.as_ref()).is_some() {
                 Err(Error::custom(alloc::format!("duplicate field `{field}`")))
             } else {
                 let value = map.next_value()?;
-                self.contents.insert(SmallStr::from(field), value);
-                Ok(Some(()))
+                self.contents.insert(field, value);
+                Ok(None)
             }
         } else {
-            Ok(None)
+            Ok(Some(field))
         }
     }
 
@@ -76,9 +76,9 @@ impl<'a> ContentBuilder<'a> {
     /// Returns an error if the content type cannot be determined.
     pub(crate) fn end<A: MapAccess<'a>>(mut self) -> Result<TextContent<'a>, A::Error> {
         // Get the "type" field, if present.
-        let tag = self.contents.shift_remove("type");
-        let tag = match &tag {
-            Some(TextTreeValue::String(s)) => Ok(Some(s.as_ref())),
+        let tag = self.contents.get("type");
+        let tag = match tag {
+            Some(TextTreeValue::String(s)) => Ok(Some(s)),
             Some(_) => Err(A::Error::custom("`type` field must be a string")),
             None => Ok(None),
         }?;
@@ -88,19 +88,15 @@ impl<'a> ContentBuilder<'a> {
 
         // If the "type" field was not present, infer the type from the fields.
         let tag = tag.or_else(|| {
-            self.contents.keys().find_map(|k| {
-                if matches!(
-                    k.as_str(),
+            self.contents.keys().find(|k| {
+                matches!(
+                    k.as_ref(),
                     "text" | "translate" | "score" | "selector" | "keybind" | "nbt" | "object"
-                ) {
-                    Some(k.as_str())
-                } else {
-                    None
-                }
+                )
             })
         });
 
-        match tag {
+        match tag.map(Cow::as_ref) {
             Some("text") => {
                 if let Some(TextTreeValue::String(s)) = self.contents.swap_remove("text") {
                     Ok(TextContent::new(TextContentValue::Text(SmallStr::from(s))).with_tag(tagged))
