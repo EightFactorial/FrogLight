@@ -90,7 +90,7 @@ pub mod borrowed {
 
             fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
                 let mut content = crate::text::content::ContentBuilder::new();
-                let mut style = crate::text::style::TextStyle::new();
+                let mut style = crate::text::style::TextStyle::empty();
                 let mut action = crate::text::action::ActionBuilder::new();
 
                 let mut children_set = false;

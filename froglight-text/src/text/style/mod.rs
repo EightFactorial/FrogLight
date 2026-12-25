@@ -29,12 +29,12 @@ pub struct TextStyle<'a> {
 
 impl<'a> TextStyle<'a> {
     /// An empty text style with no formatting.
-    pub const EMPTY: Self = Self::new();
+    pub const EMPTY: Self = Self::empty();
 
     /// Creates a new, empty text style.
     #[inline]
     #[must_use]
-    pub const fn new() -> Self { Self::new_with(None, None, TextOptions::new()) }
+    pub const fn empty() -> Self { Self::new_with(None, None, TextOptions::empty()) }
 
     /// Creates a new text style with the given color, font, and formatting.
     #[inline]
@@ -144,12 +144,12 @@ impl<'a> TextStyle<'a> {
     /// ```rust
     /// use froglight_text::text::style::{TextColor, TextOptions, TextStyle};
     ///
-    /// let red = TextStyle::new()
+    /// let red = TextStyle::empty()
     ///     .with_color(Some(TextColor::Red))
-    ///     .with_options(TextOptions::new().with_bold(false).with_italic(true));
-    /// let blue_bold = TextStyle::new()
+    ///     .with_options(TextOptions::empty().with_bold(false).with_italic(true));
+    /// let blue_bold = TextStyle::empty()
     ///     .with_color(Some(TextColor::Blue))
-    ///     .with_options(TextOptions::new().with_bold(true));
+    ///     .with_options(TextOptions::empty().with_bold(true));
     ///
     /// let merged = red.merge_nested(&blue_bold);
     ///
@@ -190,12 +190,12 @@ impl<'a> TextStyle<'a> {
     /// ```rust
     /// use froglight_text::text::style::{TextColor, TextOptions, TextStyle};
     ///
-    /// let red = TextStyle::new()
+    /// let red = TextStyle::empty()
     ///     .with_color(Some(TextColor::Red))
-    ///     .with_options(TextOptions::new().with_italic(true));
-    /// let blue_bold = TextStyle::new()
+    ///     .with_options(TextOptions::empty().with_italic(true));
+    /// let blue_bold = TextStyle::empty()
     ///     .with_color(Some(TextColor::Blue))
-    ///     .with_options(TextOptions::new().with_italic(true).with_bold(true));
+    ///     .with_options(TextOptions::empty().with_italic(true).with_bold(true));
     ///
     /// let difference = red.difference_nested(&blue_bold);
     ///

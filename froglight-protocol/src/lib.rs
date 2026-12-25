@@ -26,7 +26,7 @@ pub use ser::to_vec;
 pub use ser::to_writer;
 
 pub mod de;
-pub use de::{from_reader, from_reader_owned, from_slice, from_slice_owned};
+pub use de::{from_reader, from_slice};
 
 pub mod varint;
 pub use varint::Var;

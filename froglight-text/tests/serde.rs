@@ -25,15 +25,16 @@ macro_rules! assert {
 
 #[test]
 fn text() {
-    const BLUE_BOLD: TextStyle = TextStyle::new()
+    const BLUE_BOLD: TextStyle = TextStyle::empty()
         .with_color(Some(TextColor::Blue))
-        .with_options(TextOptions::new().with_bold(true));
-    const CUSTOM: TextStyle = TextStyle::new().with_color(Some(TextColor::Other(0xAB, 0xCD, 0xEF)));
-    const YELLOW: TextStyle = TextStyle::new().with_color(Some(TextColor::Yellow));
-    const RED: TextStyle = TextStyle::new().with_color(Some(TextColor::Red));
-    const WHITE_BOLD: TextStyle = TextStyle::new()
+        .with_options(TextOptions::empty().with_bold(true));
+    const CUSTOM: TextStyle =
+        TextStyle::empty().with_color(Some(TextColor::Other(0xAB, 0xCD, 0xEF)));
+    const YELLOW: TextStyle = TextStyle::empty().with_color(Some(TextColor::Yellow));
+    const RED: TextStyle = TextStyle::empty().with_color(Some(TextColor::Red));
+    const WHITE_BOLD: TextStyle = TextStyle::empty()
         .with_color(Some(TextColor::White))
-        .with_options(TextOptions::new().with_bold(true));
+        .with_options(TextOptions::empty().with_bold(true));
 
     const HELLO_WORLD: TextContent = TextContent::new_text_borrowed("Hello, World!");
     const HOVER_OVER: TextContent = TextContent::new_text_borrowed("Hover over me!");
@@ -43,7 +44,7 @@ fn text() {
 
     static HOVER: Text = Text::new_static_from_parts(
         HOVER_OVER.with_tag(false),
-        TextStyle::new(),
+        TextStyle::empty(),
         TextAction::new(None, None, Some(HoverAction::show_text_static(&SMILE))),
         &[],
     );
@@ -78,7 +79,7 @@ fn text() {
 
 #[test]
 fn text_style() {
-    let mut style = TextStyle::new();
+    let mut style = TextStyle::empty();
     assert_eq!(style.to_string(), "{}");
 
     style.set_color(Some(TextColor::White));

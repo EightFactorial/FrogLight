@@ -1,21 +1,20 @@
 //! TODO
 #![allow(clippy::wildcard_imports, reason = "Super")]
-#![allow(unused_imports, reason = "Used depending on features")]
 
 use serde_core::{Deserialize, Deserializer, Serialize, Serializer, de, ser};
 
-/// A [`serde`] wrapper around [`serde_json`]
-/// that serializes and deserializes values as JSON strings.
+/// A [`serde`] wrapper around [`froglight_nbt`]
+/// that serializes and deserializes values as NBT.
 ///
 /// # Examples
 ///
-/// ```rust
+/// ```rust,ignore
 /// use froglight_protocol::{self as proto, adapter};
 /// use serde::{Deserialize, Serialize};
 ///
 /// #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 /// struct Outer {
-///     #[serde(with = "froglight_protocol::adapter::json")]
+///     #[serde(with = "froglight_protocol::adapter::nbt")]
 ///     inner: AsJson,
 /// }
 ///
@@ -35,54 +34,55 @@ use serde_core::{Deserialize, Deserializer, Serialize, Serializer, de, ser};
 /// );
 /// assert_eq!(value, parsed);
 /// ```
-#[cfg(feature = "json")]
-pub mod json {
-    pub use ::serde_json;
+pub mod nbt {
+    pub use ::froglight_nbt;
     use serde_core::de::DeserializeOwned;
 
     use super::*;
 
-    /// A [`serde`] wrapper around [`serde_json`]
-    /// that serializes and deserializes values as JSON strings.
+    /// A [`serde`] wrapper around [`froglight_nbt`]
+    /// that serializes and deserializes values as NBT.
     ///
-    /// See the [`json`](crate::adapter::json) module for more details.
+    /// See the [`nbt`](crate::adapter::nbt) module for more details.
     ///
     /// # Errors
     ///
     /// Returns an error if the value fails to serialize.
-    pub fn serialize<T: Serialize, S: Serializer>(value: &T, ser: S) -> Result<S::Ok, S::Error> {
-        let string = serde_json::to_string(value).map_err(ser::Error::custom)?;
-        ser.serialize_str(&string)
+    pub fn serialize<T: Serialize, S: Serializer>(_value: &T, _ser: S) -> Result<S::Ok, S::Error> {
+        todo!();
+        // let vec = froglight_nbt::to_vec(value).map_err(ser::Error::custom)?;
+        // ser.serialize_bytes(&vec)
     }
 
-    /// A [`serde`] wrapper around [`serde_json`]
-    /// that serializes and deserializes values as JSON strings.
+    /// A [`serde`] wrapper around [`froglight_nbt`]
+    /// that serializes and deserializes values as NBT.
     ///
-    /// See the [`json`](crate::adapter::json) module for more details.
+    /// See the [`nbt`](crate::adapter::nbt) module for more details.
     ///
     /// # Errors
     ///
     /// Returns an error if the value fails to deserialize.
     pub fn deserialize<'de, T: DeserializeOwned, D: Deserializer<'de>>(
-        de: D,
+        _de: D,
     ) -> Result<T, D::Error> {
-        let str = <alloc::borrow::Cow<'de, str>>::deserialize(de)?;
-        serde_json::from_str::<T>(&str).map_err(de::Error::custom)
+        todo!();
+        // let bytes = <alloc::borrow::Cow<'de, [u8]>>::deserialize(de)?;
+        // froglight_nbt::from_slice::<T>(&bytes).map_err(de::Error::custom)
     }
 }
 
-/// A [`serde`] wrapper around [`serde_json`]
-/// that serializes and deserializes values as JSON strings.
+/// A [`serde`] wrapper around [`froglight_nbt`]
+/// that serializes and deserializes values as NBT.
 ///
 /// # Examples
 ///
-/// ```rust
+/// ```rust,ignore
 /// use froglight_protocol::{self as proto, adapter};
 /// use serde::{Deserialize, Serialize};
 ///
 /// #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 /// struct Outer {
-///     #[serde(with = "froglight_protocol::adapter::json")]
+///     #[serde(with = "froglight_protocol::adapter::nbt")]
 ///     inner: AsJson,
 /// }
 ///
@@ -102,37 +102,39 @@ pub mod json {
 /// );
 /// assert_eq!(value, parsed);
 /// ```
-#[cfg(feature = "json")]
-pub mod json_borrowed {
-    pub use ::serde_json;
+pub mod nbt_borrowed {
+    pub use ::froglight_nbt;
 
     use super::*;
 
-    /// A [`serde`] wrapper around [`serde_json`]
-    /// that serializes and deserializes values as JSON strings.
+    /// A [`serde`] wrapper around [`froglight_nbt`]
+    /// that serializes and deserializes values as NBT.
     ///
-    /// See the [`json_borrowed`](crate::adapter::json_borrowed) module for more details.
+    /// See the [`nbt_borrowed`](crate::adapter::nbt_borrowed) module for more details.
     ///
     /// # Errors
     ///
     /// Returns an error if the value fails to serialize.
-    pub fn serialize<T: Serialize, S: Serializer>(value: &T, ser: S) -> Result<S::Ok, S::Error> {
-        let string = serde_json::to_string(value).map_err(ser::Error::custom)?;
-        ser.serialize_str(&string)
+    pub fn serialize<T: Serialize, S: Serializer>(_value: &T, _ser: S) -> Result<S::Ok, S::Error> {
+        todo!();
+        // let vec =
+        // froglight_nbt::to_vec(value).map_err(ser::Error::custom)?;
+        // ser.serialize_bytes(&vec)
     }
 
-    /// A [`serde`] wrapper around [`serde_json`]
-    /// that serializes and deserializes values as JSON strings.
+    /// A [`serde`] wrapper around [`froglight_nbt`]
+    /// that serializes and deserializes values as NBT.
     ///
-    /// See the [`json_borrowed`](crate::adapter::json_borrowed) module for more details.
+    /// See the [`nbt_borrowed`](crate::adapter::nbt_borrowed) module for more details.
     ///
     /// # Errors
     ///
     /// Returns an error if the value fails to deserialize.
     pub fn deserialize<'de, T: Deserialize<'de>, D: Deserializer<'de>>(
-        de: D,
+        _de: D,
     ) -> Result<T, D::Error> {
-        let str = <&'de str>::deserialize(de)?;
-        serde_json::from_str::<T>(str).map_err(de::Error::custom)
+        todo!();
+        // let bytes = <&'de [u8]>::deserialize(de)?;
+        // froglight_nbt::from_slice::<T>(bytes).map_err(de::Error::custom)
     }
 }

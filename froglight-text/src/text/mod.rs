@@ -48,25 +48,27 @@ impl<'a> Text<'a> {
     /// Create a new [`Text`] instance from the given content.
     #[inline]
     #[must_use]
-    pub const fn new(content: TextContent<'a>) -> Self { Self::new_with(content, TextStyle::new()) }
+    pub const fn new(content: TextContent<'a>) -> Self {
+        Self::new_with(content, TextStyle::empty())
+    }
 
     /// Create a new [`Text`] instance from the given content and style.
     #[inline]
     #[must_use]
     pub const fn new_with(content: TextContent<'a>, style: TextStyle<'a>) -> Self {
-        Self::new_from_parts(content, style, TextAction::empty(), Vec::new())
+        Self { content, style, action: TextAction::empty(), children: Cow::Borrowed(&[]) }
     }
 
     /// Create a new [`Text`] instance from the given components.
     #[inline]
     #[must_use]
-    pub const fn new_from_parts(
+    pub fn new_from_parts<T: Into<Cow<'a, [Text<'a>]>>>(
         content: TextContent<'a>,
         style: TextStyle<'a>,
         action: TextAction<'a>,
-        children: Vec<Text<'a>>,
+        children: T,
     ) -> Self {
-        Self { content, style, action, children: Cow::Owned(children) }
+        Self { content, style, action, children: children.into() }
     }
 
     /// Take ownership of the data in this [`Text`],

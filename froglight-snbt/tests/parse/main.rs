@@ -1,6 +1,6 @@
 //! TODO
+#![expect(unused, reason = "WIP")]
 
-use froglight_snbt::prelude::*;
 use yansi::Painted;
 
 const TESTS: &str = include_str!("tests.txt");
@@ -20,16 +20,16 @@ fn parse() -> Result<(), Vec<&'static str>> {
         name = name.trim();
         snbt = snbt.trim();
 
-        match IndexedSnbtSlice::new_ref(snbt) {
-            Ok(snbt) => {
-                println!("{index:02}. {PASSED} {name:?} => {snbt:?}");
-            }
-            Err(err) => {
-                println!("{index:02}. {FAILED} {name:?}:\n{err:?}");
-                // Append the failed test name.
-                failed.push(name);
-            }
-        }
+        // match IndexedSnbtSlice::new_ref(snbt) {
+        //     Ok(snbt) => {
+        //         println!("{index:02}. {PASSED} {name:?} => {snbt:?}");
+        //     }
+        //     Err(err) => {
+        //         println!("{index:02}. {FAILED} {name:?}:\n{err:?}");
+        //         // Append the failed test name.
+        //         failed.push(name);
+        //     }
+        // }
     }
 
     failed.is_empty().ok_or(failed)

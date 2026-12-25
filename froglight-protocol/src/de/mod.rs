@@ -2,10 +2,7 @@
 
 use core::marker::PhantomData;
 
-use serde_core::{
-    Deserialize, Deserializer as DeserializerTrait,
-    de::{DeserializeOwned, Visitor},
-};
+use serde_core::{Deserialize, Deserializer as DeserializerTrait, de::Visitor};
 
 mod container;
 use container::{EnumDeserializer, MapDeserializer, SeqDeserializer};
@@ -304,7 +301,7 @@ impl<'de, R: Readable<'de>> Deserializer<'de, R> {
 
 // -------------------------------------------------------------------------------------------------
 
-/// Deserialize the given value from a reader, borrowing data where possible.
+/// Deserialize the given value from a reader.
 ///
 /// # Errors
 ///
@@ -315,20 +312,7 @@ pub fn from_reader<'de, R: Readable<'de>, T: Deserialize<'de>>(reader: R) -> Res
     T::deserialize(&mut Deserializer { reader, _phantom: PhantomData })
 }
 
-/// Deserialize the given value from a reader.
-///
-/// # Errors
-///
-/// Deserialization can fail if `T`'s implementation of [`Deserialize`] decides
-/// to fail.
-#[inline]
-pub fn from_reader_owned<'de, R: Readable<'de>, T: DeserializeOwned>(
-    reader: R,
-) -> Result<T, DeError> {
-    T::deserialize(&mut Deserializer { reader, _phantom: PhantomData })
-}
-
-/// Deserialize the given value from a [`&[u8]`], borrowing data where possible.
+/// Deserialize the given value from a [`&[u8]`].
 ///
 /// # Errors
 ///
@@ -336,16 +320,5 @@ pub fn from_reader_owned<'de, R: Readable<'de>, T: DeserializeOwned>(
 /// to fail.
 #[inline]
 pub fn from_slice<'de, T: Deserialize<'de>>(slice: &'de [u8]) -> Result<T, DeError> {
-    T::deserialize(&mut Deserializer { reader: slice, _phantom: PhantomData })
-}
-
-/// Deserialize the given value from a reader.
-///
-/// # Errors
-///
-/// Deserialization can fail if `T`'s implementation of [`Deserialize`] decides
-/// to fail.
-#[inline]
-pub fn from_slice_owned<T: DeserializeOwned>(slice: &[u8]) -> Result<T, DeError> {
     T::deserialize(&mut Deserializer { reader: slice, _phantom: PhantomData })
 }

@@ -110,7 +110,7 @@ pub fn fmt_using_result<
     mut style: F1,
     mut content: F2,
 ) -> Result<(), Err> {
-    let base = const { TextStyle::new().with_color(Some(TextColor::White)) };
+    let base = const { TextStyle::empty().with_color(Some(TextColor::White)) };
 
     style(&base, true, data)?;
 

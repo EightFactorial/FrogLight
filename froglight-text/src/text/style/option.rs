@@ -40,11 +40,11 @@ impl Default for TextOptions {
 
 impl TextOptions {
     /// A [`TextOptions`] with no formatting options set.
-    pub const EMPTY: Self = Self::new();
+    pub const EMPTY: Self = Self::empty();
 
-    /// Create a new [`TextOptions`] with no formatting options.
+    /// Create a new, empty set of [`TextOptions`].
     #[must_use]
-    pub const fn new() -> Self { Self(FormatInner::empty()) }
+    pub const fn empty() -> Self { Self(FormatInner::empty()) }
 
     /// Clear all formatting options.
     #[inline]
@@ -57,7 +57,7 @@ impl TextOptions {
     /// ```rust
     /// use froglight_text::text::style::TextOptions;
     ///
-    /// let mut formatting = TextOptions::new();
+    /// let mut formatting = TextOptions::empty();
     /// assert!(!formatting.is_bold_set());
     /// assert!(formatting.is_empty());
     ///
@@ -101,8 +101,8 @@ impl TextOptions {
     /// ```rust
     /// use froglight_text::text::style::TextOptions;
     ///
-    /// let mut bold = TextOptions::new().with_bold(true).with_strikethrough(true);
-    /// let mut italic = TextOptions::new().with_bold(false).with_italic(true);
+    /// let mut bold = TextOptions::empty().with_bold(true).with_strikethrough(true);
+    /// let mut italic = TextOptions::empty().with_bold(false).with_italic(true);
     ///
     /// let merged = bold.merge_nested(italic);
     ///
@@ -147,8 +147,8 @@ impl TextOptions {
     /// ```rust
     /// use froglight_text::text::style::TextOptions;
     ///
-    /// let mut bold = TextOptions::new().with_bold(true).with_strikethrough(true);
-    /// let mut not_bold = TextOptions::new().with_bold(false).with_strikethrough(true);
+    /// let mut bold = TextOptions::empty().with_bold(true).with_strikethrough(true);
+    /// let mut not_bold = TextOptions::empty().with_bold(false).with_strikethrough(true);
     ///
     /// let intersected = bold.difference_nested(not_bold);
     ///
@@ -210,7 +210,7 @@ macro_rules! impl_format {
             #[doc = concat!("```rust")]
             #[doc = concat!("use froglight_text::text::style::TextOptions;")]
             ///
-            #[doc = concat!("let mut formatting = TextOptions::new();")]
+            #[doc = concat!("let mut formatting = TextOptions::empty();")]
             #[doc = concat!("assert!(!formatting.", stringify!($is_fn), "());")]
             #[doc = concat!("assert!(!formatting.", stringify!($is_set_fn), "());")]
             ///
@@ -239,7 +239,7 @@ macro_rules! impl_format {
             #[doc = concat!("```rust")]
             #[doc = concat!("use froglight_text::text::style::TextOptions;")]
             ///
-            #[doc = concat!("let mut formatting = TextOptions::new();")]
+            #[doc = concat!("let mut formatting = TextOptions::empty();")]
             #[doc = concat!("assert!(!formatting.", stringify!($is_fn), "());")]
             #[doc = concat!("assert!(!formatting.", stringify!($is_set_fn), "());")]
             ///
@@ -264,7 +264,7 @@ macro_rules! impl_format {
             #[doc = concat!("```rust")]
             #[doc = concat!("use froglight_text::text::style::TextOptions;")]
             ///
-            #[doc = concat!("let mut formatting = TextOptions::new();")]
+            #[doc = concat!("let mut formatting = TextOptions::empty();")]
             #[doc = concat!("assert!(!formatting.", stringify!($is_fn), "());")]
             #[doc = concat!("assert!(!formatting.", stringify!($is_set_fn), "());")]
             ///
@@ -297,7 +297,7 @@ macro_rules! impl_format {
             #[doc = concat!("```rust")]
             #[doc = concat!("use froglight_text::text::style::TextOptions;")]
             ///
-            #[doc = concat!("let mut formatting = TextOptions::new();")]
+            #[doc = concat!("let mut formatting = TextOptions::empty();")]
             #[doc = concat!("assert!(!formatting.", stringify!($is_fn), "());")]
             #[doc = concat!("assert!(!formatting.", stringify!($is_set_fn), "());")]
             ///
@@ -330,7 +330,7 @@ macro_rules! impl_format {
             #[doc = concat!("```rust")]
             #[doc = concat!("use froglight_text::text::style::TextOptions;")]
             ///
-            #[doc = concat!("let mut formatting = TextOptions::new();")]
+            #[doc = concat!("let mut formatting = TextOptions::empty();")]
             #[doc = concat!("assert!(!formatting.", stringify!($is_fn), "());")]
             #[doc = concat!("assert!(!formatting.", stringify!($is_set_fn), "());")]
             ///

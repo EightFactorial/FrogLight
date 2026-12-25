@@ -51,19 +51,19 @@ fn colors_bold() {
 
 #[test]
 fn text_display() {
-    const YELLOW_BOLD: TextStyle = TextStyle::new()
+    const YELLOW_BOLD: TextStyle = TextStyle::empty()
         .with_color(Some(TextColor::Yellow))
-        .with_options(TextOptions::new().with_bold(true));
-    const BLUE_UNDERLINE: TextStyle = TextStyle::new()
+        .with_options(TextOptions::empty().with_bold(true));
+    const BLUE_UNDERLINE: TextStyle = TextStyle::empty()
         .with_color(Some(TextColor::Blue))
-        .with_options(TextOptions::new().with_underline(true));
+        .with_options(TextOptions::empty().with_underline(true));
 
     const BORDER: TextContent = TextContent::new_text_borrowed("!!");
     const MEOW: TextContent = TextContent::new_text_borrowed(" Meow ");
     const HELLO_WORLD: TextContent = TextContent::new_text_borrowed("Hello World!");
 
     static TEXT: Text<'static> =
-        Text::new_static_from_parts(BORDER, TextStyle::new(), TextAction::empty(), TEXT_INNER);
+        Text::new_static_from_parts(BORDER, TextStyle::empty(), TextAction::empty(), TEXT_INNER);
     const TEXT_INNER: &[Text<'static>] = &[
         Text::new_static_from_parts(MEOW, YELLOW_BOLD, TextAction::empty(), TEXT_INNER_INNER),
         Text::new(BORDER),
