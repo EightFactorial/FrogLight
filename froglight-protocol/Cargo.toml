@@ -28,11 +28,6 @@ serde_core = { workspace = true }
 simdutf8 = { workspace = true }
 
 # Optional dependencies
-froglight-nbt = { features = ["serde"], optional = true, workspace = true }
-froglight-snbt = { optional = true, workspace = true }
-serde_json = { features = [
-  "preserve_order",
-], optional = true, workspace = true }
 tracing = { optional = true, workspace = true }
 
 # --- Tests/Benchmarks ---
@@ -53,17 +48,7 @@ required-features = ["json", "std"]
 # --- Features ---
 
 [features]
-default = ["all-formats", "std"]
-
-# Enable support for all data formats.
-all-formats = ["json", "nbt", "snbt"]
-
-# Enable support for `json` formatting.
-json = ["alloc", "dep:serde_json"]
-# Enable support for `nbt` formatting.
-nbt = ["alloc", "dep:froglight-nbt"]
-# Enable support for `snbt` formatting.
-snbt = ["alloc", "dep:froglight-snbt"]
+default = ["std"]
 
 # Enable `tracing` support.
 tracing = ["dep:tracing"]
@@ -71,22 +56,14 @@ tracing = ["dep:tracing"]
 tracing_ext = ["tracing"]
 
 # Enable support for a global allocator
-alloc = ["serde_core/alloc", "serde_json?/alloc"]
+alloc = ["serde_core/alloc"]
 # Enable support for the standard library
 std = [
   "alloc",
-  "froglight-nbt?/std",
   "froglight-platform/std",
-  "froglight-snbt?/std",
   "serde_core/std",
-  "serde_json?/std",
   "simdutf8/std",
   "tracing?/std",
 ]
 # Enable optimizations using the nightly toolchain
-nightly = [
-  "froglight-nbt?/nightly",
-  "froglight-platform/nightly",
-  "froglight-snbt?/nightly",
-  "simdutf8/aarch64_neon_prefetch",
-]
+nightly = ["froglight-platform/nightly", "simdutf8/aarch64_neon_prefetch"]

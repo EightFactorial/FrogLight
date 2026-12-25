@@ -1,7 +1,7 @@
 //! TODO
 #![allow(clippy::wildcard_imports, reason = "Super")]
 
-use serde_core::{Deserialize, Deserializer, Serialize, Serializer, de, ser};
+use serde::{Deserialize, Deserializer, Serialize, Serializer, de, ser};
 
 /// A [`serde`] wrapper around [`froglight_nbt`]
 /// that serializes and deserializes values as NBT.
@@ -9,12 +9,13 @@ use serde_core::{Deserialize, Deserializer, Serialize, Serializer, de, ser};
 /// # Examples
 ///
 /// ```rust,ignore
-/// use froglight_protocol::{self as proto, adapter};
+/// use froglight_packet::adapter;
+/// use froglight_protocol as proto;
 /// use serde::{Deserialize, Serialize};
 ///
 /// #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 /// struct Outer {
-///     #[serde(with = "froglight_protocol::adapter::nbt")]
+///     #[serde(with = "froglight_packet::adapter::nbt")]
 ///     inner: AsJson,
 /// }
 ///
@@ -36,7 +37,7 @@ use serde_core::{Deserialize, Deserializer, Serialize, Serializer, de, ser};
 /// ```
 pub mod nbt {
     pub use ::froglight_nbt;
-    use serde_core::de::DeserializeOwned;
+    use serde::de::DeserializeOwned;
 
     use super::*;
 
@@ -77,12 +78,13 @@ pub mod nbt {
 /// # Examples
 ///
 /// ```rust,ignore
-/// use froglight_protocol::{self as proto, adapter};
+/// use froglight_packet::adapter;
+/// use froglight_protocol as proto;
 /// use serde::{Deserialize, Serialize};
 ///
 /// #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 /// struct Outer {
-///     #[serde(with = "froglight_protocol::adapter::nbt")]
+///     #[serde(with = "froglight_packet::adapter::nbt")]
 ///     inner: AsJson,
 /// }
 ///

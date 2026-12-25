@@ -26,9 +26,11 @@ froglight-math = { features = ["serde"], workspace = true }
 froglight-nbt = { features = ["serde"], workspace = true }
 froglight-platform = { features = ["indexmap", "serde"], workspace = true }
 froglight-player = { features = ["serde"], workspace = true }
-froglight-protocol = { features = ["all-formats"], workspace = true }
-froglight-world = { features = ["serde"], workspace = true }
+froglight-protocol = { features = ["alloc"], workspace = true }
+froglight-snbt = { workspace = true }
+froglight-world = { features = ["serde", "world-data"], workspace = true }
 serde = { features = ["derive"], workspace = true }
+serde_json = { features = ["preserve_order"], workspace = true }
 uuid = { workspace = true }
 
 # Optional dependencies
@@ -57,12 +59,16 @@ std = [
   "froglight-common/std",
   "froglight-entity/std",
   "froglight-nbt/std",
+  "froglight-math/std",
   "froglight-platform/std",
   "froglight-player/std",
   "froglight-protocol/std",
+  "froglight-snbt/std",
   "froglight-world/std",
   "serde/std",
+  "serde_json/std",
   "tracing?/std",
+  "uuid/std",
 ]
 # Enable optimizations using the nightly toolchain
 nightly = [
@@ -71,9 +77,11 @@ nightly = [
   "froglight-common/nightly",
   "froglight-entity/nightly",
   "froglight-nbt/nightly",
+  "froglight-math/nightly",
   "froglight-platform/nightly",
   "froglight-player/nightly",
   "froglight-protocol/nightly",
+  "froglight-snbt/nightly",
   "froglight-world/nightly",
 ]
 

@@ -1,20 +1,21 @@
 //! TODO
 #![allow(clippy::wildcard_imports, reason = "Super")]
 
-use serde_core::{Deserialize, Deserializer, Serialize, Serializer, de, ser};
+use serde::{Deserialize, Deserializer, Serialize, Serializer, de, ser};
 
-/// A [`serde`] wrapper around [`froglight_snbt`]
-/// that serializes and deserializes values as SNBT.
+/// A [`serde`] wrapper around [`serde_json`]
+/// that serializes and deserializes values as JSON strings.
 ///
 /// # Examples
 ///
-/// ```rust,ignore
-/// use froglight_protocol::{self as proto, adapter};
+/// ```rust
+/// use froglight_packet::adapter;
+/// use froglight_protocol as proto;
 /// use serde::{Deserialize, Serialize};
 ///
 /// #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 /// struct Outer {
-///     #[serde(with = "froglight_protocol::adapter::snbt")]
+///     #[serde(with = "froglight_packet::adapter::json")]
 ///     inner: AsJson,
 /// }
 ///
@@ -34,29 +35,29 @@ use serde_core::{Deserialize, Deserializer, Serialize, Serializer, de, ser};
 /// );
 /// assert_eq!(value, parsed);
 /// ```
-pub mod snbt {
-    pub use ::froglight_snbt;
-    use serde_core::de::DeserializeOwned;
+pub mod json {
+    pub use ::serde_json;
+    use serde::de::DeserializeOwned;
 
     use super::*;
 
-    /// A [`serde`] wrapper around [`froglight_snbt`]
-    /// that serializes and deserializes values as SNBT.
+    /// A [`serde`] wrapper around [`serde_json`]
+    /// that serializes and deserializes values as JSON strings.
     ///
-    /// See the [`snbt`](crate::adapter::snbt) module for more details.
+    /// See the [`json`](crate::adapter::json) module for more details.
     ///
     /// # Errors
     ///
     /// Returns an error if the value fails to serialize.
     pub fn serialize<T: Serialize, S: Serializer>(value: &T, ser: S) -> Result<S::Ok, S::Error> {
-        let string = froglight_snbt::to_string(value).map_err(ser::Error::custom)?;
+        let string = serde_json::to_string(value).map_err(ser::Error::custom)?;
         ser.serialize_str(&string)
     }
 
-    /// A [`serde`] wrapper around [`froglight_snbt`]
-    /// that serializes and deserializes values as SNBT.
+    /// A [`serde`] wrapper around [`serde_json`]
+    /// that serializes and deserializes values as JSON strings.
     ///
-    /// See the [`snbt`](crate::adapter::snbt) module for more details.
+    /// See the [`json`](crate::adapter::json) module for more details.
     ///
     /// # Errors
     ///
@@ -64,23 +65,24 @@ pub mod snbt {
     pub fn deserialize<'de, T: DeserializeOwned, D: Deserializer<'de>>(
         de: D,
     ) -> Result<T, D::Error> {
-        let str: alloc::borrow::Cow<'_, str> = <alloc::borrow::Cow<'de, str>>::deserialize(de)?;
-        froglight_snbt::from_str::<T>(&str).map_err(de::Error::custom)
+        let str = <alloc::borrow::Cow<'de, str>>::deserialize(de)?;
+        serde_json::from_str::<T>(&str).map_err(de::Error::custom)
     }
 }
 
-/// A [`serde`] wrapper around [`froglight_snbt`]
-/// that serializes and deserializes values as SNBT.
+/// A [`serde`] wrapper around [`serde_json`]
+/// that serializes and deserializes values as JSON strings.
 ///
 /// # Examples
 ///
-/// ```rust,ignore
-/// use froglight_protocol::{self as proto, adapter};
+/// ```rust
+/// use froglight_packet::adapter;
+/// use froglight_protocol as proto;
 /// use serde::{Deserialize, Serialize};
 ///
 /// #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 /// struct Outer {
-///     #[serde(with = "froglight_protocol::adapter::snbt")]
+///     #[serde(with = "froglight_packet::adapter::json")]
 ///     inner: AsJson,
 /// }
 ///
@@ -100,28 +102,28 @@ pub mod snbt {
 /// );
 /// assert_eq!(value, parsed);
 /// ```
-pub mod snbt_borrowed {
-    pub use ::froglight_snbt;
+pub mod json_borrowed {
+    pub use ::serde_json;
 
     use super::*;
 
-    /// A [`serde`] wrapper around [`froglight_snbt`]
-    /// that serializes and deserializes values as SNBT.
+    /// A [`serde`] wrapper around [`serde_json`]
+    /// that serializes and deserializes values as JSON strings.
     ///
-    /// See the [`snbt_borrowed`](crate::adapter::snbt_borrowed) module for more details.
+    /// See the [`json_borrowed`](crate::adapter::json_borrowed) module for more details.
     ///
     /// # Errors
     ///
     /// Returns an error if the value fails to serialize.
     pub fn serialize<T: Serialize, S: Serializer>(value: &T, ser: S) -> Result<S::Ok, S::Error> {
-        let string = froglight_snbt::to_string(value).map_err(ser::Error::custom)?;
+        let string = serde_json::to_string(value).map_err(ser::Error::custom)?;
         ser.serialize_str(&string)
     }
 
-    /// A [`serde`] wrapper around [`froglight_snbt`]
-    /// that serializes and deserializes values as SNBT.
+    /// A [`serde`] wrapper around [`serde_json`]
+    /// that serializes and deserializes values as JSON strings.
     ///
-    /// See the [`snbt_borrowed`](crate::adapter::snbt_borrowed) module for more details.
+    /// See the [`json_borrowed`](crate::adapter::json_borrowed) module for more details.
     ///
     /// # Errors
     ///
@@ -130,6 +132,6 @@ pub mod snbt_borrowed {
         de: D,
     ) -> Result<T, D::Error> {
         let str = <&'de str>::deserialize(de)?;
-        froglight_snbt::from_str::<T>(str).map_err(de::Error::custom)
+        serde_json::from_str::<T>(str).map_err(de::Error::custom)
     }
 }
